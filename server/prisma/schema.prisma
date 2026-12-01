@@ -1,0 +1,85 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  FLEET_MANAGER
+  TECHNICIAN
+}
+
+enum ServiceStatus {
+  DUE
+  BOOKED
+  IN_SERVICE
+  COMPLETED
+}
+
+model User {
+  id           String                 @id @default(uuid())
+  name         String
+  email        String                 @unique
+  passwordHash String
+  role         UserRole               @default(TECHNICIAN)
+  createdAt    DateTime               @default(now())
+  updatedAt    DateTime               @updatedAt
+  assignments  TechnicianAssignment[]
+}
+
+model Vehicle {
+  id                  String          @id @default(uuid())
+  registrationNumber  String          @unique
+  make                String
+  model               String
+  year                Int?
+  currentOdometer     Int
+  dateIntervalDays    Int
+  mileageInterval     Int
+  gracePeriodDays     Int             @default(7)
+  lastServiceDate     DateTime?
+  lastServiceOdometer Int?
+  isArchived          Boolean         @default(false)
+  archivedAt          DateTime?
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
+  serviceRecords      ServiceRecord[]
+
+  @@index([isArchived])
+}
+
+model ServiceRecord {
+  id                String                 @id @default(uuid())
+  vehicleId         String
+  description       String
+  status            ServiceStatus          @default(DUE)
+  scheduledDate     DateTime?
+  dueSince          DateTime               @default(now())
+  completedAt       DateTime?
+  completedOdometer Int?
+  alertDismissedAt  DateTime?
+  createdAt         DateTime               @default(now())
+  updatedAt         DateTime               @updatedAt
+  vehicle           Vehicle                @relation(fields: [vehicleId], references: [id], onDelete: Restrict)
+  assignments       TechnicianAssignment[]
+
+  @@index([vehicleId])
+  @@index([status])
+  @@index([scheduledDate])
+  @@index([updatedAt])
+}
+
+model TechnicianAssignment {
+  id              String        @id @default(uuid())
+  serviceRecordId String
+  technicianId    String
+  assignedAt      DateTime      @default(now())
+  serviceRecord   ServiceRecord @relation(fields: [serviceRecordId], references: [id], onDelete: Cascade)
+  technician      User          @relation(fields: [technicianId], references: [id], onDelete: Cascade)
+
+  @@unique([serviceRecordId, technicianId])
+  @@index([technicianId])
+  @@index([serviceRecordId])
+}
