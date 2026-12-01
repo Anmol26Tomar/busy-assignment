@@ -18,17 +18,32 @@ enum ServiceStatus {
   COMPLETED
 }
 
-model User {
-  id           String                 @id @default(uuid())
-  name         String
-  email        String                 @unique
-  passwordHash String
-  role         UserRole               @default(TECHNICIAN)
-  createdAt    DateTime               @default(now())
-  updatedAt    DateTime               @updatedAt
-  assignments  TechnicianAssignment[]
+enum TimelineEventType {
+  RECORD_CREATED
+  STATUS_CHANGED
+  TECHNICIAN_ASSIGNED
+  TECHNICIAN_UNASSIGNED
+  NOTE_ADDED
+  DESCRIPTION_UPDATED
+  SCHEDULE_UPDATED
 }
 
+model User {
+  id                   String                 @id @default(uuid())
+  name                 String
+  email                String                 @unique
+  passwordHash         String
+  role                 UserRole               @default(TECHNICIAN)
+  createdAt            DateTime               @default(now())
+  updatedAt            DateTime               @updatedAt
+  assignments          TechnicianAssignment[]
+  timelineActions      ServiceTimelineEvent[] @relation("TimelineActor")
+  timelineTargetEvents ServiceTimelineEvent[] @relation("TimelineTargetTechnician")
+
+  @@index([role])
+}
+
+/// All distance fields (currentOdometer, lastServiceOdometer, mileageInterval) are recorded in miles.
 model Vehicle {
   id                  String          @id @default(uuid())
   registrationNumber  String          @unique
@@ -50,12 +65,14 @@ model Vehicle {
   @@index([isArchived])
 }
 
+/// Distance at completion (completedOdometer) is recorded in miles to match Vehicle.currentOdometer.
 model ServiceRecord {
   id                String                 @id @default(uuid())
   vehicleId         String
   description       String
   status            ServiceStatus          @default(DUE)
   scheduledDate     DateTime?
+  serviceDate       DateTime?
   dueSince          DateTime               @default(now())
   completedAt       DateTime?
   completedOdometer Int?
@@ -64,10 +81,13 @@ model ServiceRecord {
   updatedAt         DateTime               @updatedAt
   vehicle           Vehicle                @relation(fields: [vehicleId], references: [id], onDelete: Restrict)
   assignments       TechnicianAssignment[]
+  timelineEvents    ServiceTimelineEvent[]
 
   @@index([vehicleId])
   @@index([status])
+  @@index([dueSince])
   @@index([scheduledDate])
+  @@index([serviceDate])
   @@index([updatedAt])
 }
 
@@ -82,4 +102,27 @@ model TechnicianAssignment {
   @@unique([serviceRecordId, technicianId])
   @@index([technicianId])
   @@index([serviceRecordId])
+}
+
+/// Append-only audit log for ServiceRecord activity. Protected against UPDATE/DELETE in Postgres and app code.
+model ServiceTimelineEvent {
+  id                 String            @id @default(uuid())
+  serviceRecordId    String
+  actorId            String
+  eventType          TimelineEventType
+  previousStatus     ServiceStatus?
+  newStatus          ServiceStatus?
+  targetTechnicianId String?
+  note               String?
+  metadata           Json?
+  createdAt          DateTime          @default(now())
+  serviceRecord      ServiceRecord     @relation(fields: [serviceRecordId], references: [id], onDelete: Restrict)
+  actor              User              @relation("TimelineActor", fields: [actorId], references: [id], onDelete: Restrict)
+  targetTechnician   User?             @relation("TimelineTargetTechnician", fields: [targetTechnicianId], references: [id], onDelete: Restrict)
+
+  @@index([serviceRecordId, createdAt])
+  @@index([actorId])
+  @@index([targetTechnicianId])
+  @@index([eventType])
+  @@index([createdAt])
 }
