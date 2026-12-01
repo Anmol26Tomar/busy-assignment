@@ -9,7 +9,7 @@ function daysFromNow(days) {
   return new Date(Date.now() + days * 24 * 60 * 60 * 1000);
 }
 
-async function seedTimelineIfEmpty(manager, tech1, tech2, vehicles) {
+async function seedTimelineIfEmpty(manager, tech1, tech2) {
   const existingTimelineCount = await prisma.serviceTimelineEvent.count();
   if (existingTimelineCount > 0) {
     return;
@@ -207,6 +207,209 @@ async function seedTimelineIfEmpty(manager, tech1, tech2, vehicles) {
   }
 }
 
+async function seedMultiCycleAndWeeklyHistory(manager, tech1, tech2, tech3, vehicles) {
+  const flt106Count = await prisma.serviceRecord.count({
+    where: { vehicleId: vehicles["FLT-106"].id },
+  });
+
+  if (flt106Count === 0) {
+    // Cycle 1 for FLT-106: became overdue, alert dismissed by manager, then completed
+    const cycle1 = await prisma.serviceRecord.create({
+      data: {
+        vehicleId: vehicles["FLT-106"].id,
+        description: "60-day / 5,000 mi cooling system check and oil service (Cycle 1)",
+        status: "COMPLETED",
+        dueSince: daysAgo(85),
+        scheduledDate: daysAgo(74),
+        serviceDate: daysAgo(72),
+        completedAt: daysAgo(72),
+        completedOdometer: 52000,
+        assignments: {
+          create: [{ technicianId: tech3.id }],
+        },
+        timelineEvents: {
+          create: [
+            {
+              actorId: manager.id,
+              eventType: "RECORD_CREATED",
+              newStatus: "DUE",
+              createdAt: daysAgo(85),
+            },
+            {
+              actorId: manager.id,
+              eventType: "TECHNICIAN_ASSIGNED",
+              targetTechnicianId: tech3.id,
+              createdAt: daysAgo(75),
+            },
+            {
+              actorId: manager.id,
+              eventType: "STATUS_CHANGED",
+              previousStatus: "DUE",
+              newStatus: "BOOKED",
+              createdAt: daysAgo(75),
+            },
+            {
+              actorId: tech3.id,
+              eventType: "STATUS_CHANGED",
+              previousStatus: "BOOKED",
+              newStatus: "COMPLETED",
+              note: "Completed Cycle 1 service at 52,000 mi.",
+              metadata: { completedOdometer: 52000 },
+              createdAt: daysAgo(72),
+            },
+          ],
+        },
+      },
+    });
+
+    await prisma.overdueAlert.create({
+      data: {
+        vehicleId: vehicles["FLT-106"].id,
+        serviceRecordId: cycle1.id,
+        cycleNumber: 1,
+        isDismissed: true,
+        dismissedAt: daysAgo(77),
+        dismissedById: manager.id,
+        createdAt: daysAgo(80),
+      },
+    });
+
+    // Cycle 2 for FLT-106: vehicle reached next 60-day / 5,000-mi interval and went overdue again
+    const cycle2 = await prisma.serviceRecord.create({
+      data: {
+        vehicleId: vehicles["FLT-106"].id,
+        description: "60-day / 5,000 mi serpentine belt, oil, and brake pad check (Cycle 2)",
+        status: "DUE",
+        dueSince: daysAgo(11),
+        timelineEvents: {
+          create: [
+            {
+              actorId: manager.id,
+              eventType: "RECORD_CREATED",
+              newStatus: "DUE",
+              note: "Cycle 2 due: 60-day and 5,000-mile interval reached after 52,000 mi service.",
+              createdAt: daysAgo(11),
+            },
+          ],
+        },
+      },
+    });
+
+    await prisma.overdueAlert.create({
+      data: {
+        vehicleId: vehicles["FLT-106"].id,
+        serviceRecordId: cycle2.id,
+        cycleNumber: 2,
+        isDismissed: false,
+        createdAt: daysAgo(6),
+      },
+    });
+  }
+
+  // Ensure rich multi-week COMPLETED history for dashboard weekly trends
+  const completedCount = await prisma.serviceRecord.count({
+    where: { status: "COMPLETED" },
+  });
+  if (completedCount < 5) {
+    const historicalCompletions = [
+      {
+        vehicleId: vehicles["FLT-101"].id,
+        description: "90-day seasonal tire rotation and alignment",
+        dueSince: daysAgo(125),
+        scheduledDate: daysAgo(112),
+        serviceDate: daysAgo(110),
+        completedAt: daysAgo(110),
+        completedOdometer: 38000,
+        technicianIds: [tech1.id, tech3.id],
+      },
+      {
+        vehicleId: vehicles["FLT-102"].id,
+        description: "Scheduled 20,000 mi synthetic oil & cabin filter service",
+        dueSince: daysAgo(45),
+        scheduledDate: daysAgo(37),
+        serviceDate: daysAgo(35),
+        completedAt: daysAgo(35),
+        completedOdometer: 19300,
+        technicianIds: [tech2.id],
+      },
+      {
+        vehicleId: vehicles["FLT-103"].id,
+        description: "Recent week brake fluid flush & battery load test",
+        dueSince: daysAgo(10),
+        scheduledDate: daysAgo(3),
+        serviceDate: daysAgo(2),
+        completedAt: daysAgo(2),
+        completedOdometer: 85900,
+        technicianIds: [tech3.id],
+      },
+    ];
+
+    for (const item of historicalCompletions) {
+      await prisma.serviceRecord.create({
+        data: {
+          vehicleId: item.vehicleId,
+          description: item.description,
+          status: "COMPLETED",
+          dueSince: item.dueSince,
+          scheduledDate: item.scheduledDate,
+          serviceDate: item.serviceDate,
+          completedAt: item.completedAt,
+          completedOdometer: item.completedOdometer,
+          assignments: {
+            create: item.technicianIds.map((technicianId) => ({ technicianId })),
+          },
+          timelineEvents: {
+            create: [
+              {
+                actorId: manager.id,
+                eventType: "RECORD_CREATED",
+                newStatus: "DUE",
+                createdAt: item.dueSince,
+              },
+              ...item.technicianIds.map((technicianId) => ({
+                actorId: manager.id,
+                eventType: "TECHNICIAN_ASSIGNED",
+                targetTechnicianId: technicianId,
+                createdAt: item.scheduledDate,
+              })),
+              {
+                actorId: item.technicianIds[0],
+                eventType: "STATUS_CHANGED",
+                previousStatus: "IN_SERVICE",
+                newStatus: "COMPLETED",
+                note: `Completed at ${item.completedOdometer.toLocaleString()} mi.`,
+                metadata: { completedOdometer: item.completedOdometer },
+                createdAt: item.completedAt,
+              },
+            ],
+          },
+        },
+      });
+    }
+  }
+
+  // Ensure FLT-101's overdue DUE record has an active OverdueAlert
+  const flt101Due = await prisma.serviceRecord.findFirst({
+    where: {
+      vehicleId: vehicles["FLT-101"].id,
+      status: "DUE",
+    },
+  });
+  if (flt101Due) {
+    await prisma.overdueAlert.upsert({
+      where: { serviceRecordId: flt101Due.id },
+      update: {},
+      create: {
+        vehicleId: vehicles["FLT-101"].id,
+        serviceRecordId: flt101Due.id,
+        cycleNumber: 2,
+        isDismissed: false,
+        createdAt: daysAgo(5),
+      },
+    });
+  }
+}
+
 async function main() {
   const managerHash = await bcrypt.hash("Manager123!", 10);
   const techHash = await bcrypt.hash("Tech123!", 10);
@@ -244,6 +447,17 @@ async function main() {
     },
   });
 
+  const tech3 = await prisma.user.upsert({
+    where: { email: "elena.tech@fleet.local" },
+    update: { name: "Elena Vance", role: "TECHNICIAN" },
+    create: {
+      name: "Elena Vance",
+      email: "elena.tech@fleet.local",
+      passwordHash: techHash,
+      role: "TECHNICIAN",
+    },
+  });
+
   const vehiclesData = [
     {
       registrationNumber: "FLT-101",
@@ -267,7 +481,7 @@ async function main() {
       dateIntervalDays: 120,
       mileageInterval: 12000,
       gracePeriodDays: 7,
-      lastServiceDate: daysAgo(60),
+      lastServiceDate: daysAgo(35),
       lastServiceOdometer: 19300,
       isArchived: false,
     },
@@ -308,6 +522,19 @@ async function main() {
       gracePeriodDays: 10,
       lastServiceDate: daysAgo(14),
       lastServiceOdometer: 112000,
+      isArchived: false,
+    },
+    {
+      registrationNumber: "FLT-106",
+      make: "Chevrolet",
+      model: "Express 3500",
+      year: 2021,
+      currentOdometer: 57400,
+      dateIntervalDays: 60,
+      mileageInterval: 5000,
+      gracePeriodDays: 5,
+      lastServiceDate: daysAgo(72),
+      lastServiceOdometer: 52000,
       isArchived: false,
     },
     {
@@ -413,7 +640,6 @@ async function main() {
       },
     });
   } else {
-    // Backfill serviceDate for any pre-migration COMPLETED records missing serviceDate
     await prisma.$executeRaw`
       UPDATE "ServiceRecord"
       SET "serviceDate" = "completedAt"
@@ -421,7 +647,8 @@ async function main() {
     `;
   }
 
-  await seedTimelineIfEmpty(manager, tech1, tech2, vehicles);
+  await seedTimelineIfEmpty(manager, tech1, tech2);
+  await seedMultiCycleAndWeeklyHistory(manager, tech1, tech2, tech3, vehicles);
 
   const counts = {
     users: await prisma.user.count(),
@@ -429,7 +656,9 @@ async function main() {
     serviceRecords: await prisma.serviceRecord.count(),
     technicianAssignments: await prisma.technicianAssignment.count(),
     serviceTimelineEvents: await prisma.serviceTimelineEvent.count(),
-    fleetManagerEmail: manager.email,
+    overdueAlerts: await prisma.overdueAlert.count(),
+    activeOverdueAlerts: await prisma.overdueAlert.count({ where: { isDismissed: false } }),
+    dismissedOverdueAlerts: await prisma.overdueAlert.count({ where: { isDismissed: true } }),
   };
   console.log("Seed completed:", counts);
 }
