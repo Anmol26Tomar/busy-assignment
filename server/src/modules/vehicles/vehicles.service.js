@@ -5,30 +5,12 @@ const {
   ConflictError,
   NotFoundError,
 } = require("../../utils/errors");
+const {
+  computeVehicleMaintenanceStatus,
+  syncVehicleMaintenanceState,
+} = require("../maintenance/maintenance.engine");
 
-function computeMaintenanceSummary(vehicle) {
-  const baseDate = vehicle.lastServiceDate || vehicle.createdAt;
-  const nextDueDate = baseDate
-    ? new Date(baseDate.getTime() + vehicle.dateIntervalDays * 24 * 60 * 60 * 1000)
-    : null;
-
-  const baseOdometer = vehicle.lastServiceOdometer ?? 0;
-  const nextDueOdometer = baseOdometer + vehicle.mileageInterval;
-
-  const now = new Date();
-  const isDateIntervalReached = nextDueDate ? now >= nextDueDate : false;
-  const isMileageIntervalReached = vehicle.currentOdometer >= nextDueOdometer;
-
-  return {
-    nextDueDate,
-    nextDueOdometer,
-    isDateIntervalReached,
-    isMileageIntervalReached,
-    isIntervalReached: isDateIntervalReached || isMileageIntervalReached,
-  };
-}
-
-async function createVehicle(data) {
+async function createVehicle(data, actorId) {
   if (
     data.lastServiceOdometer !== undefined &&
     data.lastServiceOdometer !== null &&
@@ -49,13 +31,27 @@ async function createVehicle(data) {
     );
   }
 
-  const vehicle = await prisma.vehicle.create({
-    data,
+  const now = new Date();
+  const vehicle = await prisma.$transaction(async (tx) => {
+    const created = await tx.vehicle.create({
+      data: {
+        ...data,
+        lastServiceDate:
+          data.lastServiceDate !== undefined ? data.lastServiceDate : now,
+        lastServiceOdometer:
+          data.lastServiceOdometer !== undefined
+            ? data.lastServiceOdometer
+            : data.currentOdometer,
+      },
+    });
+
+    await syncVehicleMaintenanceState(created.id, actorId, tx, now);
+    return created;
   });
 
   return {
     ...vehicle,
-    maintenanceSummary: computeMaintenanceSummary(vehicle),
+    maintenanceSummary: computeVehicleMaintenanceStatus(vehicle),
   };
 }
 
@@ -111,7 +107,7 @@ async function listVehicles({ archived = "false", search, page = 1, limit = 20 }
 
   const vehicles = items.map((vehicle) => ({
     ...vehicle,
-    maintenanceSummary: computeMaintenanceSummary(vehicle),
+    maintenanceSummary: computeVehicleMaintenanceStatus(vehicle),
   }));
 
   return {
@@ -166,17 +162,17 @@ async function getVehicleById(id, actor) {
     return {
       ...vehicle,
       serviceRecords: assignedRecords,
-      maintenanceSummary: computeMaintenanceSummary(vehicle),
+      maintenanceSummary: computeVehicleMaintenanceStatus(vehicle),
     };
   }
 
   return {
     ...vehicle,
-    maintenanceSummary: computeMaintenanceSummary(vehicle),
+    maintenanceSummary: computeVehicleMaintenanceStatus(vehicle),
   };
 }
 
-async function updateVehicle(id, data) {
+async function updateVehicle(id, data, actorId) {
   const existing = await prisma.vehicle.findUnique({ where: { id } });
   if (!existing) {
     throw new NotFoundError("Vehicle not found");
@@ -219,14 +215,18 @@ async function updateVehicle(id, data) {
     }
   }
 
-  const updated = await prisma.vehicle.update({
-    where: { id },
-    data,
+  const updated = await prisma.$transaction(async (tx) => {
+    const vehicle = await tx.vehicle.update({
+      where: { id },
+      data,
+    });
+    await syncVehicleMaintenanceState(vehicle.id, actorId, tx);
+    return vehicle;
   });
 
   return {
     ...updated,
-    maintenanceSummary: computeMaintenanceSummary(updated),
+    maintenanceSummary: computeVehicleMaintenanceStatus(updated),
   };
 }
 
@@ -250,7 +250,7 @@ async function archiveVehicle(id) {
 
   return {
     ...archived,
-    maintenanceSummary: computeMaintenanceSummary(archived),
+    maintenanceSummary: computeVehicleMaintenanceStatus(archived),
   };
 }
 
@@ -274,7 +274,7 @@ async function restoreVehicle(id) {
 
   return {
     ...restored,
-    maintenanceSummary: computeMaintenanceSummary(restored),
+    maintenanceSummary: computeVehicleMaintenanceStatus(restored),
   };
 }
 
@@ -309,5 +309,5 @@ module.exports = {
   archiveVehicle,
   restoreVehicle,
   deleteVehicle,
-  computeMaintenanceSummary,
+  computeMaintenanceSummary: computeVehicleMaintenanceStatus,
 };

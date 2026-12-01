@@ -24,6 +24,10 @@ const prisma =
   globalForPrisma.__prisma ||
   new PrismaClient({
     adapter,
+    transactionOptions: {
+      maxWait: 15000,
+      timeout: 25000,
+    },
     log: NODE_ENV === "development" ? ["warn", "error"] : ["error"],
   });
 

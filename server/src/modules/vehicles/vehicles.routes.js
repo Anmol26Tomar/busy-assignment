@@ -3,6 +3,8 @@ const { authenticate } = require("../../middleware/auth");
 const { requireAnyStaff, requireFleetManager } = require("../../middleware/rbac");
 const { validate } = require("../../middleware/validate");
 const vehiclesController = require("./vehicles.controller");
+const servicesController = require("../services/services.controller");
+const { listServicesQuerySchema } = require("../services/services.schema");
 const {
   vehicleIdParamSchema,
   createVehicleSchema,
@@ -26,6 +28,13 @@ router.post(
   requireFleetManager,
   validate({ body: createVehicleSchema }),
   vehiclesController.createVehicle
+);
+
+router.get(
+  "/:id/services",
+  requireAnyStaff,
+  validate({ params: vehicleIdParamSchema, query: listServicesQuerySchema }),
+  servicesController.getVehicleServiceHistory
 );
 
 router.get(

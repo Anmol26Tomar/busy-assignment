@@ -3,7 +3,7 @@ const { sendSuccess } = require("../../utils/response");
 const vehiclesService = require("./vehicles.service");
 
 const createVehicle = asyncHandler(async (req, res) => {
-  const vehicle = await vehiclesService.createVehicle(req.body);
+  const vehicle = await vehiclesService.createVehicle(req.body, req.user.id);
   return sendSuccess(
     res,
     { vehicle },
@@ -27,7 +27,7 @@ const getVehicleById = asyncHandler(async (req, res) => {
 
 const updateVehicle = asyncHandler(async (req, res) => {
   const { id } = req.validatedParams || req.params;
-  const vehicle = await vehiclesService.updateVehicle(id, req.body);
+  const vehicle = await vehiclesService.updateVehicle(id, req.body, req.user.id);
   return sendSuccess(res, { vehicle }, { message: "Vehicle updated successfully" });
 });
 
