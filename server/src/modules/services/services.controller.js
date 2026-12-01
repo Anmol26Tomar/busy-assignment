@@ -81,6 +81,13 @@ const getServiceTimeline = asyncHandler(async (req, res) => {
   return sendSuccess(res, { timeline });
 });
 
+const exportServiceHistory = asyncHandler(async (req, res) => {
+  const csv = await servicesService.exportServiceHistoryCsv(req.query || {});
+  res.setHeader("Content-Type", "text/csv; charset=utf-8");
+  res.setHeader("Content-Disposition", 'attachment; filename="fleet-service-history.csv"');
+  return res.status(200).send(csv);
+});
+
 module.exports = {
   createServiceRecord,
   listServiceRecords,
@@ -93,4 +100,5 @@ module.exports = {
   transitionServiceStatus,
   addServiceNote,
   getServiceTimeline,
+  exportServiceHistory,
 };

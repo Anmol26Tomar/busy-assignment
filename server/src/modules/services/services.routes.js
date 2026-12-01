@@ -32,6 +32,12 @@ router.get(
   servicesController.listAssignedServiceRecords
 );
 
+router.get(
+  "/export",
+  requireFleetManager,
+  servicesController.exportServiceHistory
+);
+
 router.post(
   "/",
   requireFleetManager,

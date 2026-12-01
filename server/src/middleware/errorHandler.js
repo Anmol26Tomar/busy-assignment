@@ -63,6 +63,14 @@ function errorHandler(err, _req, res, _next) {
     });
   }
 
+  if (err && err.name === "MulterError") {
+    return sendError(res, {
+      statusCode: 400,
+      code: "FILE_UPLOAD_ERROR",
+      message: err.message || "Invalid file upload",
+    });
+  }
+
   const prismaMapped = mapPrismaError(err);
   if (prismaMapped) {
     return sendError(res, prismaMapped);

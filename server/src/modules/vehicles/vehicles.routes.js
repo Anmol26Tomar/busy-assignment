@@ -1,4 +1,5 @@
 const express = require("express");
+const multer = require("multer");
 const { authenticate } = require("../../middleware/auth");
 const { requireAnyStaff, requireFleetManager } = require("../../middleware/rbac");
 const { validate } = require("../../middleware/validate");
@@ -12,9 +13,21 @@ const {
   listVehiclesQuerySchema,
 } = require("./vehicles.schema");
 
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 2 * 1024 * 1024 },
+});
+
 const router = express.Router();
 
 router.use(authenticate);
+
+router.post(
+  "/odometer-import",
+  requireFleetManager,
+  upload.single("file"),
+  vehiclesController.importOdometerReadings
+);
 
 router.get(
   "/",

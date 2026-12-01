@@ -1,6 +1,8 @@
 const { asyncHandler } = require("../../utils/asyncHandler");
+const { BadRequestError } = require("../../utils/errors");
 const { sendSuccess } = require("../../utils/response");
 const vehiclesService = require("./vehicles.service");
+const { importOdometerCsv } = require("./odometerImport.service");
 
 const createVehicle = asyncHandler(async (req, res) => {
   const vehicle = await vehiclesService.createVehicle(req.body, req.user.id);
@@ -49,6 +51,26 @@ const deleteVehicle = asyncHandler(async (req, res) => {
   return sendSuccess(res, null, { message: "Vehicle deleted successfully" });
 });
 
+const importOdometerReadings = asyncHandler(async (req, res) => {
+  let csvText = "";
+  if (req.file && req.file.buffer) {
+    csvText = req.file.buffer.toString("utf8");
+  } else if (typeof req.body === "string") {
+    csvText = req.body;
+  } else if (req.body && typeof req.body.csv === "string") {
+    csvText = req.body.csv;
+  } else {
+    throw new BadRequestError(
+      "Provide a CSV file in multipart field 'file', raw text/csv body, or JSON { csv }"
+    );
+  }
+
+  const report = await importOdometerCsv(csvText, req.user);
+  return sendSuccess(res, report, {
+    message: `Processed ${report.summary.totalRows} row(s): ${report.summary.succeeded} succeeded, ${report.summary.failed} failed`,
+  });
+});
+
 module.exports = {
   createVehicle,
   listVehicles,
@@ -57,4 +79,5 @@ module.exports = {
   archiveVehicle,
   restoreVehicle,
   deleteVehicle,
+  importOdometerReadings,
 };

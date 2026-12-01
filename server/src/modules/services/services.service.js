@@ -1,5 +1,6 @@
 const { prisma } = require("../../db/prisma");
 const { appendTimelineEvent, listTimelineEvents } = require("../../db/timeline");
+const { toCsv } = require("../../utils/csv");
 const {
   AuthorizationError,
   BadRequestError,
@@ -750,6 +751,43 @@ async function getServiceTimeline(serviceRecordId, actor) {
   return listTimelineEvents(serviceRecordId);
 }
 
+async function exportServiceHistoryCsv(filters = {}) {
+  const where = {};
+  if (filters.vehicleId) where.vehicleId = filters.vehicleId;
+  if (filters.status) where.status = filters.status;
+
+  const records = await prisma.serviceRecord.findMany({
+    where,
+    orderBy: [{ createdAt: "desc" }],
+    include: SERVICE_INCLUDE,
+  });
+
+  const columns = [
+    { label: "serviceRecordId", value: (r) => r.id },
+    { label: "registrationNumber", value: (r) => r.vehicle.registrationNumber },
+    { label: "make", value: (r) => r.vehicle.make },
+    { label: "model", value: (r) => r.vehicle.model },
+    { label: "year", value: (r) => r.vehicle.year ?? "" },
+    { label: "vehicleArchived", value: (r) => (r.vehicle.isArchived ? "true" : "false") },
+    { label: "description", value: (r) => r.description },
+    { label: "status", value: (r) => r.status },
+    { label: "scheduledDate", value: (r) => r.scheduledDate ?? "" },
+    { label: "serviceDate", value: (r) => r.serviceDate ?? "" },
+    { label: "completedAt", value: (r) => r.completedAt ?? "" },
+    { label: "completedOdometer", value: (r) => r.completedOdometer ?? "" },
+    { label: "vehicleCurrentOdometer", value: (r) => r.vehicle.currentOdometer },
+    {
+      label: "assignedTechnicians",
+      value: (r) => r.assignments.map((a) => `${a.technician.name} (${a.technician.email})`).join("; "),
+    },
+    { label: "dueSince", value: (r) => r.dueSince },
+    { label: "createdAt", value: (r) => r.createdAt },
+    { label: "updatedAt", value: (r) => r.updatedAt },
+  ];
+
+  return toCsv(columns, records);
+}
+
 module.exports = {
   createServiceRecord,
   listServiceRecords,
@@ -761,4 +799,5 @@ module.exports = {
   transitionServiceStatus,
   addServiceNote,
   getServiceTimeline,
+  exportServiceHistoryCsv,
 };

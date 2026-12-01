@@ -158,19 +158,38 @@ async function syncVehicleMaintenanceState(vehicleId, actorId, tx = prisma, now 
 async function evaluateFleetMaintenance(actorId, now = new Date()) {
   const activeVehicles = await prisma.vehicle.findMany({
     where: { isArchived: false },
-    select: { id: true },
+    include: {
+      serviceRecords: {
+        where: { status: { in: ["DUE", "BOOKED", "IN_SERVICE"] } },
+        include: { overdueAlert: { select: { id: true } } },
+      },
+    },
+  });
+
+  const vehiclesNeedingSync = activeVehicles.filter((vehicle) => {
+    const summary = computeVehicleMaintenanceStatus(vehicle, now);
+    const needsNewDue = summary.isIntervalReached && vehicle.serviceRecords.length === 0;
+    const activeDue = vehicle.serviceRecords.find((r) => r.status === "DUE");
+    const needsNewAlert =
+      Boolean(activeDue) &&
+      !activeDue.overdueAlert &&
+      isServiceRecordOverdue(activeDue, vehicle, now);
+    const createdDueAlsoOverdue =
+      needsNewDue && (vehicle.gracePeriodDays ?? 7) === 0;
+
+    return needsNewDue || needsNewAlert || createdDueAlsoOverdue;
   });
 
   let createdRecordsCount = 0;
   let createdAlertsCount = 0;
 
-  await prisma.$transaction(async (tx) => {
-    for (const v of activeVehicles) {
-      const result = await syncVehicleMaintenanceState(v.id, actorId, tx, now);
-      if (result.createdServiceRecord) createdRecordsCount += 1;
-      if (result.createdAlert) createdAlertsCount += 1;
-    }
-  });
+  for (const v of vehiclesNeedingSync) {
+    const result = await prisma.$transaction((tx) =>
+      syncVehicleMaintenanceState(v.id, actorId, tx, now)
+    );
+    if (result.createdServiceRecord) createdRecordsCount += 1;
+    if (result.createdAlert) createdAlertsCount += 1;
+  }
 
   return {
     evaluatedVehicles: activeVehicles.length,
