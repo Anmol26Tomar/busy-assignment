@@ -50,6 +50,7 @@ async function cleanupLegacyDemoRows() {
         { registrationNumber: { in: [...legacyRegs, ...indianRegs] } },
         { registrationNumber: { startsWith: "S4-" } },
         { registrationNumber: { startsWith: "S5" } },
+        { registrationNumber: { startsWith: "STR-" } },
         { registrationNumber: { startsWith: "TEST-" } },
       ],
     },
@@ -72,7 +73,31 @@ async function cleanupLegacyDemoRows() {
   );
 
   try {
+    await prisma.servicePartUsage.deleteMany({
+      where: {
+        OR: [
+          ...(vehicleIds.length > 0 ? [{ serviceRecord: { vehicleId: { in: vehicleIds } } }] : []),
+          { part: { sku: { startsWith: "PRT-" } } },
+          { part: { sku: { startsWith: "SKU-" } } },
+        ],
+      },
+    });
+    await prisma.inventoryPart.deleteMany({
+      where: {
+        OR: [{ sku: { startsWith: "PRT-" } }, { sku: { startsWith: "SKU-" } }],
+      },
+    });
+
     if (vehicleIds.length > 0) {
+      await prisma.vehicleInspection.deleteMany({
+        where: { vehicleId: { in: vehicleIds } },
+      });
+      await prisma.tripLog.deleteMany({
+        where: { vehicleId: { in: vehicleIds } },
+      });
+      await prisma.fuelLog.deleteMany({
+        where: { vehicleId: { in: vehicleIds } },
+      });
       await prisma.overdueAlert.deleteMany({
         where: { vehicleId: { in: vehicleIds } },
       });
@@ -615,7 +640,7 @@ async function main() {
   });
 
   // 4. DL08 GH 6042 — Current IN_SERVICE (Priya + Arjun)
-  await prisma.serviceRecord.create({
+  const dl08InService = await prisma.serviceRecord.create({
     data: {
       vehicleId: vehicles["DL08 GH 6042"].id,
       description: "Automatic transmission fluid service, front rotor replacement & alignment",
@@ -672,7 +697,7 @@ async function main() {
   });
 
   // 5. GJ01 JK 8819 — COMPLETED (10 days ago, Arjun + Karthik)
-  await prisma.serviceRecord.create({
+  const gj01Completed = await prisma.serviceRecord.create({
     data: {
       vehicleId: vehicles["GJ01 JK 8819"].id,
       description: "15,000 km 4x4 transfer case check, air brake check & coolant flush",
@@ -908,6 +933,401 @@ async function main() {
     },
   });
 
+  // --- Stretch 1: Driver Trip & Mileage Logs ---
+  await prisma.tripLog.createMany({
+    data: [
+      {
+        vehicleId: vehicles["MH12 AB 4821"].id,
+        driverName: "Vikram Rathore",
+        driverPhone: "+91 98230 14562",
+        origin: "Pune Chakan Hub",
+        destination: "Mumbai JNPT Terminal",
+        startOdometer: 47840,
+        endOdometer: 48020,
+        distanceKm: 180,
+        tripDate: daysAgo(6),
+        notes: "Express cold-box shuttle via Mumbai-Pune Expressway.",
+        loggedById: manager.id,
+      },
+      {
+        vehicleId: vehicles["MH12 AB 4821"].id,
+        driverName: "Vikram Rathore",
+        driverPhone: "+91 98230 14562",
+        origin: "Mumbai JNPT Terminal",
+        destination: "Pune Chakan Hub",
+        startOdometer: 48020,
+        endOdometer: 48200,
+        distanceKm: 180,
+        tripDate: daysAgo(4),
+        notes: "Return empty pallet run; driver reported slight rear brake squeal.",
+        loggedById: manager.id,
+      },
+      {
+        vehicleId: vehicles["UP32 CD 7390"].id,
+        driverName: "Suresh Yadav",
+        driverPhone: "+91 94150 88214",
+        origin: "Lucknow Transport Nagar",
+        destination: "Kanpur Logistics Park",
+        startOdometer: 31180,
+        endOdometer: 31450,
+        distanceKm: 270,
+        tripDate: daysAgo(3),
+        notes: "Dairy cold-chain dispatch along NH-27.",
+        loggedById: manager.id,
+      },
+      {
+        vehicleId: vehicles["KA03 EF 2154"].id,
+        driverName: "Ramesh Gowda",
+        driverPhone: "+91 99002 47190",
+        origin: "Bengaluru Peenya Hub",
+        destination: "Mysuru Ring Depot",
+        startOdometer: 86190,
+        endOdometer: 86500,
+        distanceKm: 310,
+        tripDate: daysAgo(2),
+        notes: "E-commerce parcel linehaul round trip.",
+        loggedById: tech1.id,
+      },
+      {
+        vehicleId: vehicles["DL08 GH 6042"].id,
+        driverName: "Manoj Tiwari",
+        driverPhone: "+91 98114 66208",
+        origin: "New Delhi Okhla Phase II",
+        destination: "Gurugram Manesar Industrial Belt",
+        startOdometer: 63960,
+        endOdometer: 64100,
+        distanceKm: 140,
+        tripDate: daysAgo(2),
+        notes: "Dropped off for scheduled ATF and front rotor service afterwards.",
+        loggedById: tech2.id,
+      },
+      {
+        vehicleId: vehicles["GJ01 JK 8819"].id,
+        driverName: "Deepak Pawar",
+        driverPhone: "+91 98251 73019",
+        origin: "Ahmedabad Sanand Depot",
+        destination: "Surat Textile Freight Hub",
+        startOdometer: 112000,
+        endOdometer: 112300,
+        distanceKm: 300,
+        tripDate: daysAgo(5),
+        notes: "Post-service highway shakeout run completed cleanly.",
+        loggedById: manager.id,
+      },
+      {
+        vehicleId: vehicles["WB02 RS 5520"].id,
+        driverName: "Subhojit Chatterjee",
+        driverPhone: "+91 98304 51822",
+        origin: "Kolkata Dankuni Terminal",
+        destination: "Haldia Dock Complex",
+        startOdometer: 22100,
+        endOdometer: 22400,
+        distanceKm: 300,
+        tripDate: daysAgo(1),
+        notes: "Smooth monsoon delivery corridor run.",
+        loggedById: tech4.id,
+      },
+    ],
+  });
+
+  // --- Stretch 2: Fuel Purchases & Efficiency Logs ---
+  await prisma.fuelLog.createMany({
+    data: [
+      {
+        vehicleId: vehicles["MH12 AB 4821"].id,
+        fillDate: daysAgo(9),
+        odometer: 47600,
+        litres: 32.0,
+        costInr: 2944.0,
+        fuelType: "Diesel",
+        stationName: "IndianOil Highway Plaza, Talegaon",
+        fullTank: true,
+        loggedById: manager.id,
+      },
+      {
+        vehicleId: vehicles["MH12 AB 4821"].id,
+        fillDate: daysAgo(4),
+        odometer: 48180,
+        litres: 36.5,
+        costInr: 3358.0,
+        fuelType: "Diesel",
+        stationName: "HPCL Express Plaza, Lonavala",
+        fullTank: true,
+        loggedById: manager.id,
+      },
+      {
+        vehicleId: vehicles["UP32 CD 7390"].id,
+        fillDate: daysAgo(8),
+        odometer: 30910,
+        litres: 40.0,
+        costInr: 3600.0,
+        fuelType: "Diesel",
+        stationName: "BPCL COCO Station, Unnao",
+        fullTank: true,
+        loggedById: manager.id,
+      },
+      {
+        vehicleId: vehicles["UP32 CD 7390"].id,
+        fillDate: daysAgo(3),
+        odometer: 31440,
+        litres: 42.5,
+        costInr: 3825.0,
+        fuelType: "Diesel",
+        stationName: "HPCL Transport Nagar, Lucknow",
+        fullTank: true,
+        loggedById: manager.id,
+      },
+      {
+        vehicleId: vehicles["KA03 EF 2154"].id,
+        fillDate: daysAgo(7),
+        odometer: 85980,
+        litres: 28.0,
+        costInr: 2856.0,
+        fuelType: "Petrol",
+        stationName: "BPCL Express, Hosur Road",
+        fullTank: true,
+        loggedById: tech1.id,
+      },
+      {
+        vehicleId: vehicles["KA03 EF 2154"].id,
+        fillDate: daysAgo(2),
+        odometer: 86490,
+        litres: 31.2,
+        costInr: 3182.4,
+        fuelType: "Petrol",
+        stationName: "IndianOil Peenya Phase II, Bengaluru",
+        fullTank: true,
+        loggedById: tech1.id,
+      },
+      {
+        vehicleId: vehicles["GJ01 JK 8819"].id,
+        fillDate: daysAgo(11),
+        odometer: 111720,
+        litres: 48.0,
+        costInr: 4416.0,
+        fuelType: "Diesel",
+        stationName: "Nayara Energy, Sanand",
+        fullTank: true,
+        loggedById: manager.id,
+      },
+      {
+        vehicleId: vehicles["GJ01 JK 8819"].id,
+        fillDate: daysAgo(5),
+        odometer: 112290,
+        litres: 46.5,
+        costInr: 4278.0,
+        fuelType: "Diesel",
+        stationName: "Reliance Jio-bp, Bharuch NH-48",
+        fullTank: true,
+        loggedById: manager.id,
+      },
+      {
+        vehicleId: vehicles["WB02 RS 5520"].id,
+        fillDate: daysAgo(6),
+        odometer: 21950,
+        litres: 26.0,
+        costInr: 2418.0,
+        fuelType: "Diesel",
+        stationName: "IndianOil Dankuni Plaza",
+        fullTank: true,
+        loggedById: tech4.id,
+      },
+      {
+        vehicleId: vehicles["WB02 RS 5520"].id,
+        fillDate: daysAgo(1),
+        odometer: 22390,
+        litres: 27.5,
+        costInr: 2557.5,
+        fuelType: "Diesel",
+        stationName: "HPCL Haldia Highway Pump",
+        fullTank: true,
+        loggedById: tech4.id,
+      },
+    ],
+  });
+
+  // --- Stretch 3: Parts Inventory linked to Service Records ---
+  const partOil = await prisma.inventoryPart.create({
+    data: {
+      sku: "PRT-OIL-15W40",
+      name: "15W-40 CI-4+ Synthetic Diesel Oil (1L)",
+      category: "Lubricants",
+      stockQty: 38,
+      reorderLevel: 12,
+      unitCostInr: 540,
+      supplier: "Castrol Commercial Pune",
+    },
+  });
+  const partBrakes = await prisma.inventoryPart.create({
+    data: {
+      sku: "PRT-BRK-02",
+      name: "Heavy-Duty Front Brake Rotor & Pad Kit",
+      category: "Brakes",
+      stockQty: 3,
+      reorderLevel: 5,
+      unitCostInr: 4250,
+      supplier: "Bosch Automotive India",
+    },
+  });
+  const partFilter = await prisma.inventoryPart.create({
+    data: {
+      sku: "PRT-FLT-BS6",
+      name: "BS6 Fuel & Oil Filter Service Pack",
+      category: "Filters",
+      stockQty: 19,
+      reorderLevel: 6,
+      unitCostInr: 1380,
+      supplier: "Tata Genuine Parts Pune",
+    },
+  });
+  const partBelt = await prisma.inventoryPart.create({
+    data: {
+      sku: "PRT-BLT-04",
+      name: "6PK Serpentine Drive Belt",
+      category: "Belts & Cooling",
+      stockQty: 2,
+      reorderLevel: 4,
+      unitCostInr: 1120,
+      supplier: "Mahindra Spares Lucknow",
+    },
+  });
+  const partAtf = await prisma.inventoryPart.create({
+    data: {
+      sku: "PRT-ATF-05",
+      name: "Automatic Transmission Fluid SP-IV (1L)",
+      category: "Lubricants",
+      stockQty: 22,
+      reorderLevel: 8,
+      unitCostInr: 790,
+      supplier: "Hyundai Mobis India",
+    },
+  });
+  const partCoolant = await prisma.inventoryPart.create({
+    data: {
+      sku: "PRT-CLN-06",
+      name: "Long-Life Radiator Coolant Concentrate (1L)",
+      category: "Belts & Cooling",
+      stockQty: 26,
+      reorderLevel: 8,
+      unitCostInr: 410,
+      supplier: "Toyota Genuine Parts",
+    },
+  });
+
+  await prisma.servicePartUsage.createMany({
+    data: [
+      {
+        serviceRecordId: dl08InService.id,
+        partId: partAtf.id,
+        quantity: 6,
+        unitCostInr: partAtf.unitCostInr,
+        addedById: tech2.id,
+      },
+      {
+        serviceRecordId: dl08InService.id,
+        partId: partBrakes.id,
+        quantity: 1,
+        unitCostInr: partBrakes.unitCostInr,
+        addedById: tech1.id,
+      },
+      {
+        serviceRecordId: gj01Completed.id,
+        partId: partOil.id,
+        quantity: 7,
+        unitCostInr: partOil.unitCostInr,
+        addedById: tech2.id,
+      },
+      {
+        serviceRecordId: gj01Completed.id,
+        partId: partCoolant.id,
+        quantity: 4,
+        unitCostInr: partCoolant.unitCostInr,
+        addedById: tech3.id,
+      },
+      {
+        serviceRecordId: gj01Completed.id,
+        partId: partFilter.id,
+        quantity: 1,
+        unitCostInr: partFilter.unitCostInr,
+        addedById: tech2.id,
+      },
+    ],
+  });
+
+  // --- Stretch 4: Vehicle Inspection Checklists ---
+  await prisma.vehicleInspection.createMany({
+    data: [
+      {
+        vehicleId: vehicles["MH12 AB 4821"].id,
+        serviceRecordId: mh12Due.id,
+        inspectorId: manager.id,
+        inspectionType: "PRE_TRIP",
+        overallStatus: "FAIL",
+        odometer: 48200,
+        inspectedAt: daysAgo(4),
+        notes: "Held back from route until rear brake liner inspection is booked.",
+        items: [
+          { key: "brakes", label: "Service Brakes, Parking Brake & Air Pressure", status: "FAIL", remark: "Rear liner below 2 mm thickness" },
+          { key: "tyres", label: "Tyre Tread Depth, Sidewalls & Wheel Nuts", status: "PASS", remark: "All lugs torqued" },
+          { key: "fluids", label: "Engine Oil, Coolant & Brake Fluid Levels", status: "WARN", remark: "Oil due for drain" },
+          { key: "lights", label: "Headlights, Turn Indicators & Brake Lamps", status: "PASS", remark: "" },
+          { key: "steering", label: "Steering Play, Suspension & Leaf Springs", status: "PASS", remark: "" },
+          { key: "documents", label: "RC, Insurance, PUC & Fitness Certificate", status: "PASS", remark: "Valid till Oct 2027" },
+        ],
+      },
+      {
+        vehicleId: vehicles["DL08 GH 6042"].id,
+        serviceRecordId: dl08InService.id,
+        inspectorId: tech1.id,
+        inspectionType: "BAY_SAFETY",
+        overallStatus: "NEEDS_ATTENTION",
+        odometer: 64100,
+        inspectedAt: daysAgo(1),
+        notes: "In Bay 2 undergoing rotor replacement and transmission flush.",
+        items: [
+          { key: "brakes", label: "Service Brakes, Parking Brake & Air Pressure", status: "WARN", remark: "Front rotor scored; kit issued" },
+          { key: "tyres", label: "Tyre Tread Depth, Sidewalls & Wheel Nuts", status: "PASS", remark: "4.5 mm tread" },
+          { key: "fluids", label: "Engine Oil, Coolant & Brake Fluid Levels", status: "WARN", remark: "ATF replacement in progress" },
+          { key: "lights", label: "Headlights, Turn Indicators & Brake Lamps", status: "PASS", remark: "" },
+          { key: "battery", label: "Battery Terminals, Horn & Wiper Assembly", status: "PASS", remark: "12.6V static" },
+        ],
+      },
+      {
+        vehicleId: vehicles["GJ01 JK 8819"].id,
+        serviceRecordId: gj01Completed.id,
+        inspectorId: tech2.id,
+        inspectionType: "POST_SERVICE",
+        overallStatus: "PASS",
+        odometer: 112000,
+        inspectedAt: daysAgo(10),
+        notes: "All systems verified clean after 15,000 km major service.",
+        items: [
+          { key: "brakes", label: "Service Brakes, Parking Brake & Air Pressure", status: "PASS", remark: "Cleaned & adjusted" },
+          { key: "tyres", label: "Tyre Tread Depth, Sidewalls & Wheel Nuts", status: "PASS", remark: "Rotated" },
+          { key: "fluids", label: "Engine Oil, Coolant & Brake Fluid Levels", status: "PASS", remark: "Fresh synthetic fill" },
+          { key: "lights", label: "Headlights, Turn Indicators & Brake Lamps", status: "PASS", remark: "" },
+          { key: "safety_kit", label: "Fire Extinguisher, Reflector & First-Aid Kit", status: "PASS", remark: "Sealed" },
+        ],
+      },
+      {
+        vehicleId: vehicles["WB02 RS 5520"].id,
+        inspectorId: tech4.id,
+        inspectionType: "PRE_TRIP",
+        overallStatus: "PASS",
+        odometer: 22400,
+        inspectedAt: daysAgo(1),
+        notes: "Cleared for Dankuni–Haldia dispatch.",
+        items: [
+          { key: "brakes", label: "Service Brakes, Parking Brake & Air Pressure", status: "PASS", remark: "" },
+          { key: "tyres", label: "Tyre Tread Depth, Sidewalls & Wheel Nuts", status: "PASS", remark: "" },
+          { key: "fluids", label: "Engine Oil, Coolant & Brake Fluid Levels", status: "PASS", remark: "" },
+          { key: "lights", label: "Headlights, Turn Indicators & Brake Lamps", status: "PASS", remark: "" },
+          { key: "documents", label: "RC, Insurance, PUC & Fitness Certificate", status: "PASS", remark: "" },
+        ],
+      },
+    ],
+  });
+
   const counts = {
     users: await prisma.user.count(),
     vehicles: await prisma.vehicle.count(),
@@ -915,8 +1335,11 @@ async function main() {
     technicianAssignments: await prisma.technicianAssignment.count(),
     serviceTimelineEvents: await prisma.serviceTimelineEvent.count(),
     overdueAlerts: await prisma.overdueAlert.count(),
-    activeOverdueAlerts: await prisma.overdueAlert.count({ where: { isDismissed: false } }),
-    dismissedOverdueAlerts: await prisma.overdueAlert.count({ where: { isDismissed: true } }),
+    tripLogs: await prisma.tripLog.count(),
+    fuelLogs: await prisma.fuelLog.count(),
+    inventoryParts: await prisma.inventoryPart.count(),
+    servicePartUsages: await prisma.servicePartUsage.count(),
+    vehicleInspections: await prisma.vehicleInspection.count(),
   };
   console.log("Indian Fleet Seed completed:", counts);
 }

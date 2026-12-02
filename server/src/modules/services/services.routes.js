@@ -3,6 +3,11 @@ const { authenticate } = require("../../middleware/auth");
 const { requireAnyStaff, requireFleetManager } = require("../../middleware/rbac");
 const { validate } = require("../../middleware/validate");
 const servicesController = require("./services.controller");
+const partsController = require("../parts/parts.controller");
+const {
+  servicePartParamSchema,
+  attachServicePartSchema,
+} = require("../parts/parts.schema");
 const {
   serviceIdParamSchema,
   assignmentParamSchema,
@@ -92,6 +97,20 @@ router.post(
   requireAnyStaff,
   validate({ params: serviceIdParamSchema, body: addNoteSchema }),
   servicesController.addServiceNote
+);
+
+router.post(
+  "/:id/parts",
+  requireAnyStaff,
+  validate({ params: serviceIdParamSchema, body: attachServicePartSchema }),
+  partsController.attachPartToService
+);
+
+router.delete(
+  "/:id/parts/:usageId",
+  requireAnyStaff,
+  validate({ params: servicePartParamSchema }),
+  partsController.removePartFromService
 );
 
 module.exports = router;

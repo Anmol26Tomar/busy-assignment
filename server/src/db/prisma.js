@@ -27,18 +27,24 @@ function isTransientDatabaseError(err) {
   if (TRANSIENT_PRISMA_CODES.has(err.code) || TRANSIENT_PG_CODES.has(err.code)) {
     return true;
   }
-  const msg = String(err.message || "");
+  const msg = String(err.message || "").toLowerCase();
   return (
-    msg.includes("Can't reach database server") ||
-    msg.includes("Connection terminated unexpectedly") ||
-    msg.includes("Server has closed the connection") ||
+    msg.includes("can't reach database server") ||
+    msg.includes("connection terminated unexpectedly") ||
+    msg.includes("server has closed the connection") ||
+    msg.includes("client network socket disconnected") ||
+    msg.includes("tls connection") ||
+    msg.includes("connection ended unexpectedly") ||
+    msg.includes("socket closed") ||
+    msg.includes("timeout exceeded") ||
+    msg.includes("timed out") ||
     msg.includes("socket hang up") ||
-    msg.includes("ECONNRESET") ||
-    msg.includes("ETIMEDOUT")
+    msg.includes("econnreset") ||
+    msg.includes("etimedout")
   );
 }
 
-async function withDatabaseRetry(operation, { retries = 2, baseDelayMs = 250 } = {}) {
+async function withDatabaseRetry(operation, { retries = 3, baseDelayMs = 250 } = {}) {
   let attempt = 0;
   // eslint-disable-next-line no-constant-condition
   while (true) {
@@ -59,7 +65,7 @@ const pool = new Pool({
   connectionString: DATABASE_URL,
   max: 10,
   idleTimeoutMillis: 15000,
-  connectionTimeoutMillis: 15000,
+  connectionTimeoutMillis: 8000,
   keepAlive: true,
   keepAliveInitialDelayMillis: 10000,
   ssl: DATABASE_URL.includes("sslmode=require")

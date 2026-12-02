@@ -5,7 +5,7 @@ import { vehicleService } from "../services/vehicleService";
 import { serviceRecordService } from "../services/serviceRecordService";
 import { extractErrorMessage } from "../services/api";
 import { useAuth } from "../hooks/useAuth";
-import { formatDate, formatMiles } from "../utils/formatters";
+import { formatDate, formatInr, formatMiles } from "../utils/formatters";
 import { Button } from "../components/ui/Button";
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/Card";
 import { Badge } from "../components/ui/Badge";
@@ -334,6 +334,119 @@ export function VehicleDetailPage() {
           </>
         )}
       </Card>
+
+      {/* Trips, Fuel & Inspection Checklists for this vehicle */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between">
+            <CardTitle>Recent Driver Trips</CardTitle>
+            <Link
+              to="/trips-fuel"
+              className="text-xs font-medium text-[#13342e] hover:underline dark:text-zinc-200"
+            >
+              All Trips
+            </Link>
+          </CardHeader>
+          <CardContent>
+            {vehicle.tripLogs?.length > 0 ? (
+              <ul className="divide-y divide-stone-200/70 dark:divide-zinc-800">
+                {vehicle.tripLogs.slice(0, 4).map((t) => (
+                  <li key={t.id} className="py-2 first:pt-0 last:pb-0 text-xs">
+                    <div className="flex items-center justify-between font-medium text-zinc-900 dark:text-zinc-100">
+                      <span>{t.driverName}</span>
+                      <span className="font-mono">+{formatMiles(t.distanceKm)}</span>
+                    </div>
+                    <p className="mt-0.5 text-zinc-500 dark:text-zinc-400">
+                      {t.origin} → {t.destination}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-xs text-zinc-500 dark:text-zinc-400">No trips recorded yet.</p>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between">
+            <CardTitle>Recent Fuel Fills</CardTitle>
+            <Link
+              to="/trips-fuel"
+              className="text-xs font-medium text-[#13342e] hover:underline dark:text-zinc-200"
+            >
+              Fuel Logs
+            </Link>
+          </CardHeader>
+          <CardContent>
+            {vehicle.fuelLogs?.length > 0 ? (
+              <ul className="divide-y divide-stone-200/70 dark:divide-zinc-800">
+                {vehicle.fuelLogs.slice(0, 4).map((f) => (
+                  <li key={f.id} className="py-2 first:pt-0 last:pb-0 text-xs">
+                    <div className="flex items-center justify-between font-medium text-zinc-900 dark:text-zinc-100">
+                      <span>
+                        {f.litres} L ({f.fuelType})
+                      </span>
+                      <span className="font-mono">{formatInr(f.costInr)}</span>
+                    </div>
+                    <p className="mt-0.5 font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
+                      {formatDate(f.fillDate)} · {formatMiles(f.odometer)}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-xs text-zinc-500 dark:text-zinc-400">No fuel logs recorded yet.</p>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between">
+            <CardTitle>Inspection Checklists</CardTitle>
+            <Link
+              to="/inspections"
+              className="text-xs font-medium text-[#13342e] hover:underline dark:text-zinc-200"
+            >
+              All Checks
+            </Link>
+          </CardHeader>
+          <CardContent>
+            {vehicle.inspections?.length > 0 ? (
+              <ul className="divide-y divide-stone-200/70 dark:divide-zinc-800">
+                {vehicle.inspections.slice(0, 4).map((ins) => (
+                  <li key={ins.id} className="py-2 first:pt-0 last:pb-0 text-xs">
+                    <div className="flex items-center justify-between">
+                      <span className="font-medium text-zinc-900 dark:text-zinc-100">
+                        {ins.inspectionType}
+                      </span>
+                      <Badge
+                        variant={
+                          ins.overallStatus === "FAIL"
+                            ? "rose"
+                            : ins.overallStatus === "NEEDS_ATTENTION"
+                            ? "amber"
+                            : "emerald"
+                        }
+                        dot
+                      >
+                        {ins.overallStatus}
+                      </Badge>
+                    </div>
+                    <p className="mt-0.5 font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
+                      {formatDate(ins.inspectedAt)} · {formatMiles(ins.odometer)}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                No inspections recorded yet.
+              </p>
+            )}
+          </CardContent>
+        </Card>
+      </div>
 
       <VehicleFormModal
         isOpen={editOpen}

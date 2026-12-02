@@ -10,6 +10,7 @@ import { alertService, dashboardService } from "../services/alertService";
 import { vehicleService } from "../services/vehicleService";
 import { serviceRecordService } from "../services/serviceRecordService";
 import { authService } from "../services/authService";
+import { operationsService } from "../services/operationsService";
 
 function TestAuthShell({ initialUser, initialEntries }) {
   const [currentUser, setCurrentUser] = useState(initialUser);
@@ -340,5 +341,128 @@ describe("Frontend UI, Theme, RBAC, Alerts, CSV, and Dashboard Tests", () => {
     await waitFor(() => {
       expect(dismissSpy).toHaveBeenCalledWith("a1");
     });
+  });
+
+  it("renders Trips & Fuel, Parts Inventory, and Vehicle Inspection Checklists pages", async () => {
+    vi.spyOn(vehicleService, "list").mockResolvedValue({
+      vehicles: [
+        { id: "v1", registrationNumber: "MH12 AB 4821", make: "Tata", model: "Ace Gold CX", currentOdometer: 48200 },
+      ],
+      meta: { total: 1, page: 1, limit: 100, totalPages: 1 },
+    });
+
+    vi.spyOn(operationsService, "listTrips").mockResolvedValue({
+      trips: [
+        {
+          id: "tr1",
+          driverName: "Vikram Rathore",
+          driverPhone: "+91 98230 14562",
+          origin: "Pune Chakan Hub",
+          destination: "Mumbai JNPT Terminal",
+          startOdometer: 48020,
+          endOdometer: 48200,
+          distanceKm: 180,
+          tripDate: new Date().toISOString(),
+          vehicle: { id: "v1", registrationNumber: "MH12 AB 4821", make: "Tata", model: "Ace Gold CX" },
+        },
+      ],
+      driverSummaries: [{ driverName: "Vikram Rathore", tripCount: 1, totalDistanceKm: 180 }],
+      summary: { totalTrips: 1, totalDistanceKm: 180, uniqueDrivers: 1 },
+    });
+
+    vi.spyOn(operationsService, "listFuelLogs").mockResolvedValue({
+      fuelLogs: [
+        {
+          id: "fl1",
+          fillDate: new Date().toISOString(),
+          odometer: 48180,
+          litres: 36.5,
+          costInr: 3358,
+          fuelType: "Diesel",
+          stationName: "HPCL Express Plaza, Lonavala",
+          kmPerLitre: 15.89,
+          costPerKm: 5.79,
+          vehicle: { id: "v1", registrationNumber: "MH12 AB 4821", make: "Tata", model: "Ace Gold CX" },
+        },
+      ],
+      vehicleEfficiency: [
+        {
+          vehicleId: "v1",
+          registrationNumber: "MH12 AB 4821",
+          make: "Tata",
+          model: "Ace Gold CX",
+          totalLitres: 36.5,
+          totalCostInr: 3358,
+          avgKmPerLitre: 15.89,
+        },
+      ],
+      summary: { totalFills: 1, totalLitres: 36.5, totalCostInr: 3358, avgKmPerLitre: 15.89, avgCostPerKm: 5.79 },
+    });
+
+    vi.spyOn(operationsService, "listParts").mockResolvedValue({
+      parts: [
+        {
+          id: "p1",
+          sku: "PRT-BRK-02",
+          name: "Heavy-Duty Front Brake Rotor & Pad Kit",
+          category: "Brakes",
+          stockQty: 3,
+          reorderLevel: 5,
+          unitCostInr: 4250,
+          supplier: "Bosch Automotive India",
+          isLowStock: true,
+          _count: { usages: 1 },
+        },
+      ],
+      categories: ["Brakes"],
+      summary: { totalParts: 1, lowStockCount: 1, totalInventoryValueInr: 12750 },
+    });
+
+    vi.spyOn(operationsService, "listInspections").mockResolvedValue({
+      inspections: [
+        {
+          id: "in1",
+          inspectionType: "PRE_TRIP",
+          overallStatus: "FAIL",
+          odometer: 48200,
+          inspectedAt: new Date().toISOString(),
+          notes: "Held for rear brake inspection.",
+          vehicle: { id: "v1", registrationNumber: "MH12 AB 4821", make: "Tata", model: "Ace Gold CX" },
+          inspector: { id: "m1", name: "Rajesh Sharma" },
+          items: [{ key: "brakes", label: "Service Brakes", status: "FAIL", remark: "Pad below 2 mm" }],
+        },
+      ],
+      template: [{ key: "brakes", label: "Service Brakes" }],
+      summary: { total: 1, passCount: 0, warnCount: 0, failCount: 1 },
+    });
+
+    const managerUser = {
+      id: "m1",
+      name: "Rajesh Sharma",
+      email: "rajesh.manager@fleetops.in",
+      role: "FLEET_MANAGER",
+    };
+
+    const { unmount } = renderApp({ user: managerUser, initialEntries: ["/trips-fuel"] });
+    await waitFor(() => {
+      expect(screen.getAllByText("Vikram Rathore").length).toBeGreaterThan(0);
+    });
+    fireEvent.click(screen.getByRole("button", { name: /Fuel & Efficiency/i }));
+    await waitFor(() => {
+      expect(screen.getAllByText(/15\.89 km\/L/i).length).toBeGreaterThan(0);
+    });
+    unmount();
+
+    const partsRender = renderApp({ user: managerUser, initialEntries: ["/parts"] });
+    await waitFor(() => {
+      expect(screen.getAllByText("PRT-BRK-02").length).toBeGreaterThan(0);
+    });
+    partsRender.unmount();
+
+    renderApp({ user: managerUser, initialEntries: ["/inspections"] });
+    await waitFor(() => {
+      expect(screen.getByRole("heading", { name: "Vehicle Inspection Checklists" })).toBeInTheDocument();
+    });
+    expect(screen.getByText("Service Brakes")).toBeInTheDocument();
   });
 });

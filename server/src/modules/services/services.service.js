@@ -60,13 +60,31 @@ const SERVICE_INCLUDE = {
     },
   },
   overdueAlert: true,
+  partUsages: {
+    orderBy: { createdAt: "desc" },
+    include: {
+      part: true,
+      addedBy: { select: { id: true, name: true, role: true } },
+    },
+  },
+  inspections: {
+    orderBy: { inspectedAt: "desc" },
+    include: {
+      inspector: { select: { id: true, name: true, employeeId: true } },
+    },
+  },
 };
 
 function enrichServiceRecord(record) {
+  const partUsages = record.partUsages || [];
+  const partsCostInr = Number(
+    partUsages.reduce((sum, u) => sum + u.quantity * u.unitCostInr, 0).toFixed(2)
+  );
   return {
     ...record,
     isOverdue: isServiceRecordOverdue(record, record.vehicle),
     assignedTechnicians: record.assignments.map((a) => a.technician),
+    partsCostInr,
   };
 }
 

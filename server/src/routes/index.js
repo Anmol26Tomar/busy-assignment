@@ -9,6 +9,10 @@ const vehiclesRoutes = require("../modules/vehicles/vehicles.routes");
 const servicesRoutes = require("../modules/services/services.routes");
 const alertsRoutes = require("../modules/alerts/alerts.routes");
 const dashboardRoutes = require("../modules/dashboard/dashboard.routes");
+const tripsRoutes = require("../modules/trips/trips.routes");
+const fuelRoutes = require("../modules/fuel/fuel.routes");
+const partsRoutes = require("../modules/parts/parts.routes");
+const inspectionsRoutes = require("../modules/inspections/inspections.routes");
 const { evaluateFleetMaintenance } = require("../modules/maintenance/maintenance.engine");
 
 const router = express.Router();
@@ -30,6 +34,10 @@ router.use("/vehicles", vehiclesRoutes);
 router.use("/services", servicesRoutes);
 router.use("/alerts", alertsRoutes);
 router.use("/dashboard", dashboardRoutes);
+router.use("/trips", tripsRoutes);
+router.use("/fuel", fuelRoutes);
+router.use("/parts", partsRoutes);
+router.use("/inspections", inspectionsRoutes);
 
 router.post(
   "/maintenance/evaluate",

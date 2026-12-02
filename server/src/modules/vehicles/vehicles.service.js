@@ -144,6 +144,21 @@ async function getVehicleById(id, actor) {
       overdueAlerts: {
         orderBy: [{ cycleNumber: "desc" }],
       },
+      tripLogs: {
+        orderBy: [{ tripDate: "desc" }, { createdAt: "desc" }],
+        take: 10,
+      },
+      fuelLogs: {
+        orderBy: [{ fillDate: "desc" }, { createdAt: "desc" }],
+        take: 10,
+      },
+      inspections: {
+        orderBy: [{ inspectedAt: "desc" }],
+        take: 10,
+        include: {
+          inspector: { select: { id: true, name: true, employeeId: true } },
+        },
+      },
     },
   });
 

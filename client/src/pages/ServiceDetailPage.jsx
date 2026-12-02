@@ -4,15 +4,19 @@ import {
   ArrowLeft,
   CalendarCheck,
   CheckCircle2,
+  ClipboardList,
   Clock,
   Edit2,
   Lock,
   MessageSquarePlus,
+  Package,
   PlayCircle,
+  Trash2,
   UserMinus,
   UserPlus,
 } from "lucide-react";
 import { serviceRecordService } from "../services/serviceRecordService";
+import { operationsService } from "../services/operationsService";
 import { authService } from "../services/authService";
 import { extractErrorMessage } from "../services/api";
 import { useAuth } from "../hooks/useAuth";
@@ -20,6 +24,7 @@ import {
   TIMELINE_EVENT_LABELS,
   formatDate,
   formatDateTime,
+  formatInr,
   formatMiles,
   toDateInputValue,
 } from "../utils/formatters";
@@ -69,6 +74,11 @@ export function ServiceDetailPage() {
   const [noteText, setNoteText] = useState("");
   const [addingNote, setAddingNote] = useState(false);
 
+  const [partsCatalog, setPartsCatalog] = useState([]);
+  const [selectedPartId, setSelectedPartId] = useState("");
+  const [partQty, setPartQty] = useState("1");
+  const [addingPart, setAddingPart] = useState(false);
+
   const loadRecord = useCallback(async () => {
     setLoading(true);
     setError("");
@@ -86,6 +96,10 @@ export function ServiceDetailPage() {
 
   useEffect(() => {
     loadRecord();
+    operationsService
+      .listParts()
+      .then((res) => setPartsCatalog(res.parts || []))
+      .catch(() => {});
     if (isFleetManager) {
       authService
         .listUsers({ role: "TECHNICIAN" })
@@ -93,6 +107,38 @@ export function ServiceDetailPage() {
         .catch(() => {});
     }
   }, [loadRecord, isFleetManager]);
+
+  async function handleAttachPart(e) {
+    e.preventDefault();
+    if (!selectedPartId) return;
+    setActionError("");
+    setAddingPart(true);
+    try {
+      await operationsService.attachPartToService(id, {
+        partId: selectedPartId,
+        quantity: Number(partQty),
+      });
+      setSelectedPartId("");
+      setPartQty("1");
+      const [updatedParts] = await Promise.all([operationsService.listParts(), loadRecord()]);
+      setPartsCatalog(updatedParts.parts || []);
+    } catch (err) {
+      setActionError(extractErrorMessage(err, "Failed to link part to service record"));
+    } finally {
+      setAddingPart(false);
+    }
+  }
+
+  async function handleRemovePartUsage(usageId) {
+    setActionError("");
+    try {
+      await operationsService.removePartFromService(id, usageId);
+      const [updatedParts] = await Promise.all([operationsService.listParts(), loadRecord()]);
+      setPartsCatalog(updatedParts.parts || []);
+    } catch (err) {
+      setActionError(extractErrorMessage(err, "Failed to return part to inventory"));
+    }
+  }
 
   async function handleSaveDescription(e) {
     e.preventDefault();
@@ -587,6 +633,153 @@ export function ServiceDetailPage() {
                     </p>
                   )}
                 </form>
+              )}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5">
+                <Package className="h-4 w-4 text-zinc-500 dark:text-zinc-400" />
+                <CardTitle>Parts Used</CardTitle>
+              </div>
+              <span className="font-mono text-xs font-semibold text-zinc-900 tabular-nums dark:text-zinc-100">
+                {formatInr(record.partsCostInr || 0)}
+              </span>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {record.partUsages?.length > 0 ? (
+                <ul className="divide-y divide-stone-200/70 dark:divide-zinc-800">
+                  {record.partUsages.map((usage) => (
+                    <li
+                      key={usage.id}
+                      className="flex items-start justify-between gap-2 py-2.5 first:pt-0 last:pb-0"
+                    >
+                      <div className="min-w-0">
+                        <p className="text-xs font-medium text-zinc-900 dark:text-zinc-100">
+                          {usage.part?.name}
+                        </p>
+                        <p className="font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
+                          {usage.part?.sku} · {usage.quantity}x @ {formatInr(usage.unitCostInr)}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <span className="font-mono text-xs font-semibold tabular-nums text-zinc-800 dark:text-zinc-200">
+                          {formatInr(usage.quantity * usage.unitCostInr)}
+                        </span>
+                        {record.status !== "COMPLETED" && (
+                          <button
+                            type="button"
+                            onClick={() => handleRemovePartUsage(usage.id)}
+                            aria-label={`Return ${usage.part?.name}`}
+                            title="Return part to stock"
+                            className="rounded p-1 text-zinc-400 hover:text-rose-600 dark:hover:text-rose-400 cursor-pointer"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        )}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                  No inventory parts linked to this service record yet.
+                </p>
+              )}
+
+              {record.status !== "COMPLETED" && partsCatalog.length > 0 && (
+                <form
+                  onSubmit={handleAttachPart}
+                  className="border-t border-stone-200/70 pt-3.5 space-y-2.5 dark:border-zinc-800"
+                >
+                  <SelectField
+                    id="service-part-select"
+                    label="Issue Part from Inventory"
+                    value={selectedPartId}
+                    onChange={(e) => setSelectedPartId(e.target.value)}
+                  >
+                    <option value="">Select part SKU...</option>
+                    {partsCatalog.map((p) => (
+                      <option key={p.id} value={p.id} disabled={p.stockQty <= 0}>
+                        {p.sku} — {p.name} ({p.stockQty} left)
+                      </option>
+                    ))}
+                  </SelectField>
+                  <div className="flex items-end gap-2">
+                    <InputField
+                      id="service-part-qty"
+                      label="Qty"
+                      type="number"
+                      min={1}
+                      value={partQty}
+                      onChange={(e) => setPartQty(e.target.value)}
+                      className="w-24"
+                    />
+                    <Button
+                      type="submit"
+                      size="sm"
+                      className="flex-1"
+                      disabled={!selectedPartId}
+                      loading={addingPart}
+                    >
+                      Attach Part
+                    </Button>
+                  </div>
+                </form>
+              )}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5">
+                <ClipboardList className="h-4 w-4 text-zinc-500 dark:text-zinc-400" />
+                <CardTitle>Inspections</CardTitle>
+              </div>
+              <Link
+                to="/inspections"
+                className="text-xs font-medium text-[#13342e] hover:underline dark:text-zinc-200"
+              >
+                Open Checklists
+              </Link>
+            </CardHeader>
+            <CardContent>
+              {record.inspections?.length > 0 ? (
+                <ul className="space-y-2.5">
+                  {record.inspections.map((ins) => (
+                    <li
+                      key={ins.id}
+                      className="rounded-lg border border-stone-200/70 bg-stone-50/70 p-2.5 text-xs dark:border-zinc-800 dark:bg-zinc-950/70"
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="font-semibold text-zinc-900 dark:text-zinc-100">
+                          {ins.inspectionType}
+                        </span>
+                        <Badge
+                          variant={
+                            ins.overallStatus === "FAIL"
+                              ? "rose"
+                              : ins.overallStatus === "NEEDS_ATTENTION"
+                              ? "amber"
+                              : "emerald"
+                          }
+                          dot
+                        >
+                          {ins.overallStatus}
+                        </Badge>
+                      </div>
+                      <p className="mt-1 font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
+                        {formatDate(ins.inspectedAt)} · {formatMiles(ins.odometer)} · By{" "}
+                        {ins.inspector?.name}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                  No checklists linked specifically to this job.
+                </p>
               )}
             </CardContent>
           </Card>

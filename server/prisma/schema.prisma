@@ -46,6 +46,10 @@ model User {
   timelineActions      ServiceTimelineEvent[] @relation("TimelineActor")
   timelineTargetEvents ServiceTimelineEvent[] @relation("TimelineTargetTechnician")
   dismissedAlerts      OverdueAlert[]         @relation("AlertDismissedBy")
+  tripLogs             TripLog[]              @relation("TripLoggedBy")
+  fuelLogs             FuelLog[]              @relation("FuelLoggedBy")
+  partUsages           ServicePartUsage[]     @relation("PartAddedBy")
+  inspections          VehicleInspection[]    @relation("InspectedBy")
 
   @@index([role])
 }
@@ -72,11 +76,14 @@ model Vehicle {
   updatedAt           DateTime        @updatedAt
   serviceRecords      ServiceRecord[]
   overdueAlerts       OverdueAlert[]
+  tripLogs            TripLog[]
+  fuelLogs            FuelLog[]
+  inspections         VehicleInspection[]
 
   @@index([isArchived])
 }
 
-/// Distance at completion (completedOdometer) is recorded in miles to match Vehicle.currentOdometer.
+/// Distance at completion (completedOdometer) is recorded in km to match Vehicle.currentOdometer.
 model ServiceRecord {
   id                String                 @id @default(uuid())
   vehicleId         String
@@ -93,6 +100,8 @@ model ServiceRecord {
   assignments       TechnicianAssignment[]
   timelineEvents    ServiceTimelineEvent[]
   overdueAlert      OverdueAlert?
+  partUsages        ServicePartUsage[]
+  inspections       VehicleInspection[]
 
   @@index([vehicleId])
   @@index([vehicleId, status])
@@ -173,4 +182,103 @@ model RevokedToken {
   revokedAt DateTime @default(now())
 
   @@index([expiresAt])
+}
+
+/// Trip and mileage log per driver tied to a vehicle.
+model TripLog {
+  id            String   @id @default(uuid())
+  vehicleId     String
+  driverName    String
+  driverPhone   String?
+  origin        String
+  destination   String
+  startOdometer Int
+  endOdometer   Int
+  distanceKm    Int
+  tripDate      DateTime @default(now())
+  notes         String?
+  loggedById    String?
+  createdAt     DateTime @default(now())
+  vehicle       Vehicle  @relation(fields: [vehicleId], references: [id], onDelete: Restrict)
+  loggedBy      User?    @relation("TripLoggedBy", fields: [loggedById], references: [id], onDelete: SetNull)
+
+  @@index([vehicleId, tripDate])
+  @@index([driverName])
+  @@index([tripDate])
+}
+
+/// Fuel purchase log supporting km/L & INR/km efficiency computation per vehicle.
+model FuelLog {
+  id          String   @id @default(uuid())
+  vehicleId   String
+  fillDate    DateTime @default(now())
+  odometer    Int
+  litres      Float
+  costInr     Float
+  fuelType    String   @default("Diesel")
+  stationName String?
+  fullTank    Boolean  @default(true)
+  loggedById  String?
+  createdAt   DateTime @default(now())
+  vehicle     Vehicle  @relation(fields: [vehicleId], references: [id], onDelete: Restrict)
+  loggedBy    User?    @relation("FuelLoggedBy", fields: [loggedById], references: [id], onDelete: SetNull)
+
+  @@index([vehicleId, odometer])
+  @@index([fillDate])
+}
+
+/// Spare parts & consumables inventory.
+model InventoryPart {
+  id           String             @id @default(uuid())
+  sku          String             @unique
+  name         String
+  category     String
+  stockQty     Int
+  reorderLevel Int                @default(5)
+  unitCostInr  Float
+  supplier     String?
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+  usages       ServicePartUsage[]
+
+  @@index([category])
+}
+
+/// Parts consumed on a specific ServiceRecord, atomically deducted from InventoryPart.stockQty.
+model ServicePartUsage {
+  id              String        @id @default(uuid())
+  serviceRecordId String
+  partId          String
+  quantity        Int
+  unitCostInr     Float
+  addedById       String?
+  createdAt       DateTime      @default(now())
+  serviceRecord   ServiceRecord @relation(fields: [serviceRecordId], references: [id], onDelete: Cascade)
+  part            InventoryPart @relation(fields: [partId], references: [id], onDelete: Restrict)
+  addedBy         User?         @relation("PartAddedBy", fields: [addedById], references: [id], onDelete: SetNull)
+
+  @@index([serviceRecordId])
+  @@index([partId])
+}
+
+/// Structured vehicle safety & preventive inspection checklists.
+model VehicleInspection {
+  id              String         @id @default(uuid())
+  vehicleId       String
+  serviceRecordId String?
+  inspectorId     String
+  inspectionType  String         @default("PRE_TRIP")
+  overallStatus   String
+  odometer        Int
+  items           Json
+  notes           String?
+  inspectedAt     DateTime       @default(now())
+  createdAt       DateTime       @default(now())
+  vehicle         Vehicle        @relation(fields: [vehicleId], references: [id], onDelete: Restrict)
+  serviceRecord   ServiceRecord? @relation(fields: [serviceRecordId], references: [id], onDelete: SetNull)
+  inspector       User           @relation("InspectedBy", fields: [inspectorId], references: [id], onDelete: Restrict)
+
+  @@index([vehicleId, inspectedAt])
+  @@index([serviceRecordId])
+  @@index([overallStatus])
 }

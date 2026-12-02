@@ -29,6 +29,17 @@ export function formatMiles(value) {
   return `${Number(value).toLocaleString("en-IN")} km`;
 }
 
+export function formatInr(value) {
+  if (value === null || value === undefined || Number.isNaN(Number(value))) {
+    return "—";
+  }
+  return new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+    maximumFractionDigits: 2,
+  }).format(Number(value));
+}
+
 export function toDateInputValue(value) {
   if (!value) return "";
   const d = new Date(value);

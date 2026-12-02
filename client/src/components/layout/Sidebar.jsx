@@ -4,7 +4,10 @@ import {
   ChevronLeft,
   ChevronRight,
   ClipboardCheck,
+  ClipboardList,
   LayoutDashboard,
+  Package,
+  Route,
   Truck,
   Wrench,
 } from "lucide-react";
@@ -30,11 +33,17 @@ export function Sidebar({
           icon: AlertTriangle,
           badge: activeAlertCount,
         },
+        { to: "/trips-fuel", label: "Trips & Fuel", shortLabel: "Trips", icon: Route },
+        { to: "/parts", label: "Parts", shortLabel: "Parts", icon: Package },
+        { to: "/inspections", label: "Checklists", shortLabel: "Checks", icon: ClipboardList },
       ]
     : [
         { to: "/dashboard", label: "Dashboard", shortLabel: "Home", icon: LayoutDashboard },
         { to: "/my-services", label: "Assigned", shortLabel: "Assigned", icon: ClipboardCheck },
         { to: "/services", label: "Services", shortLabel: "Services", icon: Wrench },
+        { to: "/trips-fuel", label: "Trips & Fuel", shortLabel: "Trips", icon: Route },
+        { to: "/parts", label: "Parts", shortLabel: "Parts", icon: Package },
+        { to: "/inspections", label: "Checklists", shortLabel: "Checks", icon: ClipboardList },
       ];
 
   return (
@@ -128,11 +137,7 @@ export function Sidebar({
         aria-label="Mobile navigation"
         className="fixed inset-x-0 bottom-0 z-40 border-t border-stone-200 bg-white/95 backdrop-blur-md dark:border-zinc-800 dark:bg-zinc-950/95 lg:hidden"
       >
-        <div
-          className={`mx-auto grid max-w-lg ${
-            navItems.length === 4 ? "grid-cols-4" : "grid-cols-3"
-          }`}
-        >
+        <div className="mx-auto flex max-w-xl items-center justify-around overflow-x-auto">
           {navItems.map((item) => {
             const Icon = item.icon;
             return (
@@ -140,7 +145,7 @@ export function Sidebar({
                 key={item.to}
                 to={item.to}
                 className={({ isActive }) =>
-                  `relative flex min-h-[56px] flex-col items-center justify-center gap-1 px-1 py-1.5 text-[11px] font-medium transition-colors ${
+                  `relative flex min-h-[56px] min-w-[54px] flex-1 shrink-0 flex-col items-center justify-center gap-1 px-1 py-1.5 text-[10px] font-medium transition-colors ${
                     isActive
                       ? "text-[#13342e] font-semibold dark:text-white"
                       : "text-zinc-500 hover:text-zinc-900 dark:text-zinc-500 dark:hover:text-zinc-200"
