@@ -1,14 +1,39 @@
 import { useState } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
-import { Truck } from "lucide-react";
+import { Moon, Sun } from "lucide-react";
 import { useAuth } from "../hooks/useAuth";
+import { useTheme } from "../hooks/useTheme";
 import { extractErrorMessage } from "../services/api";
 import { Button } from "../components/ui/Button";
 import { Card, CardContent } from "../components/ui/Card";
 import { InputField } from "../components/ui/FormField";
+import { BrandLogo } from "../components/common/BrandLogo";
+import { FleetTelemetry3D } from "../components/three/FleetTelemetry3D";
+
+const DEMO_ACCOUNTS = [
+  {
+    name: "Alex Rivera",
+    email: "manager@fleet.local",
+    password: "Manager123!",
+    roleLabel: "Fleet Manager",
+  },
+  {
+    name: "Samira Patel",
+    email: "samira.tech@fleet.local",
+    password: "Tech123!",
+    roleLabel: "Technician",
+  },
+  {
+    name: "Marcus Chen",
+    email: "marcus.tech@fleet.local",
+    password: "Tech123!",
+    roleLabel: "Technician",
+  },
+];
 
 export function LoginPage() {
   const { isAuthenticated, user, login } = useAuth();
+  const { isDark, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -46,35 +71,60 @@ export function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-100 px-4 py-12">
-      <div className="w-full max-w-md space-y-5">
-        <div className="text-center">
-          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-slate-900 text-blue-400 shadow-sm">
-            <Truck className="h-6 w-6" />
-          </div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            FleetOps Maintenance
-          </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Sign in to manage fleet schedules, odometers, and service records
-          </p>
-        </div>
+    <div className="relative flex min-h-screen items-center justify-center bg-[#f7f7f5] px-4 py-10 transition-colors duration-150 dark:bg-zinc-950">
+      <button
+        type="button"
+        onClick={toggleTheme}
+        aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+        title={isDark ? "Light mode" : "Dark mode"}
+        className="absolute right-4 top-4 inline-flex h-8 w-8 items-center justify-center rounded-md text-zinc-500 transition-colors hover:bg-stone-200/70 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 cursor-pointer"
+      >
+        {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+      </button>
 
-        <Card>
-          <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-4">
+      <div className="w-full max-w-md">
+        <Card className="p-1 sm:p-2">
+          <CardContent className="space-y-5 p-6">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <BrandLogo size="lg" />
+                <div>
+                  <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                    FleetOps
+                  </p>
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                    Maintenance &amp; Service Operations
+                  </p>
+                </div>
+              </div>
+              <FleetTelemetry3D
+                className="h-12 w-20 shrink-0"
+                ariaLabel="Animated 3D fleet delivery vehicle"
+              />
+            </div>
+
+            <div>
+              <h1 className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
+                Sign in to your account
+              </h1>
+              <p className="mt-1 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+                Track service intervals, bay assignments, and odometer logs in one place.
+              </p>
+            </div>
+
+            <form onSubmit={handleSubmit} className="space-y-3.5">
               {error && (
-                <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">
+                <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:border-rose-900 dark:bg-rose-950/60 dark:text-rose-300">
                   {error}
                 </div>
               )}
 
               <InputField
                 id="email"
-                label="Email Address"
+                label="Email address"
                 type="email"
                 autoComplete="email"
-                placeholder="you@fleet.local"
+                placeholder="name@fleet.local"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
@@ -85,7 +135,7 @@ export function LoginPage() {
                 label="Password"
                 type="password"
                 autoComplete="current-password"
-                placeholder="Enter your password"
+                placeholder="Enter password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
@@ -96,27 +146,31 @@ export function LoginPage() {
               </Button>
             </form>
 
-            <div className="mt-5 border-t border-slate-100 pt-4">
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400">
-                Demo Accounts
+            <div className="border-t border-stone-200/80 pt-4 dark:border-zinc-800">
+              <p className="mb-2.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                Demo accounts (click to fill)
               </p>
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                <button
-                  type="button"
-                  onClick={() => fillDemo("manager@fleet.local", "Manager123!")}
-                  className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-left text-xs hover:bg-slate-100 cursor-pointer"
-                >
-                  <span className="block font-semibold text-slate-800">Fleet Manager</span>
-                  <span className="text-slate-500">manager@fleet.local</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => fillDemo("samira.tech@fleet.local", "Tech123!")}
-                  className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-left text-xs hover:bg-slate-100 cursor-pointer"
-                >
-                  <span className="block font-semibold text-slate-800">Technician</span>
-                  <span className="text-slate-500">samira.tech@fleet.local</span>
-                </button>
+              <div className="space-y-2">
+                {DEMO_ACCOUNTS.map((acct) => (
+                  <button
+                    key={acct.email}
+                    type="button"
+                    onClick={() => fillDemo(acct.email, acct.password)}
+                    className="flex w-full items-center justify-between rounded-lg border border-stone-200 bg-stone-50/70 px-3 py-2 text-left transition-colors hover:bg-stone-100 dark:border-zinc-800 dark:bg-zinc-950/70 dark:hover:bg-zinc-800/70 cursor-pointer"
+                  >
+                    <div className="min-w-0">
+                      <span className="block text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+                        {acct.name}
+                      </span>
+                      <span className="block truncate font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
+                        {acct.email}
+                      </span>
+                    </div>
+                    <span className="ml-2 shrink-0 rounded-md border border-stone-200 bg-white px-2 py-0.5 text-[11px] font-medium text-zinc-600 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300">
+                      {acct.roleLabel}
+                    </span>
+                  </button>
+                ))}
               </div>
             </div>
           </CardContent>

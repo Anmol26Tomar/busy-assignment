@@ -28,6 +28,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/Card"
 import { Badge } from "../components/ui/Badge";
 import { Modal } from "../components/ui/Modal";
 import { InputField, SelectField, TextareaField } from "../components/ui/FormField";
+import { DatePickerField } from "../components/ui/DatePickerField";
 import { LoadingState } from "../components/ui/Spinner";
 import { StatusBadge } from "../components/common/StatusBadge";
 import { ConfirmDialog } from "../components/common/ConfirmDialog";
@@ -43,18 +44,15 @@ export function ServiceDetailPage() {
   const [error, setError] = useState("");
   const [actionError, setActionError] = useState("");
 
-  // Edit description state
   const [editingDesc, setEditingDesc] = useState(false);
   const [descDraft, setDescDraft] = useState("");
   const [savingDesc, setSavingDesc] = useState(false);
 
-  // Assignment state
   const [techToAssign, setTechToAssign] = useState("");
   const [assigning, setAssigning] = useState(false);
   const [unassignTarget, setUnassignTarget] = useState(null);
   const [unassigning, setUnassigning] = useState(false);
 
-  // Lifecycle transition modals
   const [bookModalOpen, setBookModalOpen] = useState(false);
   const [bookDate, setBookDate] = useState("");
   const [bookTechIds, setBookTechIds] = useState([]);
@@ -68,7 +66,6 @@ export function ServiceDetailPage() {
   const [completeNote, setCompleteNote] = useState("");
   const [transitioning, setTransitioning] = useState(false);
 
-  // Timeline note state
   const [noteText, setNoteText] = useState("");
   const [addingNote, setAddingNote] = useState(false);
 
@@ -231,11 +228,11 @@ export function ServiceDetailPage() {
       <div className="space-y-4">
         <Link
           to={isFleetManager ? "/services" : "/my-services"}
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-blue-600 hover:underline"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-zinc-700 hover:underline dark:text-zinc-300"
         >
           <ArrowLeft className="h-4 w-4" /> Back to service records
         </Link>
-        <div className="rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
+        <div className="rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-950/60 dark:text-rose-300">
           {error}
         </div>
       </div>
@@ -251,36 +248,36 @@ export function ServiceDetailPage() {
         <div className="space-y-1.5">
           <Link
             to={isFleetManager ? "/services" : "/my-services"}
-            className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-slate-900"
+            className="inline-flex items-center gap-1 text-xs font-medium text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             {isFleetManager ? "Back to Service Records" : "Back to My Assigned Services"}
           </Link>
           <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-xl font-bold tracking-tight text-slate-900">
-              {record.vehicle?.registrationNumber} — Service Record
+            <h1 className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
+              <span className="font-mono">{record.vehicle?.registrationNumber}</span> — Service Record
             </h1>
             <StatusBadge status={record.status} isOverdue={record.isOverdue} />
           </div>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-zinc-500 dark:text-zinc-400">
             <Link
               to={`/vehicles/${record.vehicle?.id}`}
-              className="font-medium text-blue-600 hover:underline"
+              className="font-medium text-zinc-800 underline decoration-stone-300 underline-offset-2 hover:decoration-zinc-700 dark:text-zinc-200 dark:decoration-zinc-700"
             >
               {record.vehicle?.year ? `${record.vehicle.year} ` : ""}
               {record.vehicle?.make} {record.vehicle?.model}
             </Link>{" "}
             · Current odometer:{" "}
-            <span className="font-medium text-slate-700 tabular-nums">
+            <span className="font-mono font-medium text-zinc-800 tabular-nums dark:text-zinc-200">
               {formatMiles(record.vehicle?.currentOdometer)}
             </span>
           </p>
         </div>
 
-        {/* Lifecycle controls */}
         <div className="flex flex-wrap items-center gap-2">
           {record.status === "DUE" && isFleetManager && (
             <Button
+              size="sm"
               onClick={() => {
                 setActionError("");
                 setBookDate(toDateInputValue(new Date(Date.now() + 86400000)));
@@ -291,8 +288,14 @@ export function ServiceDetailPage() {
               Book Service
             </Button>
           )}
+          {record.status === "DUE" && !isFleetManager && (
+            <span className="rounded-md border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-medium text-amber-800 dark:border-amber-900 dark:bg-amber-950/60 dark:text-amber-300">
+              Waiting for a Fleet Manager to book a scheduled date
+            </span>
+          )}
           {record.status === "BOOKED" && (
             <Button
+              size="sm"
               onClick={() => {
                 setActionError("");
                 setInServiceConfirmOpen(true);
@@ -304,6 +307,7 @@ export function ServiceDetailPage() {
           )}
           {record.status === "IN_SERVICE" && (
             <Button
+              size="sm"
               onClick={() => {
                 setActionError("");
                 setCompleteDate(toDateInputValue(new Date()));
@@ -319,16 +323,15 @@ export function ServiceDetailPage() {
       </div>
 
       {actionError && (
-        <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+        <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-950/60 dark:text-rose-300">
           {actionError}
         </div>
       )}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        {/* Left column: Work description & metadata */}
         <div className="space-y-6 lg:col-span-2">
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between">
+            <CardHeader className="flex flex-row items-center justify-between gap-2">
               <CardTitle>Work Description</CardTitle>
               {record.status !== "COMPLETED" && !editingDesc && (
                 <Button
@@ -369,33 +372,41 @@ export function ServiceDetailPage() {
                   </div>
                 </form>
               ) : (
-                <p className="text-sm leading-relaxed text-slate-800">
+                <p className="text-sm leading-relaxed text-zinc-800 dark:text-zinc-200">
                   {record.description}
                 </p>
               )}
 
-              <div className="grid grid-cols-2 gap-4 border-t border-slate-100 pt-4 text-xs sm:grid-cols-4">
+              <div className="grid grid-cols-2 gap-4 border-t border-stone-200/70 pt-4 text-xs sm:grid-cols-4 dark:border-zinc-800">
                 <div>
-                  <p className="text-slate-500">Due Since</p>
-                  <p className="mt-0.5 font-semibold text-slate-900">
+                  <p className="text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                    Due Since
+                  </p>
+                  <p className="mt-0.5 font-mono font-semibold text-zinc-900 dark:text-zinc-100">
                     {formatDate(record.dueSince)}
                   </p>
                 </div>
                 <div>
-                  <p className="text-slate-500">Scheduled Date</p>
-                  <p className="mt-0.5 font-semibold text-slate-900">
+                  <p className="text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                    Scheduled Date
+                  </p>
+                  <p className="mt-0.5 font-mono font-semibold text-zinc-900 dark:text-zinc-100">
                     {formatDate(record.scheduledDate)}
                   </p>
                 </div>
                 <div>
-                  <p className="text-slate-500">Service Date</p>
-                  <p className="mt-0.5 font-semibold text-slate-900">
+                  <p className="text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                    Service Date
+                  </p>
+                  <p className="mt-0.5 font-mono font-semibold text-zinc-900 dark:text-zinc-100">
                     {formatDate(record.serviceDate)}
                   </p>
                 </div>
                 <div>
-                  <p className="text-slate-500">Completion Odometer</p>
-                  <p className="mt-0.5 font-semibold text-slate-900 tabular-nums">
+                  <p className="text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                    Completion Odometer
+                  </p>
+                  <p className="mt-0.5 font-mono font-semibold text-zinc-900 tabular-nums dark:text-zinc-100">
                     {formatMiles(record.completedOdometer)}
                   </p>
                 </div>
@@ -403,51 +414,54 @@ export function ServiceDetailPage() {
             </CardContent>
           </Card>
 
-          {/* Immutable Activity Timeline */}
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between">
+            <CardHeader className="flex flex-wrap flex-row items-center justify-between gap-2">
               <div>
                 <CardTitle>Activity Timeline</CardTitle>
-                <p className="mt-0.5 flex items-center gap-1 text-xs text-slate-500">
+                <p className="mt-0.5 flex items-center gap-1 text-xs text-zinc-500 dark:text-zinc-400">
                   <Lock className="h-3 w-3" />
                   Append-only audit history — entries cannot be edited or deleted
                 </p>
               </div>
-              <Badge variant="slate">{record.timelineEvents?.length || 0} events</Badge>
+              <Badge variant="slate" className="font-mono">
+                {record.timelineEvents?.length || 0} events
+              </Badge>
             </CardHeader>
             <CardContent className="space-y-5">
               <div className="space-y-4">
                 {(record.timelineEvents || []).map((event) => (
                   <div
                     key={event.id}
-                    className="relative border-l-2 border-slate-200 pl-4 pb-1"
+                    className="relative border-l-2 border-stone-200 pl-4 pb-1 dark:border-zinc-800"
                   >
-                    <span className="absolute -left-[5px] top-1.5 h-2 w-2 rounded-full bg-blue-600" />
+                    <span className="absolute -left-[5px] top-1.5 h-2 w-2 rounded-full bg-[#13342e] dark:bg-zinc-200" />
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-xs font-semibold text-slate-900">
+                        <span className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
                           {TIMELINE_EVENT_LABELS[event.eventType] || event.eventType}
                         </span>
                         {event.eventType === "STATUS_CHANGED" && (
-                          <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-700">
+                          <span className="rounded bg-stone-100 px-1.5 py-0.5 font-mono text-[11px] font-medium text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
                             {event.previousStatus} → {event.newStatus}
                           </span>
                         )}
                         {event.targetTechnician && (
-                          <span className="rounded bg-blue-50 px-1.5 py-0.5 text-[11px] font-medium text-blue-700">
+                          <span className="rounded bg-stone-100 px-1.5 py-0.5 text-[11px] font-medium text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200">
                             {event.targetTechnician.name}
                           </span>
                         )}
                       </div>
-                      <span className="flex items-center gap-1 text-[11px] text-slate-400 tabular-nums">
+                      <span className="flex items-center gap-1 font-mono text-[11px] text-zinc-400 tabular-nums">
                         <Clock className="h-3 w-3" />
                         {formatDateTime(event.createdAt)}
                       </span>
                     </div>
                     {event.note && (
-                      <p className="mt-1 text-xs text-slate-700">{event.note}</p>
+                      <p className="mt-1 text-xs text-zinc-700 dark:text-zinc-300">
+                        {event.note}
+                      </p>
                     )}
-                    <p className="mt-0.5 text-[11px] text-slate-400">
+                    <p className="mt-0.5 text-[11px] text-zinc-400">
                       By {event.actor?.name || "System"} ({event.actor?.role})
                     </p>
                   </div>
@@ -456,7 +470,7 @@ export function ServiceDetailPage() {
 
               <form
                 onSubmit={handleAddNote}
-                className="border-t border-slate-100 pt-4 space-y-2.5"
+                className="border-t border-stone-200/70 pt-4 space-y-2.5 dark:border-zinc-800"
               >
                 <TextareaField
                   id="timeline-note"
@@ -483,7 +497,6 @@ export function ServiceDetailPage() {
           </Card>
         </div>
 
-        {/* Right column: Technician Assignments */}
         <div className="space-y-6">
           <Card>
             <CardHeader>
@@ -491,15 +504,19 @@ export function ServiceDetailPage() {
             </CardHeader>
             <CardContent className="space-y-4">
               {record.assignedTechnicians?.length > 0 ? (
-                <ul className="divide-y divide-slate-100">
+                <ul className="divide-y divide-stone-200/70 dark:divide-zinc-800">
                   {record.assignedTechnicians.map((tech) => (
                     <li
                       key={tech.id}
                       className="flex items-center justify-between py-2.5 first:pt-0 last:pb-0"
                     >
                       <div>
-                        <p className="text-sm font-medium text-slate-900">{tech.name}</p>
-                        <p className="text-xs text-slate-500">{tech.email}</p>
+                        <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
+                          {tech.name}
+                        </p>
+                        <p className="font-mono text-xs text-zinc-500 dark:text-zinc-400">
+                          {tech.email}
+                        </p>
                       </div>
                       {isFleetManager && record.status !== "COMPLETED" && (
                         <Button
@@ -507,21 +524,24 @@ export function ServiceDetailPage() {
                           size="sm"
                           onClick={() => setUnassignTarget(tech)}
                           title="Remove technician"
+                          aria-label={`Remove ${tech.name}`}
                         >
-                          <UserMinus className="h-3.5 w-3.5 text-rose-600" />
+                          <UserMinus className="h-3.5 w-3.5 text-rose-600 dark:text-rose-400" />
                         </Button>
                       )}
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="text-xs text-slate-500">No technicians assigned yet.</p>
+                <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                  No technicians assigned yet.
+                </p>
               )}
 
               {isFleetManager && record.status !== "COMPLETED" && (
                 <form
                   onSubmit={handleAssignTechnician}
-                  className="border-t border-slate-100 pt-4 space-y-2.5"
+                  className="border-t border-stone-200/70 pt-4 space-y-2.5 dark:border-zinc-800"
                 >
                   <SelectField
                     id="assign-tech-select"
@@ -546,6 +566,11 @@ export function ServiceDetailPage() {
                     <UserPlus className="h-3.5 w-3.5" />
                     Assign Technician
                   </Button>
+                  {record.status === "DUE" && (
+                    <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                      Assigning keeps this record Due. Click <span className="font-medium">Book Service</span> above to set a scheduled date.
+                    </p>
+                  )}
                 </form>
               )}
             </CardContent>
@@ -553,7 +578,6 @@ export function ServiceDetailPage() {
         </div>
       </div>
 
-      {/* Book Service Modal */}
       <Modal
         isOpen={bookModalOpen}
         onClose={() => setBookModalOpen(false)}
@@ -575,25 +599,24 @@ export function ServiceDetailPage() {
         }
       >
         <form id="book-service-form" onSubmit={handleBookSubmit} className="space-y-4">
-          <InputField
+          <DatePickerField
             id="book-date"
             label="Scheduled Date"
-            type="date"
             value={bookDate}
-            onChange={(e) => setBookDate(e.target.value)}
+            onChange={setBookDate}
             required
           />
 
           {record.assignedTechnicians?.length === 0 && (
             <div>
-              <p className="mb-1.5 text-xs font-semibold text-slate-700">
+              <p className="mb-1.5 text-xs font-medium text-zinc-700 dark:text-zinc-300">
                 Assign Technician(s) <span className="text-rose-600">*</span>
               </p>
-              <div className="space-y-2 rounded-lg border border-slate-200 bg-slate-50 p-3">
+              <div className="space-y-2 rounded-lg border border-stone-200 bg-stone-50 p-3 dark:border-zinc-800 dark:bg-zinc-950">
                 {allTechnicians.map((tech) => (
                   <label
                     key={tech.id}
-                    className="flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer"
+                    className="flex items-center gap-2 text-xs font-medium text-zinc-700 dark:text-zinc-300 cursor-pointer"
                   >
                     <input
                       type="checkbox"
@@ -605,7 +628,7 @@ export function ServiceDetailPage() {
                             : [...prev, tech.id]
                         )
                       }
-                      className="h-4 w-4 rounded border-slate-300 text-blue-600"
+                      className="h-4 w-4 rounded border-stone-300 accent-[#13342e] dark:border-zinc-700 dark:accent-white"
                     />
                     <span>{tech.name}</span>
                   </label>
@@ -624,7 +647,6 @@ export function ServiceDetailPage() {
         </form>
       </Modal>
 
-      {/* Start Service Confirmation */}
       <ConfirmDialog
         isOpen={inServiceConfirmOpen}
         onClose={() => setInServiceConfirmOpen(false)}
@@ -635,7 +657,6 @@ export function ServiceDetailPage() {
         confirmLabel="Move to In Service"
       />
 
-      {/* Complete Service Modal */}
       <Modal
         isOpen={completeModalOpen}
         onClose={() => setCompleteModalOpen(false)}
@@ -657,12 +678,11 @@ export function ServiceDetailPage() {
         }
       >
         <form id="complete-service-form" onSubmit={handleCompleteSubmit} className="space-y-4">
-          <InputField
+          <DatePickerField
             id="complete-date"
             label="Service Completion Date"
-            type="date"
             value={completeDate}
-            onChange={(e) => setCompleteDate(e.target.value)}
+            onChange={setCompleteDate}
             required
           />
           <InputField
@@ -685,7 +705,6 @@ export function ServiceDetailPage() {
         </form>
       </Modal>
 
-      {/* Unassign Confirmation */}
       <ConfirmDialog
         isOpen={Boolean(unassignTarget)}
         onClose={() => setUnassignTarget(null)}

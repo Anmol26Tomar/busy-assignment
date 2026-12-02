@@ -1,15 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useOutletContext, useParams } from "react-router-dom";
-import {
-  Archive,
-  ArchiveRestore,
-  ArrowLeft,
-  Calendar,
-  Edit2,
-  Gauge,
-  Plus,
-  Wrench,
-} from "lucide-react";
+import { Archive, ArchiveRestore, ArrowLeft, Edit2, Plus, Wrench } from "lucide-react";
 import { vehicleService } from "../services/vehicleService";
 import { serviceRecordService } from "../services/serviceRecordService";
 import { extractErrorMessage } from "../services/api";
@@ -120,11 +111,11 @@ export function VehicleDetailPage() {
       <div className="space-y-4">
         <Link
           to="/vehicles"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-blue-600 hover:underline"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-zinc-700 hover:underline dark:text-zinc-300"
         >
           <ArrowLeft className="h-4 w-4" /> Back to vehicles
         </Link>
-        <div className="rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
+        <div className="rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-950/60 dark:text-rose-300">
           {error}
         </div>
       </div>
@@ -139,21 +130,21 @@ export function VehicleDetailPage() {
         <div className="space-y-1">
           <Link
             to={isFleetManager ? "/vehicles" : "/my-services"}
-            className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-slate-900"
+            className="inline-flex items-center gap-1 text-xs font-medium text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             {isFleetManager ? "Back to Fleet" : "Back to Assigned Services"}
           </Link>
           <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+            <h1 className="font-mono text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
               {vehicle.registrationNumber}
             </h1>
             {vehicle.isArchived && <Badge variant="slate">Archived</Badge>}
             {!vehicle.isArchived && summary.isIntervalReached && (
-              <Badge variant="amber">Maintenance Due</Badge>
+              <Badge variant="amber" dot>Due</Badge>
             )}
           </div>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-zinc-500 dark:text-zinc-400">
             {vehicle.year ? `${vehicle.year} ` : ""}
             {vehicle.make} {vehicle.model}
           </p>
@@ -162,26 +153,27 @@ export function VehicleDetailPage() {
         {isFleetManager && (
           <div className="flex flex-wrap items-center gap-2">
             {!vehicle.isArchived && (
-              <Button onClick={() => setCreateServiceOpen(true)}>
-                <Plus className="h-4 w-4" />
+              <Button size="sm" onClick={() => setCreateServiceOpen(true)}>
+                <Plus className="h-3.5 w-3.5" />
                 New Service Record
               </Button>
             )}
-            <Button variant="outline" onClick={() => setEditOpen(true)}>
-              <Edit2 className="h-4 w-4" />
+            <Button variant="outline" size="sm" onClick={() => setEditOpen(true)}>
+              <Edit2 className="h-3.5 w-3.5" />
               Edit
             </Button>
             <Button
-              variant={vehicle.isArchived ? "secondary" : "outline"}
+              variant="outline"
+              size="sm"
               onClick={() => setConfirmArchiveOpen(true)}
             >
               {vehicle.isArchived ? (
                 <>
-                  <ArchiveRestore className="h-4 w-4" /> Restore
+                  <ArchiveRestore className="h-3.5 w-3.5" /> Restore
                 </>
               ) : (
                 <>
-                  <Archive className="h-4 w-4" /> Archive
+                  <Archive className="h-3.5 w-3.5" /> Archive
                 </>
               )}
             </Button>
@@ -190,67 +182,60 @@ export function VehicleDetailPage() {
       </div>
 
       {error && (
-        <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+        <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-950/60 dark:text-rose-300">
           {error}
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
         <Card>
-          <CardContent className="flex items-start gap-3">
-            <div className="rounded-lg bg-blue-50 p-2 text-blue-600">
-              <Gauge className="h-5 w-5" />
-            </div>
-            <div>
-              <p className="text-xs font-medium text-slate-500">Current Odometer</p>
-              <p className="mt-0.5 text-lg font-bold text-slate-900 tabular-nums">
-                {formatMiles(vehicle.currentOdometer)}
-              </p>
-            </div>
+          <CardContent className="p-4">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+              Current Odometer
+            </p>
+            <p className="mt-2 font-mono text-2xl font-bold text-zinc-900 tabular-nums dark:text-zinc-50">
+              {formatMiles(vehicle.currentOdometer)}
+            </p>
           </CardContent>
         </Card>
 
         <Card>
-          <CardContent className="flex items-start gap-3">
-            <div className="rounded-lg bg-slate-100 p-2 text-slate-700">
-              <Wrench className="h-5 w-5" />
-            </div>
-            <div>
-              <p className="text-xs font-medium text-slate-500">Service Intervals</p>
-              <p className="mt-0.5 text-sm font-semibold text-slate-900 tabular-nums">
-                {vehicle.dateIntervalDays} days / {formatMiles(vehicle.mileageInterval)}
-              </p>
-              <p className="text-xs text-slate-500">
-                Grace period: {vehicle.gracePeriodDays} days
-              </p>
-            </div>
+          <CardContent className="p-4">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+              Service Intervals
+            </p>
+            <p className="mt-2 font-mono text-base font-semibold text-zinc-900 tabular-nums dark:text-zinc-100">
+              {vehicle.dateIntervalDays}d / {formatMiles(vehicle.mileageInterval)}
+            </p>
+            <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+              Grace period: {vehicle.gracePeriodDays} days
+            </p>
           </CardContent>
         </Card>
 
         <Card>
-          <CardContent className="flex items-start gap-3">
-            <div className="rounded-lg bg-emerald-50 p-2 text-emerald-700">
-              <Calendar className="h-5 w-5" />
-            </div>
-            <div>
-              <p className="text-xs font-medium text-slate-500">Last Completed Service</p>
-              <p className="mt-0.5 text-sm font-semibold text-slate-900">
-                {formatDate(vehicle.lastServiceDate)}
-              </p>
-              <p className="text-xs text-slate-500 tabular-nums">
-                At {formatMiles(vehicle.lastServiceOdometer)}
-              </p>
-            </div>
+          <CardContent className="p-4">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+              Last Completed Service
+            </p>
+            <p className="mt-2 font-mono text-base font-semibold text-zinc-900 dark:text-zinc-100">
+              {formatDate(vehicle.lastServiceDate)}
+            </p>
+            <p className="mt-1 font-mono text-xs text-zinc-500 tabular-nums dark:text-zinc-400">
+              At {formatMiles(vehicle.lastServiceOdometer)}
+            </p>
           </CardContent>
         </Card>
 
         <Card>
-          <CardContent>
-            <p className="text-xs font-medium text-slate-500">Next Due Target</p>
-            <p className="mt-0.5 text-sm font-semibold text-slate-900">
+          <CardContent className="p-4">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+              Next Due Target
+            </p>
+            <p className="mt-2 font-mono text-base font-semibold text-zinc-900 dark:text-zinc-100">
               {formatDate(summary.nextDueDate)}
             </p>
-            <p className="text-xs text-slate-500 tabular-nums">
+            <p className="mt-1 font-mono text-xs text-zinc-500 tabular-nums dark:text-zinc-400">
               Or {formatMiles(summary.nextDueOdometer)}
             </p>
           </CardContent>
@@ -258,8 +243,11 @@ export function VehicleDetailPage() {
       </div>
 
       <Card>
-        <CardHeader>
-          <CardTitle>Service History ({services.length})</CardTitle>
+        <CardHeader className="flex flex-row items-center justify-between">
+          <CardTitle>Service History</CardTitle>
+          <span className="font-mono text-xs text-zinc-400 dark:text-zinc-500">
+            {services.length} record(s)
+          </span>
         </CardHeader>
         {services.length === 0 ? (
           <CardContent>
@@ -270,48 +258,74 @@ export function VehicleDetailPage() {
             />
           </CardContent>
         ) : (
-          <Table>
-            <TableHead>
-              <tr>
-                <TableHeaderCell>Description</TableHeaderCell>
-                <TableHeaderCell>Status</TableHeaderCell>
-                <TableHeaderCell>Scheduled</TableHeaderCell>
-                <TableHeaderCell>Completed</TableHeaderCell>
-                <TableHeaderCell>Technicians</TableHeaderCell>
-              </tr>
-            </TableHead>
-            <TableBody>
+          <>
+            <div className="divide-y divide-stone-200/70 md:hidden dark:divide-zinc-800">
               {services.map((record) => (
-                <TableRow
+                <button
                   key={record.id}
+                  type="button"
                   onClick={() => navigate(`/services/${record.id}`)}
+                  className="block w-full space-y-2 p-4 text-left hover:bg-stone-50 dark:hover:bg-zinc-800/40 cursor-pointer"
                 >
-                  <TableCell className="max-w-md font-medium text-slate-900">
-                    {record.description}
-                  </TableCell>
-                  <TableCell>
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
+                      {record.description}
+                    </p>
                     <StatusBadge status={record.status} isOverdue={record.isOverdue} />
-                  </TableCell>
-                  <TableCell className="text-xs tabular-nums">
-                    {formatDate(record.scheduledDate)}
-                  </TableCell>
-                  <TableCell className="text-xs tabular-nums">
-                    <div>{formatDate(record.serviceDate || record.completedAt)}</div>
-                    {record.completedOdometer !== null && (
-                      <div className="text-slate-500">
-                        {formatMiles(record.completedOdometer)}
-                      </div>
-                    )}
-                  </TableCell>
-                  <TableCell className="text-xs">
-                    {record.assignedTechnicians?.length > 0
-                      ? record.assignedTechnicians.map((t) => t.name).join(", ")
-                      : "Unassigned"}
-                  </TableCell>
-                </TableRow>
+                  </div>
+                  <div className="flex flex-wrap gap-x-4 gap-y-1 font-mono text-xs text-zinc-500 dark:text-zinc-400">
+                    <span>Scheduled: {formatDate(record.scheduledDate)}</span>
+                    <span>
+                      Completed: {formatDate(record.serviceDate || record.completedAt)}
+                    </span>
+                  </div>
+                </button>
               ))}
-            </TableBody>
-          </Table>
+            </div>
+
+            <Table className="hidden md:block">
+              <TableHead>
+                <tr>
+                  <TableHeaderCell>Description</TableHeaderCell>
+                  <TableHeaderCell>Status</TableHeaderCell>
+                  <TableHeaderCell>Scheduled</TableHeaderCell>
+                  <TableHeaderCell>Completed</TableHeaderCell>
+                  <TableHeaderCell>Technicians</TableHeaderCell>
+                </tr>
+              </TableHead>
+              <TableBody>
+                {services.map((record) => (
+                  <TableRow
+                    key={record.id}
+                    onClick={() => navigate(`/services/${record.id}`)}
+                  >
+                    <TableCell className="max-w-md font-medium text-zinc-900 dark:text-zinc-100">
+                      {record.description}
+                    </TableCell>
+                    <TableCell>
+                      <StatusBadge status={record.status} isOverdue={record.isOverdue} />
+                    </TableCell>
+                    <TableCell className="font-mono text-xs tabular-nums">
+                      {formatDate(record.scheduledDate)}
+                    </TableCell>
+                    <TableCell className="font-mono text-xs tabular-nums">
+                      <div>{formatDate(record.serviceDate || record.completedAt)}</div>
+                      {record.completedOdometer !== null && (
+                        <div className="text-zinc-500 dark:text-zinc-400">
+                          {formatMiles(record.completedOdometer)}
+                        </div>
+                      )}
+                    </TableCell>
+                    <TableCell className="text-xs">
+                      {record.assignedTechnicians?.length > 0
+                        ? record.assignedTechnicians.map((t) => t.name).join(", ")
+                        : "Unassigned"}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </>
         )}
       </Card>
 
@@ -365,7 +379,7 @@ export function VehicleDetailPage() {
       >
         <form id="quick-service-form" onSubmit={handleCreateService} className="space-y-4">
           {createServiceError && (
-            <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">
+            <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700 dark:border-rose-900 dark:bg-rose-950/60 dark:text-rose-300">
               {createServiceError}
             </div>
           )}

@@ -1,14 +1,37 @@
 import { useCallback, useEffect, useState } from "react";
-import { Outlet } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
+import { motion } from "framer-motion";
 import { Sidebar } from "../components/layout/Sidebar";
 import { Topbar } from "../components/layout/Topbar";
 import { alertService } from "../services/alertService";
 import { useAuth } from "../hooks/useAuth";
 
+const SIDEBAR_COLLAPSE_KEY = "fleetops_sidebar_collapsed";
+
 export function AppLayout() {
   const { isFleetManager } = useAuth();
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const location = useLocation();
+
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem(SIDEBAR_COLLAPSE_KEY) === "true";
+    } catch {
+      return false;
+    }
+  });
   const [activeAlertCount, setActiveAlertCount] = useState(0);
+
+  const toggleSidebarCollapse = useCallback(() => {
+    setSidebarCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem(SIDEBAR_COLLAPSE_KEY, String(next));
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+  }, []);
 
   const refreshAlertCount = useCallback(async () => {
     if (!isFleetManager) {
@@ -28,21 +51,25 @@ export function AppLayout() {
   }, [refreshAlertCount]);
 
   return (
-    <div className="flex min-h-screen bg-slate-50">
+    <div className="flex min-h-screen bg-[#f7f7f5] transition-colors duration-150 dark:bg-zinc-950">
       <Sidebar
         activeAlertCount={activeAlertCount}
-        isOpen={sidebarOpen}
-        onClose={() => setSidebarOpen(false)}
+        collapsed={sidebarCollapsed}
+        onToggleCollapse={toggleSidebarCollapse}
       />
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <Topbar
-          activeAlertCount={activeAlertCount}
-          onOpenSidebar={() => setSidebarOpen(true)}
-        />
+        <Topbar activeAlertCount={activeAlertCount} />
 
-        <main className="mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6">
-          <Outlet context={{ refreshAlertCount, activeAlertCount }} />
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-5 pb-24 sm:px-6 lg:py-7">
+          <motion.div
+            key={location.pathname}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.14, ease: "easeOut" }}
+          >
+            <Outlet context={{ refreshAlertCount, activeAlertCount }} />
+          </motion.div>
         </main>
       </div>
     </div>

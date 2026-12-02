@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Modal } from "../ui/Modal";
 import { Button } from "../ui/Button";
 import { InputField, SelectField, TextareaField } from "../ui/FormField";
+import { DatePickerField } from "../ui/DatePickerField";
 import { vehicleService } from "../../services/vehicleService";
 import { authService } from "../../services/authService";
 import { serviceRecordService } from "../../services/serviceRecordService";
@@ -89,7 +90,7 @@ export function CreateServiceModal({ isOpen, onClose, onCreated }) {
     >
       <form id="create-service-form" onSubmit={handleSubmit} className="space-y-4">
         {error && (
-          <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">
+          <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700 dark:border-rose-900 dark:bg-rose-950/60 dark:text-rose-300">
             {error}
           </div>
         )}
@@ -121,13 +122,12 @@ export function CreateServiceModal({ isOpen, onClose, onCreated }) {
         />
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <InputField
+          <DatePickerField
             id="create-service-date"
             label="Scheduled Date (optional)"
-            type="date"
             value={scheduledDate}
-            onChange={(e) => setScheduledDate(e.target.value)}
-            hint="If provided, at least one technician must be selected to move directly to Booked."
+            onChange={setScheduledDate}
+            hint="If provided, select at least one technician to book immediately."
           />
           <InputField
             id="create-service-note"
@@ -139,24 +139,26 @@ export function CreateServiceModal({ isOpen, onClose, onCreated }) {
         </div>
 
         <div>
-          <p className="mb-1.5 text-xs font-semibold text-slate-700">
+          <p className="mb-1.5 text-xs font-medium text-zinc-700 dark:text-zinc-300">
             Assign Technicians (optional)
           </p>
-          <div className="grid grid-cols-1 gap-2 rounded-lg border border-slate-200 bg-slate-50 p-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-2 rounded-lg border border-stone-200 bg-stone-50/70 p-3 sm:grid-cols-2 dark:border-zinc-800 dark:bg-zinc-950">
             {technicians.map((tech) => (
               <label
                 key={tech.id}
-                className="flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer"
+                className="flex items-center gap-2 text-xs font-medium text-zinc-700 dark:text-zinc-300 cursor-pointer"
               >
                 <input
                   type="checkbox"
                   checked={selectedTechIds.includes(tech.id)}
                   onChange={() => toggleTechnician(tech.id)}
-                  className="h-4 w-4 rounded border-slate-300 text-blue-600"
+                  className="h-4 w-4 rounded border-stone-300 accent-[#13342e] dark:border-zinc-700 dark:accent-white"
                 />
                 <span>
                   {tech.name}{" "}
-                  <span className="font-normal text-slate-500">({tech.email})</span>
+                  <span className="font-normal text-zinc-500 dark:text-zinc-400">
+                    ({tech.email})
+                  </span>
                 </span>
               </label>
             ))}

@@ -4,7 +4,7 @@ import { ClipboardCheck, Search } from "lucide-react";
 import { serviceRecordService } from "../services/serviceRecordService";
 import { extractErrorMessage } from "../services/api";
 import { useDebounce } from "../hooks/useDebounce";
-import { formatDate, formatDateTime } from "../utils/formatters";
+import { formatDate } from "../utils/formatters";
 import { Card } from "../components/ui/Card";
 import { Button } from "../components/ui/Button";
 import { SelectField } from "../components/ui/FormField";
@@ -65,30 +65,31 @@ export function AssignedServicesPage() {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-xl font-bold tracking-tight text-slate-900">
+        <h1 className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
           My Assigned Services
         </h1>
-        <p className="text-sm text-slate-500">
-          Every maintenance record assigned to you across the fleet. Open a record to update its work description, add notes, or advance service status.
+        <p className="mt-0.5 text-xs text-zinc-500 sm:text-sm dark:text-zinc-400">
+          Every maintenance record assigned to you across the fleet. Open a record to update work notes or advance status.
         </p>
       </div>
 
       {error && (
-        <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+        <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-950/60 dark:text-rose-300">
           {error}
         </div>
       )}
 
       <Card>
-        <div className="flex flex-col justify-between gap-3 border-b border-slate-100 p-4 sm:flex-row sm:items-center">
+        <div className="flex flex-col justify-between gap-3 border-b border-stone-200/80 p-4 sm:flex-row sm:items-center dark:border-zinc-800">
           <div className="relative w-full sm:w-80">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
             <input
               type="text"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               placeholder="Search your assigned records..."
-              className="w-full rounded-lg border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+              aria-label="Search assigned services"
+              className="min-h-[40px] w-full rounded-lg border border-stone-300 bg-white py-2 pl-9 pr-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-900/10 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder:text-zinc-500"
             />
           </div>
 
@@ -98,7 +99,7 @@ export function AssignedServicesPage() {
             onChange={(e) => setStatus(e.target.value)}
             className="w-full sm:w-48"
           >
-            <option value="">All statuses</option>
+            <option value="">All Statuses</option>
             <option value="BOOKED">Booked</option>
             <option value="IN_SERVICE">In Service</option>
             <option value="COMPLETED">Completed</option>
@@ -118,7 +119,39 @@ export function AssignedServicesPage() {
           </div>
         ) : (
           <>
-            <Table>
+            {/* Mobile cards */}
+            <div className="divide-y divide-stone-200/70 md:hidden dark:divide-zinc-800">
+              {services.map((record) => (
+                <button
+                  key={record.id}
+                  type="button"
+                  onClick={() => navigate(`/services/${record.id}`)}
+                  className="block w-full space-y-2 p-4 text-left hover:bg-stone-50 dark:hover:bg-zinc-800/40 cursor-pointer"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <div className="font-mono text-sm font-bold text-zinc-900 dark:text-zinc-100">
+                        {record.vehicle?.registrationNumber}
+                      </div>
+                      <div className="text-xs text-zinc-500 dark:text-zinc-400">
+                        {record.vehicle?.make} {record.vehicle?.model}
+                      </div>
+                    </div>
+                    <StatusBadge status={record.status} isOverdue={record.isOverdue} />
+                  </div>
+                  <p className="text-xs font-medium text-zinc-800 dark:text-zinc-200">
+                    {record.description}
+                  </p>
+                  <div className="flex justify-between font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
+                    <span>Scheduled: {formatDate(record.scheduledDate)}</span>
+                    <span>Updated: {formatDate(record.updatedAt)}</span>
+                  </div>
+                </button>
+              ))}
+            </div>
+
+            {/* Desktop table */}
+            <Table className="hidden md:block">
               <TableHead>
                 <tr>
                   <TableHeaderCell>Vehicle</TableHeaderCell>
@@ -135,32 +168,32 @@ export function AssignedServicesPage() {
                     onClick={() => navigate(`/services/${record.id}`)}
                   >
                     <TableCell className="whitespace-nowrap">
-                      <div className="font-semibold text-slate-900">
+                      <div className="font-mono font-semibold text-zinc-900 dark:text-zinc-100">
                         {record.vehicle?.registrationNumber}
                       </div>
-                      <div className="text-xs text-slate-500">
+                      <div className="text-xs text-zinc-500 dark:text-zinc-400">
                         {record.vehicle?.make} {record.vehicle?.model}
                       </div>
                     </TableCell>
-                    <TableCell className="max-w-md font-medium text-slate-900">
+                    <TableCell className="max-w-md text-xs font-medium text-zinc-800 dark:text-zinc-200">
                       {record.description}
                     </TableCell>
                     <TableCell>
                       <StatusBadge status={record.status} isOverdue={record.isOverdue} />
                     </TableCell>
-                    <TableCell className="text-xs tabular-nums">
+                    <TableCell className="font-mono text-xs tabular-nums">
                       {formatDate(record.scheduledDate)}
                     </TableCell>
-                    <TableCell className="text-xs text-slate-500 tabular-nums">
-                      {formatDateTime(record.updatedAt)}
+                    <TableCell className="font-mono text-xs text-zinc-500 tabular-nums dark:text-zinc-400">
+                      {formatDate(record.updatedAt)}
                     </TableCell>
                   </TableRow>
                 ))}
               </TableBody>
             </Table>
 
-            <div className="flex items-center justify-between border-t border-slate-100 px-5 py-3 text-xs text-slate-500">
-              <span className="tabular-nums">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-stone-200/80 px-4 py-3 text-xs text-zinc-500 sm:px-5 dark:border-zinc-800 dark:text-zinc-400">
+              <span className="font-mono tabular-nums">
                 Showing {services.length} of {meta.total} assigned record(s)
               </span>
               <div className="flex items-center gap-2">
@@ -172,7 +205,7 @@ export function AssignedServicesPage() {
                 >
                   Previous
                 </Button>
-                <span className="tabular-nums">
+                <span className="font-mono tabular-nums">
                   Page {meta.page} of {meta.totalPages}
                 </span>
                 <Button

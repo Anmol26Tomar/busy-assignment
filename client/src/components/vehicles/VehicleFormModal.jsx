@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Modal } from "../ui/Modal";
 import { Button } from "../ui/Button";
 import { InputField } from "../ui/FormField";
+import { DatePickerField } from "../ui/DatePickerField";
 import { vehicleService } from "../../services/vehicleService";
 import { extractErrorMessage } from "../../services/api";
 import { toDateInputValue } from "../../utils/formatters";
@@ -110,7 +111,7 @@ export function VehicleFormModal({ isOpen, onClose, vehicle = null, onSaved }) {
     >
       <form id="vehicle-form" onSubmit={handleSubmit} className="space-y-4">
         {error && (
-          <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">
+          <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700 dark:border-rose-900 dark:bg-rose-950/60 dark:text-rose-300">
             {error}
           </div>
         )}
@@ -191,12 +192,11 @@ export function VehicleFormModal({ isOpen, onClose, vehicle = null, onSaved }) {
             onChange={(e) => updateField("mileageInterval", e.target.value)}
             required
           />
-          <InputField
+          <DatePickerField
             id="lastServiceDate"
             label="Last Completed Service Date"
-            type="date"
             value={form.lastServiceDate}
-            onChange={(e) => updateField("lastServiceDate", e.target.value)}
+            onChange={(val) => updateField("lastServiceDate", val)}
             hint="Leave blank to start interval from today"
           />
           <InputField
