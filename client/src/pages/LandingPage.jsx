@@ -8,7 +8,6 @@ import {
   FileSpreadsheet,
   Gauge,
   Moon,
-  ShieldCheck,
   Sun,
   Wrench,
 } from "lucide-react";
@@ -47,13 +46,6 @@ const CAPABILITIES = [
       "Validate and apply odometer CSV batches with row-level diagnostics while keeping invalid lines isolated, plus full history exports.",
     tag: "REPORTING",
   },
-];
-
-const LIFECYCLE_STEPS = [
-  { label: "Due", dot: "bg-amber-600 dark:bg-amber-400", detail: "Interval reached" },
-  { label: "Booked", dot: "bg-sky-600 dark:bg-sky-400", detail: "Bay & tech assigned" },
-  { label: "In Service", dot: "bg-teal-600 dark:bg-teal-400", detail: "Active work order" },
-  { label: "Completed", dot: "bg-emerald-600 dark:bg-emerald-400", detail: "Cycle baseline reset" },
 ];
 
 export function LandingPage() {
@@ -195,51 +187,17 @@ export function LandingPage() {
             </motion.div>
 
             {/* 3D Interactive Diorama Card */}
+            {/* Frameless 3D Vehicle Animation */}
             <motion.div
               initial={{ opacity: 0, scale: 0.97 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.45, delay: 0.1, ease: "easeOut" }}
               className="lg:col-span-6"
             >
-              <div className="overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
-                <div className="flex items-center justify-between border-b border-stone-200/80 px-5 py-3.5 dark:border-zinc-800">
-                  <div className="flex items-center gap-2">
-                    <ShieldCheck className="h-4 w-4 text-[#13342e] dark:text-zinc-200" />
-                    <span className="text-xs font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
-                      Interactive 3D Vehicle Showcase
-                    </span>
-                  </div>
-                  <span className="font-mono text-[11px] text-zinc-400 dark:text-zinc-500">
-                    BS6 Commercial Unit
-                  </span>
-                </div>
-
-                <div className="bg-stone-50/70 px-3 py-2 dark:bg-zinc-950/60">
-                  <VehicleShowcase3D
-                    className="h-[280px] w-full sm:h-[340px]"
-                    ariaLabel="Interactive 3D commercial fleet vehicle animation"
-                  />
-                </div>
-
-                <div className="grid grid-cols-2 gap-2 border-t border-stone-200/80 px-4 py-3.5 sm:grid-cols-4 dark:border-zinc-800">
-                  {LIFECYCLE_STEPS.map((step) => (
-                    <div
-                      key={step.label}
-                      className="rounded-lg border border-stone-200/70 bg-stone-50/70 px-2.5 py-2 dark:border-zinc-800 dark:bg-zinc-950/70"
-                    >
-                      <div className="flex items-center gap-1.5">
-                        <span className={`h-1.5 w-1.5 rounded-full ${step.dot}`} />
-                        <span className="text-xs font-semibold text-zinc-800 dark:text-zinc-100">
-                          {step.label}
-                        </span>
-                      </div>
-                      <p className="mt-0.5 text-[10px] text-zinc-500 dark:text-zinc-400">
-                        {step.detail}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </div>
+              <VehicleShowcase3D
+                className="h-[320px] w-full sm:h-[400px]"
+                ariaLabel="Interactive 3D commercial fleet vehicle animation"
+              />
             </motion.div>
           </div>
         </section>

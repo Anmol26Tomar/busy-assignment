@@ -1,205 +1,59 @@
-import { useEffect, useRef, useState } from "react";
-import * as THREE from "three";
-import { ShieldCheck, Truck } from "lucide-react";
+import { useRef } from "react";
+import {
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+  useTransform,
+} from "framer-motion";
 import { useTheme } from "../../hooks/useTheme";
 
-function createWheel(isDark) {
-  const wheelGroup = new THREE.Group();
+function AlloyWheel({ cx, cy, r = 21, isDark, shouldAnimate }) {
+  const rimStroke = isDark ? "#e4e4e7" : "#d4d4d8";
+  const hubFill = isDark ? "#27272a" : "#13342e";
 
-  const tireMat = new THREE.MeshStandardMaterial({
-    color: 0x18181b,
-    roughness: 0.85,
-    metalness: 0.08,
-  });
-  const rimMat = new THREE.MeshStandardMaterial({
-    color: isDark ? 0xd4d4d8 : 0xe4e4e7,
-    roughness: 0.25,
-    metalness: 0.85,
-  });
-  const hubMat = new THREE.MeshStandardMaterial({
-    color: isDark ? 0x27272a : 0x13342e,
-    roughness: 0.35,
-    metalness: 0.6,
-  });
-
-  const tire = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.28, 28), tireMat);
-  tire.rotation.x = Math.PI / 2;
-  tire.castShadow = true;
-  wheelGroup.add(tire);
-
-  const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.295, 20), rimMat);
-  rim.rotation.x = Math.PI / 2;
-  wheelGroup.add(rim);
-
-  const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.31, 16), hubMat);
-  hub.rotation.x = Math.PI / 2;
-  wheelGroup.add(hub);
-
-  // Subtle spoke accent bar so wheel rotation reads clearly
-  const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.045, 0.305), hubMat);
-  wheelGroup.add(spoke);
-  const spokeCross = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.44, 0.305), hubMat);
-  wheelGroup.add(spokeCross);
-
-  return wheelGroup;
-}
-
-function buildRealisticTruck(isDark) {
-  const truck = new THREE.Group();
-  const wheels = [];
-
-  const bodyPrimary = new THREE.MeshStandardMaterial({
-    color: isDark ? 0xf4f4f5 : 0x13342e,
-    roughness: 0.32,
-    metalness: 0.28,
-  });
-  const cargoMat = new THREE.MeshStandardMaterial({
-    color: isDark ? 0xd4d4d8 : 0xfafaf9,
-    roughness: 0.38,
-    metalness: 0.14,
-  });
-  const trimAccent = new THREE.MeshStandardMaterial({
-    color: isDark ? 0x52525b : 0x1e4d44,
-    roughness: 0.4,
-    metalness: 0.45,
-  });
-  const chassisMat = new THREE.MeshStandardMaterial({
-    color: 0x27272a,
-    roughness: 0.65,
-    metalness: 0.35,
-  });
-  const glassMat = new THREE.MeshStandardMaterial({
-    color: isDark ? 0x09090b : 0x182524,
-    roughness: 0.08,
-    metalness: 0.85,
-  });
-  const chromeMat = new THREE.MeshStandardMaterial({
-    color: 0xe4e4e7,
-    roughness: 0.18,
-    metalness: 0.9,
-  });
-  const headlightMat = new THREE.MeshBasicMaterial({ color: 0xfef3c7 });
-  const indicatorMat = new THREE.MeshBasicMaterial({ color: 0xf59e0b });
-  const taillightMat = new THREE.MeshBasicMaterial({ color: 0xe11d48 });
-
-  // Steel ladder chassis frame
-  const chassis = new THREE.Mesh(new THREE.BoxGeometry(4.45, 0.16, 1.32), chassisMat);
-  chassis.position.set(-0.05, 0.48, 0);
-  chassis.castShadow = true;
-  truck.add(chassis);
-
-  // Side fuel tank
-  const fuelTank = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.18, 0.18, 0.72, 16),
-    chassisMat
+  return (
+    <g transform={`translate(${cx}, ${cy})`}>
+      {/* Rubber tire */}
+      <circle cx="0" cy="0" r={r} fill="#141417" stroke="#27272a" strokeWidth="2" />
+      <circle
+        cx="0"
+        cy="0"
+        r={r - 4.5}
+        fill="none"
+        stroke="#3f3f46"
+        strokeWidth="1"
+        strokeDasharray="3 3"
+      />
+      {/* Rotating alloy rim & spokes */}
+      <motion.g
+        animate={shouldAnimate ? { rotate: 360 } : undefined}
+        transition={
+          shouldAnimate
+            ? { repeat: Infinity, duration: 1.35, ease: "linear" }
+            : undefined
+        }
+        style={{ transformBox: "fill-box", transformOrigin: "50% 50%" }}
+      >
+        <circle cx="0" cy="0" r={r - 7} fill={rimStroke} />
+        <circle cx="0" cy="0" r={r - 10} fill={isDark ? "#18181b" : "#f4f4f5"} />
+        {[0, 60, 120, 180, 240, 300].map((angle) => (
+          <line
+            key={angle}
+            x1="0"
+            y1="0"
+            x2={Math.cos((angle * Math.PI) / 180) * (r - 8)}
+            y2={Math.sin((angle * Math.PI) / 180) * (r - 8)}
+            stroke={hubFill}
+            strokeWidth="2.2"
+            strokeLinecap="round"
+          />
+        ))}
+        <circle cx="0" cy="0" r="4.5" fill={hubFill} />
+        <circle cx="0" cy="0" r="1.8" fill={rimStroke} />
+      </motion.g>
+    </g>
   );
-  fuelTank.rotation.z = Math.PI / 2;
-  fuelTank.position.set(0.15, 0.42, 0.72);
-  fuelTank.castShadow = true;
-  truck.add(fuelTank);
-
-  // Sculpted cab lower + upper + nose hood
-  const cabLower = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.72, 1.54), bodyPrimary);
-  cabLower.position.set(1.48, 0.92, 0);
-  cabLower.castShadow = true;
-  cabLower.receiveShadow = true;
-  truck.add(cabLower);
-
-  const cabUpper = new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.68, 1.48), bodyPrimary);
-  cabUpper.position.set(1.3, 1.58, 0);
-  cabUpper.castShadow = true;
-  cabUpper.receiveShadow = true;
-  truck.add(cabUpper);
-
-  // Sloped windshield visor
-  const windshield = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.52, 1.32), glassMat);
-  windshield.position.set(1.81, 1.54, 0);
-  windshield.rotation.z = -0.18;
-  truck.add(windshield);
-
-  // Side cab windows
-  for (const side of [-1, 1]) {
-    const sideWin = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.44, 0.04), glassMat);
-    sideWin.position.set(1.34, 1.56, side * 0.74);
-    truck.add(sideWin);
-
-    // Side wing mirrors
-    const mirror = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.24, 0.14), chassisMat);
-    mirror.position.set(1.75, 1.44, side * 0.87);
-    mirror.castShadow = true;
-    truck.add(mirror);
-  }
-
-  // Aero roof deflector fairing
-  const deflector = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.22, 1.38), trimAccent);
-  deflector.position.set(1.16, 1.98, 0);
-  deflector.rotation.z = 0.22;
-  deflector.castShadow = true;
-  truck.add(deflector);
-
-  // Front bumper, chrome grille, headlights, indicators
-  const bumper = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.24, 1.6), chassisMat);
-  bumper.position.set(2.2, 0.62, 0);
-  bumper.castShadow = true;
-  truck.add(bumper);
-
-  const grille = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.34, 0.88), chromeMat);
-  grille.position.set(2.17, 0.96, 0);
-  truck.add(grille);
-
-  for (const side of [-1, 1]) {
-    const headlight = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.14, 0.22), headlightMat);
-    headlight.position.set(2.17, 0.92, side * 0.58);
-    truck.add(headlight);
-
-    const indicator = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.09, 0.1), indicatorMat);
-    indicator.position.set(2.17, 0.92, side * 0.73);
-    truck.add(indicator);
-  }
-
-  // Insulated commercial cargo container + accent stripe + vertical ribs
-  const cargoBody = new THREE.Mesh(new THREE.BoxGeometry(3.15, 1.72, 1.66), cargoMat);
-  cargoBody.position.set(-0.88, 1.44, 0);
-  cargoBody.castShadow = true;
-  cargoBody.receiveShadow = true;
-  truck.add(cargoBody);
-
-  const roofCap = new THREE.Mesh(new THREE.BoxGeometry(3.18, 0.08, 1.68), trimAccent);
-  roofCap.position.set(-0.88, 2.31, 0);
-  roofCap.castShadow = true;
-  truck.add(roofCap);
-
-  for (const side of [-1, 1]) {
-    const sideStripe = new THREE.Mesh(new THREE.BoxGeometry(3.16, 0.14, 0.03), bodyPrimary);
-    sideStripe.position.set(-0.88, 1.06, side * 0.835);
-    truck.add(sideStripe);
-
-    for (let x = -2.15; x <= 0.35; x += 0.62) {
-      const rib = new THREE.Mesh(new THREE.BoxGeometry(0.04, 1.6, 0.025), chromeMat);
-      rib.position.set(x, 1.44, side * 0.835);
-      truck.add(rib);
-    }
-
-    const taillight = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.12, 0.22), taillightMat);
-    taillight.position.set(-2.46, 0.66, side * 0.64);
-    truck.add(taillight);
-  }
-
-  // 4 detailed wheels with rotation hooks
-  const wheelCoords = [
-    [1.46, 0.42, 0.78],
-    [1.46, 0.42, -0.78],
-    [-1.42, 0.42, 0.78],
-    [-1.42, 0.42, -0.78],
-  ];
-  for (const [x, y, z] of wheelCoords) {
-    const wheel = createWheel(isDark);
-    wheel.position.set(x, y, z);
-    wheels.push(wheel);
-    truck.add(wheel);
-  }
-
-  return { truck, wheels };
 }
 
 export function VehicleShowcase3D({
@@ -207,239 +61,401 @@ export function VehicleShowcase3D({
   compact = false,
   ariaLabel = "Interactive 3D commercial fleet vehicle animation",
 }) {
-  const mountRef = useRef(null);
+  const containerRef = useRef(null);
   const { isDark } = useTheme();
-  const [webglFailed, setWebglFailed] = useState(false);
+  const prefersReducedMotion = useReducedMotion();
+  const shouldAnimate = !prefersReducedMotion;
 
-  useEffect(() => {
-    const container = mountRef.current;
-    if (!container) return undefined;
+  const pointerX = useMotionValue(0);
+  const pointerY = useMotionValue(0);
+  const smoothX = useSpring(pointerX, { stiffness: 120, damping: 18, mass: 0.5 });
+  const smoothY = useSpring(pointerY, { stiffness: 120, damping: 18, mass: 0.5 });
 
-    const prefersReducedMotion =
-      window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ?? false;
+  const rotateY = useTransform(smoothX, [-1, 1], [-12, 12]);
+  const rotateX = useTransform(smoothY, [-1, 1], [6, -6]);
 
-    let renderer;
-    let frameId;
-    let resizeObserver;
-    const pointer = { x: 0, y: 0 };
+  function handlePointerMove(e) {
+    if (compact || !containerRef.current) return;
+    const rect = containerRef.current.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+    const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+    pointerX.set(nx);
+    pointerY.set(ny);
+  }
 
-    try {
-      const width = container.clientWidth || (compact ? 112 : 520);
-      const height = container.clientHeight || (compact ? 64 : 340);
+  function handlePointerLeave() {
+    pointerX.set(0);
+    pointerY.set(0);
+  }
 
-      const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(compact ? 34 : 35, width / height, 0.1, 100);
-      camera.position.set(compact ? 3.8 : 4.6, compact ? 1.9 : 2.35, compact ? 4.8 : 5.75);
-      camera.lookAt(0, compact ? 0.95 : 1.05, 0);
+  // Theme-matched studio colors
+  const cabBody = isDark ? "#fafafa" : "#13342e";
+  const cabShade = isDark ? "#d4d4d8" : "#0e2722";
+  const deflectorFill = isDark ? "#a1a1aa" : "#1e4d44";
+  const cargoBody = isDark ? "#27272a" : "#ffffff";
+  const cargoStroke = isDark ? "#3f3f46" : "#d6d3d1";
+  const ribStroke = isDark ? "#3f3f46" : "#e7e5e4";
+  const accentStripe = isDark ? "#fafafa" : "#13342e";
+  const glassFill = isDark ? "#09090b" : "#162624";
+  const chassisFill = isDark ? "#18181b" : "#27272a";
+  const roadColor = isDark ? "#3f3f46" : "#d6d3d1";
 
-      renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      renderer.setSize(width, height);
-      renderer.shadowMap.enabled = !compact;
-      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-      container.innerHTML = "";
-      container.appendChild(renderer.domElement);
-
-      // Studio lighting + soft shadows
-      const hemi = new THREE.HemisphereLight(
-        0xffffff,
-        isDark ? 0x18181b : 0xd6d3d1,
-        isDark ? 1.15 : 1.35
-      );
-      scene.add(hemi);
-
-      const keyLight = new THREE.DirectionalLight(0xffffff, isDark ? 1.6 : 1.75);
-      keyLight.position.set(5, 8, 5);
-      if (!compact) {
-        keyLight.castShadow = true;
-        keyLight.shadow.mapSize.set(1024, 1024);
-        keyLight.shadow.camera.near = 1;
-        keyLight.shadow.camera.far = 22;
-        keyLight.shadow.camera.left = -4.5;
-        keyLight.shadow.camera.right = 4.5;
-        keyLight.shadow.camera.top = 4.5;
-        keyLight.shadow.camera.bottom = -4.5;
-        keyLight.shadow.bias = -0.0005;
-      }
-      scene.add(keyLight);
-
-      const rimLight = new THREE.DirectionalLight(
-        isDark ? 0xe4e4e7 : 0x13342e,
-        isDark ? 0.75 : 0.65
-      );
-      rimLight.position.set(-5, 3, -4);
-      scene.add(rimLight);
-
-      const stage = new THREE.Group();
-      scene.add(stage);
-
-      const { truck, wheels } = buildRealisticTruck(isDark);
-      stage.add(truck);
-
-      const laneMarkers = [];
-      if (!compact) {
-        // Architectural studio turntable plinth
-        const plinthMat = new THREE.MeshStandardMaterial({
-          color: isDark ? 0x18181b : 0xeeeeea,
-          roughness: 0.75,
-          metalness: 0.08,
-        });
-        const plinth = new THREE.Mesh(
-          new THREE.CylinderGeometry(3.45, 3.55, 0.14, 64),
-          plinthMat
-        );
-        plinth.position.y = -0.07;
-        plinth.receiveShadow = true;
-        stage.add(plinth);
-
-        const rimAccent = new THREE.Mesh(
-          new THREE.TorusGeometry(3.45, 0.018, 12, 96),
-          new THREE.MeshBasicMaterial({
-            color: isDark ? 0x3f3f46 : 0x13342e,
-            transparent: true,
-            opacity: isDark ? 0.8 : 0.3,
-          })
-        );
-        rimAccent.rotation.x = Math.PI / 2;
-        rimAccent.position.y = 0.01;
-        stage.add(rimAccent);
-
-        // Moving subtle road lane stripes beneath truck
-        const stripeMat = new THREE.MeshBasicMaterial({
-          color: isDark ? 0x52525b : 0x13342e,
-          transparent: true,
-          opacity: isDark ? 0.55 : 0.25,
-        });
-        const stripeGeo = new THREE.BoxGeometry(0.55, 0.008, 0.08);
-        for (let i = -2; i <= 2; i += 1) {
-          const stripe = new THREE.Mesh(stripeGeo, stripeMat);
-          stripe.position.set(i * 1.15, 0.005, 0);
-          laneMarkers.push(stripe);
-          stage.add(stripe);
-        }
-      }
-
-      const initialYaw = compact ? -0.45 : -0.35;
-      stage.rotation.y = initialYaw;
-
-      const handlePointerMove = (e) => {
-        if (compact) return;
-        const rect = container.getBoundingClientRect();
-        if (!rect.width || !rect.height) return;
-        pointer.x = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
-        pointer.y = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
-      };
-
-      const handlePointerLeave = () => {
-        pointer.x = 0;
-        pointer.y = 0;
-      };
-
-      container.addEventListener("pointermove", handlePointerMove);
-      container.addEventListener("pointerleave", handlePointerLeave);
-
-      renderer.render(scene, camera);
-
-      if (!prefersReducedMotion) {
-        let t = 0;
-        const animate = () => {
-          t += 0.016;
-          for (const wheel of wheels) {
-            wheel.rotation.z -= compact ? 0.035 : 0.045;
-          }
-          for (const stripe of laneMarkers) {
-            stripe.position.x -= 0.028;
-            if (stripe.position.x < -2.6) {
-              stripe.position.x = 2.6;
-            }
-          }
-          truck.position.y = Math.sin(t * 2.2) * 0.012;
-
-          const targetYaw = compact
-            ? initialYaw + Math.sin(t * 0.65) * 0.28
-            : initialYaw + Math.sin(t * 0.35) * 0.22 + pointer.x * 0.38;
-          const targetPitch = compact ? 0 : pointer.y * 0.08;
-
-          stage.rotation.y += (targetYaw - stage.rotation.y) * 0.06;
-          stage.rotation.x += (targetPitch - stage.rotation.x) * 0.06;
-
-          renderer.render(scene, camera);
-          frameId = requestAnimationFrame(animate);
-        };
-        frameId = requestAnimationFrame(animate);
-      }
-
-      if (typeof ResizeObserver !== "undefined") {
-        resizeObserver = new ResizeObserver((entries) => {
-          const entry = entries[0];
-          if (!entry || !renderer) return;
-          const nextW = Math.max(entry.contentRect.width, compact ? 64 : 180);
-          const nextH = Math.max(entry.contentRect.height, compact ? 40 : 160);
-          camera.aspect = nextW / nextH;
-          camera.updateProjectionMatrix();
-          renderer.setSize(nextW, nextH);
-          renderer.render(scene, camera);
-        });
-        resizeObserver.observe(container);
-      }
-
-      return () => {
-        if (frameId) cancelAnimationFrame(frameId);
-        container.removeEventListener("pointermove", handlePointerMove);
-        container.removeEventListener("pointerleave", handlePointerLeave);
-        resizeObserver?.disconnect();
-        scene.traverse((obj) => {
-          if (obj.geometry) obj.geometry.dispose();
-          if (obj.material) {
-            if (Array.isArray(obj.material)) {
-              obj.material.forEach((m) => m.dispose());
-            } else {
-              obj.material.dispose();
-            }
-          }
-        });
-        renderer?.dispose();
-      };
-    } catch {
-      setWebglFailed(true);
-      return undefined;
-    }
-  }, [isDark, compact]);
-
-  if (webglFailed) {
-    if (compact) {
-      return (
-        <div
-          role="img"
-          aria-label={ariaLabel}
-          className={`flex items-center justify-center rounded-lg border border-stone-200 bg-stone-50 text-[#13342e] dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 ${className}`}
-        >
-          <Truck className="h-5 w-5" />
-        </div>
-      );
-    }
-
+  if (compact) {
     return (
       <div
         role="img"
         aria-label={ariaLabel}
-        className={`flex flex-col items-center justify-center gap-3 rounded-xl border border-stone-200 bg-stone-100/70 p-6 text-center text-[#13342e] dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 ${className}`}
+        className={`relative flex items-center justify-center overflow-hidden rounded-lg border border-stone-200/80 bg-stone-100/80 dark:border-zinc-800 dark:bg-zinc-950 ${className}`}
       >
-        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#13342e] text-white shadow-xs dark:bg-zinc-100 dark:text-zinc-950">
-          <Truck className="h-7 w-7" />
-        </div>
-        <div className="space-y-1">
-          <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-            Commercial Fleet Bay Model
-          </p>
-          <p className="inline-flex items-center gap-1 font-mono text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-            <ShieldCheck className="h-3.5 w-3.5" />
-            WebGL preview unavailable on this device
-          </p>
-        </div>
+        <svg viewBox="0 0 120 64" className="h-full w-full" aria-hidden="true">
+          <line x1="8" y1="53" x2="112" y2="53" stroke={roadColor} strokeWidth="1.5" />
+          <motion.g
+            animate={shouldAnimate ? { y: [0, -1.2, 0] } : undefined}
+            transition={
+              shouldAnimate
+                ? { repeat: Infinity, duration: 1.8, ease: "easeInOut" }
+                : undefined
+            }
+          >
+            <rect
+              x="16"
+              y="16"
+              width="56"
+              height="27"
+              rx="3"
+              fill={cargoBody}
+              stroke={cargoStroke}
+              strokeWidth="1.5"
+            />
+            <rect x="16" y="31" width="56" height="3.5" fill={accentStripe} />
+            <path
+              d="M73 21 H92 L101 32 V43 H73 Z"
+              fill={cabBody}
+              stroke={cabShade}
+              strokeWidth="1.2"
+            />
+            <path d="M77 24 H89 L95 32 H77 Z" fill={glassFill} />
+            <circle cx="99.5" cy="37" r="2" fill="#fef3c7" />
+          </motion.g>
+          <AlloyWheel cx={34} cy={46} r={7.5} isDark={isDark} shouldAnimate={shouldAnimate} />
+          <AlloyWheel cx={87} cy={46} r={7.5} isDark={isDark} shouldAnimate={shouldAnimate} />
+        </svg>
       </div>
     );
   }
 
-  return <div ref={mountRef} role="img" aria-label={ariaLabel} className={className} />;
+  return (
+    <div
+      ref={containerRef}
+      role="img"
+      aria-label={ariaLabel}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
+      className={`relative flex items-center justify-center overflow-hidden select-none ${className}`}
+    >
+      {/* Subtle architectural spotlight */}
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-0 ${
+          isDark
+            ? "bg-[radial-gradient(ellipse_at_50%_46%,rgba(255,255,255,0.07),transparent_68%)]"
+            : "bg-[radial-gradient(ellipse_at_50%_46%,rgba(19,52,46,0.08),transparent_68%)]"
+        }`}
+      />
+
+      {/* Calibrated architectural grid backdrop (feathered out with no box edges) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-25"
+        style={{
+          backgroundImage: `radial-gradient(${
+            isDark ? "rgba(255,255,255,0.14)" : "rgba(19,52,46,0.16)"
+          } 1px, transparent 1px)`,
+          backgroundSize: "24px 24px",
+          maskImage: "radial-gradient(ellipse at 50% 50%, black 32%, transparent 72%)",
+          WebkitMaskImage: "radial-gradient(ellipse at 50% 50%, black 32%, transparent 72%)",
+        }}
+      />
+
+      {/* 3D Perspective Studio Stage */}
+      <div
+        className="relative flex h-full w-full items-center justify-center px-4"
+        style={{ perspective: "1000px" }}
+      >
+        <motion.div
+          style={{
+            rotateX: shouldAnimate ? rotateX : 0,
+            rotateY: shouldAnimate ? rotateY : 0,
+            transformStyle: "preserve-3d",
+          }}
+          className="relative flex w-full max-w-[460px] flex-col items-center justify-center"
+        >
+          {/* 3D tilted turntable rings underneath vehicle */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-5 h-32 w-[92%] max-w-[420px]"
+            style={{
+              transform: "rotateX(70deg)",
+              transformStyle: "preserve-3d",
+            }}
+          >
+            <motion.div
+              animate={shouldAnimate ? { rotate: 360 } : undefined}
+              transition={
+                shouldAnimate
+                  ? { repeat: Infinity, duration: 28, ease: "linear" }
+                  : undefined
+              }
+              className="h-full w-full rounded-full border border-dashed border-stone-300/90 dark:border-zinc-700/80"
+            />
+            <div className="absolute inset-4 rounded-full border border-stone-300/60 dark:border-zinc-800" />
+          </div>
+
+          {/* Grounded SVG vehicle scene */}
+          <svg
+            viewBox="0 0 480 250"
+            className="relative z-10 w-full drop-shadow-sm"
+            aria-hidden="true"
+          >
+            <defs>
+              <linearGradient id="beamGlow" x1="0" y1="0" x2="1" y2="0">
+                <stop
+                  offset="0%"
+                  stopColor={isDark ? "#fef3c7" : "#fde68a"}
+                  stopOpacity={isDark ? "0.35" : "0.45"}
+                />
+                <stop offset="100%" stopColor="#fef3c7" stopOpacity="0" />
+              </linearGradient>
+              <linearGradient id="cabShine" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#ffffff" stopOpacity="0.2" />
+                <stop offset="100%" stopColor="#000000" stopOpacity="0.1" />
+              </linearGradient>
+              <radialGradient id="floorShadow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stopColor="#000000" stopOpacity={isDark ? "0.65" : "0.24"} />
+                <stop offset="100%" stopColor="#000000" stopOpacity="0" />
+              </radialGradient>
+            </defs>
+
+            {/* Studio ground plane line */}
+            <line
+              x1="28"
+              y1="202"
+              x2="452"
+              y2="202"
+              stroke={roadColor}
+              strokeWidth="1.5"
+              strokeOpacity="0.7"
+            />
+
+            {/* Animated scrolling road lane dashes */}
+            <g clipPath="url(#roadClip)">
+              <defs>
+                <clipPath id="roadClip">
+                  <rect x="34" y="204" width="412" height="14" />
+                </clipPath>
+              </defs>
+              <motion.g
+                animate={shouldAnimate ? { x: [0, -72] } : undefined}
+                transition={
+                  shouldAnimate
+                    ? { repeat: Infinity, duration: 1.15, ease: "linear" }
+                    : undefined
+                }
+              >
+                {Array.from({ length: 10 }, (_, idx) => (
+                  <rect
+                    key={idx}
+                    x={20 + idx * 72}
+                    y="209"
+                    width="34"
+                    height="3"
+                    rx="1.5"
+                    fill={isDark ? "#52525b" : "#a8a29e"}
+                    fillOpacity="0.65"
+                  />
+                ))}
+              </motion.g>
+            </g>
+
+            {/* Soft ground contact shadow synced to suspension */}
+            <motion.ellipse
+              cx="235"
+              cy="201"
+              rx="168"
+              ry="11"
+              fill="url(#floorShadow)"
+              animate={shouldAnimate ? { rx: [168, 163, 168], opacity: [0.9, 0.78, 0.9] } : undefined}
+              transition={
+                shouldAnimate
+                  ? { repeat: Infinity, duration: 2.4, ease: "easeInOut" }
+                  : undefined
+              }
+            />
+
+            {/* Sprung Chassis + Cab + Insulated Cargo Body */}
+            <motion.g
+              animate={shouldAnimate ? { y: [0, -2.5, 0] } : undefined}
+              transition={
+                shouldAnimate
+                  ? { repeat: Infinity, duration: 2.4, ease: "easeInOut" }
+                  : undefined
+              }
+            >
+              {/* Headlight beam projection */}
+              <polygon points="401,148 470,136 470,174 401,160" fill="url(#beamGlow)" />
+
+              {/* Ladder frame & fuel tank */}
+              <rect x="64" y="160" width="324" height="13" rx="3" fill={chassisFill} />
+              <rect
+                x="184"
+                y="158"
+                width="44"
+                height="18"
+                rx="4"
+                fill={isDark ? "#3f3f46" : "#3f3f46"}
+                stroke="#52525b"
+                strokeWidth="1"
+              />
+
+              {/* Rear fender & mudflap */}
+              <path
+                d="M95 173 A 32 32 0 0 1 159 173"
+                fill={chassisFill}
+                stroke={cargoStroke}
+                strokeWidth="1.5"
+              />
+              {/* Front fender arch */}
+              <path
+                d="M312 173 A 32 32 0 0 1 376 173"
+                fill={chassisFill}
+                stroke={cabShade}
+                strokeWidth="1.5"
+              />
+
+              {/* Cargo container box */}
+              <rect
+                x="66"
+                y="64"
+                width="224"
+                height="98"
+                rx="6"
+                fill={cargoBody}
+                stroke={cargoStroke}
+                strokeWidth="1.6"
+              />
+              {/* Roof cap trim */}
+              <rect
+                x="64"
+                y="60"
+                width="228"
+                height="8"
+                rx="3"
+                fill={deflectorFill}
+              />
+              {/* Accent band */}
+              <rect x="67" y="124" width="222" height="11" fill={accentStripe} />
+              {/* Vertical cargo ribs */}
+              {[104, 142, 180, 218, 256].map((x) => (
+                <line
+                  key={x}
+                  x1={x}
+                  y1="72"
+                  x2={x}
+                  y2="156"
+                  stroke={ribStroke}
+                  strokeWidth="1.4"
+                />
+              ))}
+              {/* Rear taillight */}
+              <rect x="63" y="146" width="5" height="11" rx="1.5" fill="#e11d48" />
+
+              {/* Aero cab deflector */}
+              <path
+                d="M292 64 L334 78 H292 Z"
+                fill={deflectorFill}
+              />
+
+              {/* Sculpted cab body */}
+              <path
+                d="M294 78 H366 C378 78 386 85 391 98 L400 124 C403 131 404 139 404 147 V165 C404 168 401 171 397 171 H294 Z"
+                fill={cabBody}
+                stroke={cabShade}
+                strokeWidth="1.5"
+              />
+              <path
+                d="M294 78 H366 C378 78 386 85 391 98 L400 124 C403 131 404 139 404 147 V165 C404 168 401 171 397 171 H294 Z"
+                fill="url(#cabShine)"
+              />
+
+              {/* Windshield & side window */}
+              <path
+                d="M362 85 L383 88 C388 97 392 108 395 120 H362 Z"
+                fill={glassFill}
+              />
+              <path
+                d="M306 86 H354 V120 H306 Z"
+                rx="3"
+                fill={glassFill}
+              />
+              {/* Side wing mirror */}
+              <rect
+                x="352"
+                y="95"
+                width="8"
+                height="20"
+                rx="2"
+                fill={chassisFill}
+                stroke="#52525b"
+                strokeWidth="1"
+              />
+              {/* Door seam & handle */}
+              <line
+                x1="358"
+                y1="126"
+                x2="358"
+                y2="164"
+                stroke={isDark ? "#d4d4d8" : "#0e2722"}
+                strokeOpacity="0.45"
+                strokeWidth="1.2"
+              />
+              <rect
+                x="342"
+                y="134"
+                width="10"
+                height="3"
+                rx="1.5"
+                fill={isDark ? "#27272a" : "#e4e4e7"}
+              />
+
+              {/* Front grille & bumper */}
+              <rect x="398" y="128" width="6" height="16" rx="1.5" fill="#d4d4d8" />
+              <rect x="388" y="160" width="18" height="11" rx="3" fill={chassisFill} />
+
+              {/* Headlight & amber indicator */}
+              <motion.rect
+                x="398"
+                y="147"
+                width="7"
+                height="9"
+                rx="2"
+                fill="#fef3c7"
+                animate={shouldAnimate ? { opacity: [0.85, 1, 0.85] } : undefined}
+                transition={
+                  shouldAnimate
+                    ? { repeat: Infinity, duration: 2, ease: "easeInOut" }
+                    : undefined
+                }
+              />
+              <rect x="391" y="148" width="5" height="6" rx="1" fill="#f59e0b" />
+            </motion.g>
+
+            {/* Spinning Alloy Wheels grounded on track */}
+            <AlloyWheel cx={127} cy={176} r={24} isDark={isDark} shouldAnimate={shouldAnimate} />
+            <AlloyWheel cx={344} cy={176} r={24} isDark={isDark} shouldAnimate={shouldAnimate} />
+          </svg>
+        </motion.div>
+      </div>
+    </div>
+  );
 }

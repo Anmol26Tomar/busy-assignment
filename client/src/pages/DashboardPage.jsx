@@ -330,28 +330,12 @@ export function DashboardPage() {
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between gap-2">
-            <CardTitle>3D Fleet Bay Showcase</CardTitle>
-            <span className="font-mono text-xs text-zinc-400 dark:text-zinc-500">
-              {headline.vehiclesInService} in bay
-            </span>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <div className="overflow-hidden rounded-xl border border-stone-200/70 bg-stone-50/70 dark:border-zinc-800 dark:bg-zinc-950/70">
-              <VehicleShowcase3D
-                className="h-48 w-full"
-                ariaLabel="Interactive 3D fleet showcase vehicle"
-              />
-            </div>
-            <div className="flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400">
-              <span>Indian Commercial Hub Fleet</span>
-              <span className="font-mono tabular-nums text-zinc-700 dark:text-zinc-300">
-                {headline.vehiclesDue} due · {headline.vehiclesOverdue} overdue
-              </span>
-            </div>
-          </CardContent>
-        </Card>
+        <div className="flex items-center justify-center">
+          <VehicleShowcase3D
+            className="h-64 w-full"
+            ariaLabel="Interactive 3D fleet showcase vehicle"
+          />
+        </div>
       </div>
 
       {/* Technician & Worker Roster Breakdown */}

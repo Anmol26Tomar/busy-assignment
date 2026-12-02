@@ -157,7 +157,6 @@ describe("Frontend UI, Theme, RBAC, Alerts, CSV, and Dashboard Tests", () => {
     expect(screen.getByText("Services Completed per Week (Last 8 Weeks)")).toBeInTheDocument();
     expect(screen.getByText("Records by Status")).toBeInTheDocument();
     expect(screen.getByText("Technician Workload Chart")).toBeInTheDocument();
-    expect(screen.getByText("3D Fleet Bay Showcase")).toBeInTheDocument();
     expect(
       screen.getByRole("img", { name: /Interactive 3D fleet showcase vehicle/i })
     ).toBeInTheDocument();
