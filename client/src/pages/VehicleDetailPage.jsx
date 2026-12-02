@@ -147,7 +147,13 @@ export function VehicleDetailPage() {
           <p className="text-sm text-zinc-500 dark:text-zinc-400">
             {vehicle.year ? `${vehicle.year} ` : ""}
             {vehicle.make} {vehicle.model}
+            {vehicle.vehicleType ? ` · ${vehicle.vehicleType}` : ""}
           </p>
+          {(vehicle.ownerName || vehicle.hubLocation) && (
+            <p className="text-xs text-zinc-400 dark:text-zinc-500">
+              {[vehicle.ownerName, vehicle.hubLocation].filter(Boolean).join(" · ")}
+            </p>
+          )}
         </div>
 
         {isFleetManager && (

@@ -5,7 +5,7 @@ const request = require("supertest");
 process.env.NODE_ENV = "test";
 
 const app = require("../src/app");
-const { prisma, disconnectDatabase } = require("../src/db/prisma");
+const { prisma, disconnectDatabase, withDatabaseRetry } = require("../src/db/prisma");
 
 describe("Sprint 3 — Express Foundation, Auth, RBAC, and Vehicles API", () => {
   const createdVehicleIds = [];
@@ -45,7 +45,7 @@ describe("Sprint 3 — Express Foundation, Auth, RBAC, and Vehicles API", () => 
   it("rejects invalid login and unauthenticated requests", async () => {
     const badLogin = await request(app)
       .post("/api/auth/login")
-      .send({ email: "manager@fleet.local", password: "WrongPassword!" });
+      .send({ email: "rajesh.manager@fleetops.in", password: "WrongPassword!" });
     assert.equal(badLogin.status, 401);
     assert.equal(badLogin.body.success, false);
     assert.equal(badLogin.body.error.code, "UNAUTHORIZED");
@@ -60,7 +60,7 @@ describe("Sprint 3 — Express Foundation, Auth, RBAC, and Vehicles API", () => 
   it("allows valid fleet manager login and retrieves /api/auth/me", async () => {
     const loginRes = await request(app)
       .post("/api/auth/login")
-      .send({ email: "manager@fleet.local", password: "Manager123!" });
+      .send({ email: "rajesh.manager@fleetops.in", password: "Manager123!" });
 
     assert.equal(loginRes.status, 200);
     assert.equal(loginRes.body.success, true);
@@ -75,11 +75,11 @@ describe("Sprint 3 — Express Foundation, Auth, RBAC, and Vehicles API", () => 
       .get("/api/auth/me")
       .set("Authorization", `Bearer ${managerToken}`);
     assert.equal(meRes.status, 200);
-    assert.equal(meRes.body.data.user.email, "manager@fleet.local");
+    assert.equal(meRes.body.data.user.email, "rajesh.manager@fleetops.in");
   });
 
   it("supports manager-only user registration and logout token revocation", async () => {
-    const uniqueEmail = `temp.tech.${Date.now()}@fleet.local`;
+    const uniqueEmail = `temp.tech.${Date.now()}@fleetops.in`;
     const regRes = await request(app)
       .post("/api/auth/register")
       .set("Authorization", `Bearer ${managerToken}`)
@@ -202,7 +202,7 @@ describe("Sprint 3 — Express Foundation, Auth, RBAC, and Vehicles API", () => 
     );
 
     const archivedList = await request(app)
-      .get("/api/vehicles?archived=true")
+      .get("/api/vehicles?archived=true&limit=100")
       .set("Authorization", `Bearer ${managerToken}`);
     assert.equal(archivedList.status, 200);
     assert.equal(
@@ -217,20 +217,20 @@ describe("Sprint 3 — Express Foundation, Auth, RBAC, and Vehicles API", () => 
     assert.equal(restoreRes.status, 200);
     assert.equal(restoreRes.body.data.vehicle.isArchived, false);
 
-    // Seeded archived vehicle FLT-099 keeps its service history and cannot be hard-deleted
-    const flt099 = archivedList.body.data.vehicles.find(
-      (v) => v.registrationNumber === "FLT-099"
+    // Seeded archived vehicle MH14 PQ 9012 keeps its service history and cannot be hard-deleted
+    const archivedVeh = archivedList.body.data.vehicles.find(
+      (v) => v.registrationNumber === "MH14 PQ 9012"
     );
-    assert.ok(flt099, "Expected seeded archived vehicle FLT-099");
+    assert.ok(archivedVeh, "Expected seeded archived vehicle MH14 PQ 9012");
 
-    const flt099Detail = await request(app)
-      .get(`/api/vehicles/${flt099.id}`)
+    const archivedDetail = await request(app)
+      .get(`/api/vehicles/${archivedVeh.id}`)
       .set("Authorization", `Bearer ${managerToken}`);
-    assert.equal(flt099Detail.status, 200);
-    assert.ok(flt099Detail.body.data.vehicle.serviceRecords.length >= 1);
+    assert.equal(archivedDetail.status, 200);
+    assert.ok(archivedDetail.body.data.vehicle.serviceRecords.length >= 1);
 
     const deleteWithHistory = await request(app)
-      .delete(`/api/vehicles/${flt099.id}`)
+      .delete(`/api/vehicles/${archivedVeh.id}`)
       .set("Authorization", `Bearer ${managerToken}`);
     assert.equal(deleteWithHistory.status, 409);
   });
@@ -238,7 +238,7 @@ describe("Sprint 3 — Express Foundation, Auth, RBAC, and Vehicles API", () => 
   it("enforces RBAC: technicians cannot perform manager-only actions or view unassigned vehicles", async () => {
     const techLogin = await request(app)
       .post("/api/auth/login")
-      .send({ email: "samira.tech@fleet.local", password: "Tech123!" });
+      .send({ email: "priya.tech@fleetops.in", password: "Tech123!" });
     assert.equal(techLogin.status, 200);
     techToken = techLogin.body.data.token;
 
@@ -248,7 +248,7 @@ describe("Sprint 3 — Express Foundation, Auth, RBAC, and Vehicles API", () => 
       .set("Authorization", `Bearer ${techToken}`)
       .send({
         name: "Unauthorized",
-        email: "nope@fleet.local",
+        email: "nope@fleetops.in",
         password: "Password123!",
       });
     assert.equal(regAttempt.status, 403);
@@ -260,8 +260,8 @@ describe("Sprint 3 — Express Foundation, Auth, RBAC, and Vehicles API", () => 
       .set("Authorization", `Bearer ${techToken}`)
       .send({
         registrationNumber: "NOPE-001",
-        make: "Ford",
-        model: "Transit",
+        make: "Tata",
+        model: "Ace Gold",
         currentOdometer: 1000,
         dateIntervalDays: 90,
         mileageInterval: 5000,
@@ -274,35 +274,73 @@ describe("Sprint 3 — Express Foundation, Auth, RBAC, and Vehicles API", () => 
       .set("Authorization", `Bearer ${techToken}`);
     assert.equal(techList.status, 200);
     const regs = techList.body.data.vehicles.map((v) => v.registrationNumber);
-    assert.ok(regs.includes("FLT-103"));
-    assert.equal(regs.includes("FLT-102"), false);
+    assert.ok(regs.includes("KA03 EF 2154"));
+    assert.equal(regs.includes("UP32 CD 7390"), false);
 
-    // Find FLT-102 ID as manager and verify technician gets 403 on it
+    // Find UP32 CD 7390 ID as manager and verify technician gets 403 on it
     const managerList = await request(app)
-      .get("/api/vehicles?search=FLT-102")
+      .get("/api/vehicles?search=UP32")
       .set("Authorization", `Bearer ${managerToken}`);
-    const flt102Id = managerList.body.data.vehicles[0].id;
+    const unassignedVehId = managerList.body.data.vehicles[0].id;
 
     const unassignedDetail = await request(app)
-      .get(`/api/vehicles/${flt102Id}`)
+      .get(`/api/vehicles/${unassignedVehId}`)
       .set("Authorization", `Bearer ${techToken}`);
     assert.equal(unassignedDetail.status, 403);
 
     // Cannot edit, archive, or restore vehicles
     const editAttempt = await request(app)
-      .patch(`/api/vehicles/${flt102Id}`)
+      .patch(`/api/vehicles/${unassignedVehId}`)
       .set("Authorization", `Bearer ${techToken}`)
       .send({ currentOdometer: 99999 });
     assert.equal(editAttempt.status, 403);
 
     const archiveAttempt = await request(app)
-      .post(`/api/vehicles/${flt102Id}/archive`)
+      .post(`/api/vehicles/${unassignedVehId}/archive`)
       .set("Authorization", `Bearer ${techToken}`);
     assert.equal(archiveAttempt.status, 403);
 
     const restoreAttempt = await request(app)
-      .post(`/api/vehicles/${flt102Id}/restore`)
+      .post(`/api/vehicles/${unassignedVehId}/restore`)
       .set("Authorization", `Bearer ${techToken}`);
     assert.equal(restoreAttempt.status, 403);
+  });
+
+  it("POST /api/auth/signup creates account and returns token", async () => {
+    const email = `signup_${Date.now()}@fleet.local`;
+    const res = await request(app).post("/api/auth/signup").send({
+      name: "Jordan Taylor",
+      email,
+      password: "Password123!",
+      role: "FLEET_MANAGER",
+    });
+
+    assert.equal(res.status, 201);
+    assert.equal(res.body.success, true);
+    assert.ok(res.body.data.token);
+    assert.equal(res.body.data.user.email, email);
+    assert.equal(res.body.data.user.role, "FLEET_MANAGER");
+    createdUserIds.push(res.body.data.user.id);
+  });
+
+  it("withDatabaseRetry recovers from transient Neon connection errors", async () => {
+    let calls = 0;
+    const result = await withDatabaseRetry(
+      async () => {
+        calls += 1;
+        if (calls < 3) {
+          const err = new Error(
+            "Can't reach database server at ep-bold-grass-bdctvhmv-pooler.c-8.us-east-2.aws.neon.tech:5432"
+          );
+          err.code = "P1001";
+          throw err;
+        }
+        return "recovered";
+      },
+      { retries: 2, baseDelayMs: 10 }
+    );
+
+    assert.equal(result, "recovered");
+    assert.equal(calls, 3);
   });
 });

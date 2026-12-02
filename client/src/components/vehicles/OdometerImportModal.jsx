@@ -21,8 +21,8 @@ export function OdometerImportModal({ isOpen, onClose, onImported }) {
   function handleDownloadSample() {
     const sample = [
       "registrationNumber,odometer",
-      "FLT-102,32000",
-      "FLT-105,113500",
+      "UP32 CD 7390,32000",
+      "GJ01 JK 8819,113500",
     ].join("\n");
     const blob = new Blob([sample], { type: "text/csv;charset=utf-8" });
     const url = window.URL.createObjectURL(blob);

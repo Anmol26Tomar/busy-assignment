@@ -8,6 +8,12 @@ const USER_PUBLIC_SELECT = {
   name: true,
   email: true,
   role: true,
+  employeeId: true,
+  phone: true,
+  specialty: true,
+  experienceYears: true,
+  availability: true,
+  location: true,
   createdAt: true,
   updatedAt: true,
 };
@@ -35,6 +41,12 @@ async function registerUser({ name, email, password, role }) {
   });
 }
 
+async function signupUser({ name, email, password, role }) {
+  const user = await registerUser({ name, email, password, role });
+  const { token } = signAuthToken(user);
+  return { token, user };
+}
+
 async function loginUser({ email, password }) {
   const user = await prisma.user.findUnique({
     where: { email },
@@ -56,6 +68,12 @@ async function loginUser({ email, password }) {
     name: user.name,
     email: user.email,
     role: user.role,
+    employeeId: user.employeeId,
+    phone: user.phone,
+    specialty: user.specialty,
+    experienceYears: user.experienceYears,
+    availability: user.availability,
+    location: user.location,
     createdAt: user.createdAt,
     updatedAt: user.updatedAt,
   };
@@ -89,6 +107,7 @@ async function listUsers({ role }) {
 
 module.exports = {
   registerUser,
+  signupUser,
   loginUser,
   logoutSession,
   listUsers,

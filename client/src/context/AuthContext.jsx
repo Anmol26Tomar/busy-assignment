@@ -39,12 +39,15 @@ export function AuthProvider({ children }) {
     return authenticatedUser;
   }, []);
 
+  const signup = useCallback(async (payload) => {
+    const { user: createdUser } = await authService.signup(payload);
+    setUser(createdUser);
+    return createdUser;
+  }, []);
+
   const logout = useCallback(async () => {
-    try {
-      await authService.logout();
-    } finally {
-      setUser(null);
-    }
+    setUser(null);
+    await authService.logout();
   }, []);
 
   const value = useMemo(
@@ -55,10 +58,11 @@ export function AuthProvider({ children }) {
       isFleetManager: user?.role === "FLEET_MANAGER",
       isTechnician: user?.role === "TECHNICIAN",
       login,
+      signup,
       logout,
       refreshUser,
     }),
-    [user, loading, login, logout, refreshUser]
+    [user, loading, login, signup, logout, refreshUser]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

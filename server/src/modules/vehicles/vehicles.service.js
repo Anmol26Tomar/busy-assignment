@@ -69,6 +69,9 @@ async function listVehicles({ archived = "false", search, page = 1, limit = 20 }
       { registrationNumber: { contains: search, mode: "insensitive" } },
       { make: { contains: search, mode: "insensitive" } },
       { model: { contains: search, mode: "insensitive" } },
+      { ownerName: { contains: search, mode: "insensitive" } },
+      { vehicleType: { contains: search, mode: "insensitive" } },
+      { hubLocation: { contains: search, mode: "insensitive" } },
     ];
   }
 

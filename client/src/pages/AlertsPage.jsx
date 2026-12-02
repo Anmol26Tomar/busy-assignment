@@ -125,7 +125,7 @@ export function AlertsPage() {
           </label>
           <Button variant="outline" size="sm" onClick={handleEvaluateFleet} loading={evaluating}>
             <RefreshCw className="h-3.5 w-3.5" />
-            Inspect Fleet
+            Run Due Check
           </Button>
         </div>
       </div>
@@ -153,7 +153,7 @@ export function AlertsPage() {
       ) : (
         <Card>
           <CardHeader className="flex flex-row items-center justify-between gap-2">
-            <CardTitle>Active Overdue Alerts</CardTitle>
+            <CardTitle>{includeDismissed ? "Overdue Alerts" : "Active Overdue Alerts"}</CardTitle>
             <span className="font-mono text-xs text-zinc-400 dark:text-zinc-500">
               {activeAlertsCount} active
             </span>

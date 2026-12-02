@@ -72,6 +72,12 @@ async function getDashboardSummary(actor, now = new Date()) {
           id: true,
           name: true,
           email: true,
+          employeeId: true,
+          phone: true,
+          specialty: true,
+          experienceYears: true,
+          availability: true,
+          location: true,
           assignments: {
             select: {
               serviceRecord: {
@@ -132,6 +138,12 @@ async function getDashboardSummary(actor, now = new Date()) {
       technicianId: tech.id,
       name: tech.name,
       email: tech.email,
+      employeeId: tech.employeeId,
+      phone: tech.phone,
+      specialty: tech.specialty,
+      experienceYears: tech.experienceYears,
+      availability: tech.availability,
+      location: tech.location,
       totalAssigned: tech.assignments.length,
       due: counts.DUE,
       booked: counts.BOOKED,

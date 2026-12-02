@@ -9,20 +9,76 @@ if (!DATABASE_URL) {
   );
 }
 
+const TRANSIENT_PRISMA_CODES = new Set(["P1001", "P1002", "P1017", "P2024"]);
+const TRANSIENT_PG_CODES = new Set([
+  "ECONNRESET",
+  "ECONNREFUSED",
+  "ETIMEDOUT",
+  "EPIPE",
+  "ENOTFOUND",
+  "57P01",
+  "08001",
+  "08003",
+  "08006",
+]);
+
+function isTransientDatabaseError(err) {
+  if (!err) return false;
+  if (TRANSIENT_PRISMA_CODES.has(err.code) || TRANSIENT_PG_CODES.has(err.code)) {
+    return true;
+  }
+  const msg = String(err.message || "");
+  return (
+    msg.includes("Can't reach database server") ||
+    msg.includes("Connection terminated unexpectedly") ||
+    msg.includes("Server has closed the connection") ||
+    msg.includes("socket hang up") ||
+    msg.includes("ECONNRESET") ||
+    msg.includes("ETIMEDOUT")
+  );
+}
+
+async function withDatabaseRetry(operation, { retries = 2, baseDelayMs = 250 } = {}) {
+  let attempt = 0;
+  // eslint-disable-next-line no-constant-condition
+  while (true) {
+    try {
+      return await operation();
+    } catch (err) {
+      if (attempt >= retries || !isTransientDatabaseError(err)) {
+        throw err;
+      }
+      attempt += 1;
+      const delayMs = baseDelayMs * attempt;
+      await new Promise((resolve) => setTimeout(resolve, delayMs));
+    }
+  }
+}
+
 const pool = new Pool({
   connectionString: DATABASE_URL,
+  max: 10,
+  idleTimeoutMillis: 15000,
+  connectionTimeoutMillis: 15000,
+  keepAlive: true,
+  keepAliveInitialDelayMillis: 10000,
   ssl: DATABASE_URL.includes("sslmode=require")
     ? { rejectUnauthorized: false }
     : undefined,
+});
+
+pool.on("error", (err) => {
+  if (NODE_ENV !== "test") {
+    console.warn("Idle Neon PostgreSQL pool client reset:", err.message);
+  }
 });
 
 const adapter = new PrismaPg(pool);
 
 const globalForPrisma = globalThis;
 
-const prisma =
-  globalForPrisma.__prisma ||
-  new PrismaClient({
+function createPrismaClient() {
+  const base = new PrismaClient({
     adapter,
     transactionOptions: {
       maxWait: 15000,
@@ -31,13 +87,28 @@ const prisma =
     log: NODE_ENV === "development" ? ["warn", "error"] : ["error"],
   });
 
+  return base.$extends({
+    query: {
+      $allModels: {
+        async $allOperations({ args, query }) {
+          return withDatabaseRetry(() => query(args));
+        },
+      },
+    },
+  });
+}
+
+const prisma = globalForPrisma.__prisma || createPrismaClient();
+
 if (NODE_ENV !== "production") {
   globalForPrisma.__prisma = prisma;
 }
 
 async function checkDatabaseConnection() {
-  const result = await prisma.$queryRaw`SELECT 1 AS ok, current_database() AS database_name`;
-  return result[0];
+  return withDatabaseRetry(async () => {
+    const result = await prisma.$queryRaw`SELECT 1 AS ok, current_database() AS database_name`;
+    return result[0];
+  });
 }
 
 async function disconnectDatabase() {
@@ -50,4 +121,6 @@ module.exports = {
   pool,
   checkDatabaseConnection,
   disconnectDatabase,
+  isTransientDatabaseError,
+  withDatabaseRetry,
 };

@@ -12,6 +12,9 @@ const EMPTY_FORM = {
   make: "",
   model: "",
   year: "",
+  vehicleType: "",
+  ownerName: "",
+  hubLocation: "",
   currentOdometer: "",
   dateIntervalDays: "90",
   mileageInterval: "10000",
@@ -35,6 +38,9 @@ export function VehicleFormModal({ isOpen, onClose, vehicle = null, onSaved }) {
         make: vehicle.make || "",
         model: vehicle.model || "",
         year: vehicle.year ? String(vehicle.year) : "",
+        vehicleType: vehicle.vehicleType || "",
+        ownerName: vehicle.ownerName || "",
+        hubLocation: vehicle.hubLocation || "",
         currentOdometer: String(vehicle.currentOdometer ?? ""),
         dateIntervalDays: String(vehicle.dateIntervalDays ?? "90"),
         mileageInterval: String(vehicle.mileageInterval ?? "10000"),
@@ -65,6 +71,9 @@ export function VehicleFormModal({ isOpen, onClose, vehicle = null, onSaved }) {
         make: form.make.trim(),
         model: form.model.trim(),
         year: form.year ? Number(form.year) : null,
+        vehicleType: form.vehicleType.trim() || null,
+        ownerName: form.ownerName.trim() || null,
+        hubLocation: form.hubLocation.trim() || null,
         currentOdometer: Number(form.currentOdometer),
         dateIntervalDays: Number(form.dateIntervalDays),
         mileageInterval: Number(form.mileageInterval),
@@ -120,7 +129,7 @@ export function VehicleFormModal({ isOpen, onClose, vehicle = null, onSaved }) {
           <InputField
             id="regNumber"
             label="Registration Number"
-            placeholder="FLT-204"
+            placeholder="MH12 AB 4821"
             value={form.registrationNumber}
             onChange={(e) => updateField("registrationNumber", e.target.value)}
             required
@@ -138,7 +147,7 @@ export function VehicleFormModal({ isOpen, onClose, vehicle = null, onSaved }) {
           <InputField
             id="make"
             label="Make"
-            placeholder="Ford"
+            placeholder="Tata"
             value={form.make}
             onChange={(e) => updateField("make", e.target.value)}
             required
@@ -146,22 +155,43 @@ export function VehicleFormModal({ isOpen, onClose, vehicle = null, onSaved }) {
           <InputField
             id="model"
             label="Model"
-            placeholder="Transit 250"
+            placeholder="Ace Gold CX"
             value={form.model}
             onChange={(e) => updateField("model", e.target.value)}
             required
           />
           <InputField
+            id="vehicleType"
+            label="Vehicle Type"
+            placeholder="Mini Cargo Truck"
+            value={form.vehicleType}
+            onChange={(e) => updateField("vehicleType", e.target.value)}
+          />
+          <InputField
+            id="ownerName"
+            label="Owner / Fleet Operator"
+            placeholder="Sahyadri Express Freight Pvt. Ltd."
+            value={form.ownerName}
+            onChange={(e) => updateField("ownerName", e.target.value)}
+          />
+          <InputField
+            id="hubLocation"
+            label="Hub Location"
+            placeholder="Pune, MH"
+            value={form.hubLocation}
+            onChange={(e) => updateField("hubLocation", e.target.value)}
+          />
+          <InputField
             id="currentOdometer"
-            label="Current Odometer (mi)"
+            label="Current Odometer (km)"
             type="number"
             min={isEditing ? vehicle.currentOdometer : 0}
             value={form.currentOdometer}
             onChange={(e) => updateField("currentOdometer", e.target.value)}
             hint={
               isEditing
-                ? `Must be >= current reading (${vehicle.currentOdometer.toLocaleString()} mi)`
-                : "Total miles recorded on vehicle"
+                ? `Must be >= current reading (${vehicle.currentOdometer.toLocaleString("en-IN")} km)`
+                : "Total kilometres recorded on vehicle"
             }
             required
           />
@@ -185,7 +215,7 @@ export function VehicleFormModal({ isOpen, onClose, vehicle = null, onSaved }) {
           />
           <InputField
             id="mileageInterval"
-            label="Mileage Interval (mi)"
+            label="Distance Interval (km)"
             type="number"
             min={1}
             value={form.mileageInterval}
@@ -201,7 +231,7 @@ export function VehicleFormModal({ isOpen, onClose, vehicle = null, onSaved }) {
           />
           <InputField
             id="lastServiceOdometer"
-            label="Last Completed Service Odometer (mi)"
+            label="Last Completed Service Odometer (km)"
             type="number"
             min={0}
             value={form.lastServiceOdometer}

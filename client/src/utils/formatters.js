@@ -26,7 +26,7 @@ export function formatMiles(value) {
   if (value === null || value === undefined || Number.isNaN(Number(value))) {
     return "—";
   }
-  return `${Number(value).toLocaleString()} mi`;
+  return `${Number(value).toLocaleString("en-IN")} km`;
 }
 
 export function toDateInputValue(value) {

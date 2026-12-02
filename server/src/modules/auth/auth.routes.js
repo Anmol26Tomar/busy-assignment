@@ -3,7 +3,12 @@ const { authenticate } = require("../../middleware/auth");
 const { requireFleetManager } = require("../../middleware/rbac");
 const { validate } = require("../../middleware/validate");
 const authController = require("./auth.controller");
-const { registerSchema, loginSchema, listUsersQuerySchema } = require("./auth.schema");
+const {
+  registerSchema,
+  signupSchema,
+  loginSchema,
+  listUsersQuerySchema,
+} = require("./auth.schema");
 
 const router = express.Router();
 
@@ -14,6 +19,8 @@ router.post(
   validate({ body: registerSchema }),
   authController.register
 );
+
+router.post("/signup", validate({ body: signupSchema }), authController.signup);
 
 router.post("/login", validate({ body: loginSchema }), authController.login);
 

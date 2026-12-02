@@ -15,6 +15,16 @@ const register = asyncHandler(async (req, res) => {
   return sendSuccess(res, { user }, { statusCode: 201, message: "User created successfully" });
 });
 
+const signup = asyncHandler(async (req, res) => {
+  const { token, user } = await authService.signupUser(req.body);
+  res.cookie(COOKIE_NAME, token, COOKIE_OPTIONS);
+  return sendSuccess(
+    res,
+    { token, user },
+    { statusCode: 201, message: "Account created successfully" }
+  );
+});
+
 const login = asyncHandler(async (req, res) => {
   const { token, user } = await authService.loginUser(req.body);
   res.cookie(COOKIE_NAME, token, COOKIE_OPTIONS);
@@ -42,6 +52,7 @@ const listUsers = asyncHandler(async (req, res) => {
 
 module.exports = {
   register,
+  signup,
   login,
   logout,
   me,

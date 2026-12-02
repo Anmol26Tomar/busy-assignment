@@ -31,13 +31,13 @@ describe("Sprint 5 — Alerts, Filtering/Pagination, CSV Import/Export, and Dash
   it("authenticates manager and technician for Sprint 5 suite", async () => {
     const mgr = await request(app)
       .post("/api/auth/login")
-      .send({ email: "manager@fleet.local", password: "Manager123!" });
+      .send({ email: "rajesh.manager@fleetops.in", password: "Manager123!" });
     assert.equal(mgr.status, 200);
     managerToken = mgr.body.data.token;
 
     const tech = await request(app)
       .post("/api/auth/login")
-      .send({ email: "samira.tech@fleet.local", password: "Tech123!" });
+      .send({ email: "priya.tech@fleetops.in", password: "Tech123!" });
     assert.equal(tech.status, 200);
     samiraToken = tech.body.data.token;
     samiraId = tech.body.data.user.id;
@@ -283,8 +283,8 @@ describe("Sprint 5 — Alerts, Filtering/Pagination, CSV Import/Export, and Dash
     assert.ok(lines[0].includes("registrationNumber"));
     assert.ok(lines[0].includes("assignedTechnicians"));
     assert.ok(lines[0].includes("completedOdometer"));
-    // Includes archived vehicle FLT-099 history
-    assert.ok(exportRes.text.includes("FLT-099"));
+    // Includes archived vehicle MH14 PQ 9012 history
+    assert.ok(exportRes.text.includes("MH14 PQ 9012"));
   });
 
   it("returns dashboard headline metrics, breakdowns, and 8-week completion series", async () => {

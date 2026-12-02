@@ -33,6 +33,24 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+api.interceptors.response.use(
+  (response) => response,
+  async (error) => {
+    const config = error?.config;
+    const method = String(config?.method || "").toLowerCase();
+    const status = error?.response?.status;
+    const isTransient = !error?.response || status === 500 || status === 502 || status === 503 || status === 504;
+
+    if (config && method === "get" && isTransient && !config.__retriedTransient) {
+      config.__retriedTransient = true;
+      await new Promise((resolve) => setTimeout(resolve, 450));
+      return api.request(config);
+    }
+
+    return Promise.reject(error);
+  }
+);
+
 export function extractErrorMessage(err, fallback = "Something went wrong") {
   const apiError = err?.response?.data?.error;
   if (apiError) {

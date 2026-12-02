@@ -39,16 +39,16 @@ export function Sidebar({
 
   return (
     <>
-      {/* Desktop collapsible left sidebar (lg+) */}
+      {/* Desktop sticky collapsible left sidebar (lg+) */}
       <aside
-        className={`hidden shrink-0 flex-col border-r border-stone-200 bg-white transition-all duration-200 dark:border-zinc-800 dark:bg-zinc-950 lg:flex ${
+        className={`hidden shrink-0 flex-col border-r border-stone-200 bg-white transition-all duration-200 dark:border-zinc-800 dark:bg-zinc-950 lg:sticky lg:top-0 lg:flex lg:h-screen ${
           collapsed ? "w-16" : "w-56"
         }`}
         aria-label="Desktop navigation"
       >
         <div
-          className={`flex h-14 items-center border-b border-stone-200 dark:border-zinc-800 ${
-            collapsed ? "justify-center px-2" : "justify-between px-4"
+          className={`flex h-14 shrink-0 items-center border-b border-stone-200 dark:border-zinc-800 ${
+            collapsed ? "justify-center gap-0.5 px-1" : "justify-between px-4"
           }`}
         >
           <div className="flex items-center gap-2.5 overflow-hidden">
@@ -59,20 +59,24 @@ export function Sidebar({
               </span>
             )}
           </div>
-          {!collapsed && (
-            <button
-              type="button"
-              onClick={onToggleCollapse}
-              className="rounded-md p-1 text-zinc-400 hover:bg-stone-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200 cursor-pointer"
-              aria-label="Collapse sidebar"
-              title="Collapse sidebar"
-            >
+          <button
+            type="button"
+            onClick={onToggleCollapse}
+            className={`rounded-md text-zinc-400 hover:bg-stone-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200 cursor-pointer ${
+              collapsed ? "p-0.5" : "p-1"
+            }`}
+            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          >
+            {collapsed ? (
+              <ChevronRight className="h-4 w-4" />
+            ) : (
               <ChevronLeft className="h-4 w-4" />
-            </button>
-          )}
+            )}
+          </button>
         </div>
 
-        <nav className="flex-1 space-y-0.5 px-2.5 py-3" aria-label="Main navigation">
+        <nav className="flex-1 space-y-0.5 overflow-y-auto px-2.5 py-3" aria-label="Main navigation">
           {navItems.map((item) => {
             const Icon = item.icon;
             return (
@@ -107,22 +111,15 @@ export function Sidebar({
           })}
         </nav>
 
-        <div className="border-t border-stone-200 p-2.5 dark:border-zinc-800">
-          {collapsed ? (
-            <button
-              type="button"
-              onClick={onToggleCollapse}
-              className="flex w-full items-center justify-center rounded-md p-1.5 text-zinc-400 hover:bg-stone-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200 cursor-pointer"
-              aria-label="Expand sidebar"
-              title="Expand sidebar"
-            >
-              <ChevronRight className="h-4 w-4" />
-            </button>
-          ) : (
-            <p className="px-1 text-[11px] font-medium uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
-              {isFleetManager ? "Fleet Manager" : "Technician"}
-            </p>
-          )}
+        <div className="shrink-0 border-t border-stone-200 p-2.5 dark:border-zinc-800">
+          <p
+            className={`px-1 text-[10px] font-medium uppercase tracking-wider text-zinc-400 dark:text-zinc-500 ${
+              collapsed ? "text-center" : ""
+            }`}
+            title={isFleetManager ? "Fleet Manager" : "Technician"}
+          >
+            {collapsed ? (isFleetManager ? "MGR" : "TECH") : isFleetManager ? "Fleet Manager" : "Technician"}
+          </p>
         </div>
       </aside>
 

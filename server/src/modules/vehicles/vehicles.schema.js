@@ -14,6 +14,9 @@ const createVehicleSchema = z.object({
   make: z.string().trim().min(1, "Make is required").max(80),
   model: z.string().trim().min(1, "Model is required").max(80),
   year: z.number().int().min(1900).max(2100).nullable().optional(),
+  vehicleType: z.string().trim().max(80).nullable().optional(),
+  ownerName: z.string().trim().max(120).nullable().optional(),
+  hubLocation: z.string().trim().max(120).nullable().optional(),
   currentOdometer: z
     .number()
     .int("Odometer reading must be a whole number")

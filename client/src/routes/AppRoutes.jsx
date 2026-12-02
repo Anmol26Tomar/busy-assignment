@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import { ProtectedRoute } from "../components/common/ProtectedRoute";
 import { AppLayout } from "../layouts/AppLayout";
+import { LandingPage } from "../pages/LandingPage";
 import { LoginPage } from "../pages/LoginPage";
 import { DashboardPage } from "../pages/DashboardPage";
 import { VehiclesPage } from "../pages/VehiclesPage";
@@ -9,24 +10,16 @@ import { ServicesPage } from "../pages/ServicesPage";
 import { ServiceDetailPage } from "../pages/ServiceDetailPage";
 import { AssignedServicesPage } from "../pages/AssignedServicesPage";
 import { AlertsPage } from "../pages/AlertsPage";
-import { useAuth } from "../hooks/useAuth";
-
-function HomeRedirect() {
-  const { user } = useAuth();
-  if (user?.role === "TECHNICIAN") {
-    return <Navigate to="/my-services" replace />;
-  }
-  return <Navigate to="/dashboard" replace />;
-}
 
 export function AppRoutes() {
   return (
     <Routes>
+      <Route path="/" element={<LandingPage />} />
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/signup" element={<LoginPage initialMode="signup" />} />
 
       <Route element={<ProtectedRoute />}>
         <Route element={<AppLayout />}>
-          <Route path="/" element={<HomeRedirect />} />
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/services" element={<ServicesPage />} />
           <Route path="/services/:id" element={<ServiceDetailPage />} />

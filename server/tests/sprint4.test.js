@@ -102,20 +102,20 @@ describe("Sprint 4 — Service Lifecycle, Assignments, Maintenance Sync, and Tim
   it("authenticates manager and technicians for Sprint 4 tests", async () => {
     const mgr = await request(app)
       .post("/api/auth/login")
-      .send({ email: "manager@fleet.local", password: "Manager123!" });
+      .send({ email: "rajesh.manager@fleetops.in", password: "Manager123!" });
     assert.equal(mgr.status, 200);
     managerToken = mgr.body.data.token;
 
     const samira = await request(app)
       .post("/api/auth/login")
-      .send({ email: "samira.tech@fleet.local", password: "Tech123!" });
+      .send({ email: "priya.tech@fleetops.in", password: "Tech123!" });
     assert.equal(samira.status, 200);
     samiraToken = samira.body.data.token;
     samiraId = samira.body.data.user.id;
 
     const marcus = await request(app)
       .post("/api/auth/login")
-      .send({ email: "marcus.tech@fleet.local", password: "Tech123!" });
+      .send({ email: "arjun.tech@fleetops.in", password: "Tech123!" });
     assert.equal(marcus.status, 200);
     marcusToken = marcus.body.data.token;
     marcusId = marcus.body.data.user.id;
@@ -124,7 +124,7 @@ describe("Sprint 4 — Service Lifecycle, Assignments, Maintenance Sync, and Tim
       .get("/api/auth/users?role=TECHNICIAN")
       .set("Authorization", `Bearer ${managerToken}`);
     assert.equal(usersRes.status, 200);
-    const elena = usersRes.body.data.users.find((u) => u.email === "elena.tech@fleet.local");
+    const elena = usersRes.body.data.users.find((u) => u.email === "karthik.tech@fleetops.in");
     assert.ok(elena);
     elenaId = elena.id;
   });

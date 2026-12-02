@@ -211,7 +211,13 @@ export function VehiclesPage() {
                         <div className="text-xs text-zinc-500 dark:text-zinc-400">
                           {vehicle.year ? `${vehicle.year} ` : ""}
                           {vehicle.make} {vehicle.model}
+                          {vehicle.vehicleType ? ` · ${vehicle.vehicleType}` : ""}
                         </div>
+                        {(vehicle.ownerName || vehicle.hubLocation) && (
+                          <div className="text-[11px] text-zinc-400 dark:text-zinc-500">
+                            {[vehicle.ownerName, vehicle.hubLocation].filter(Boolean).join(" · ")}
+                          </div>
+                        )}
                       </button>
                       {getVehicleStatusBadge(vehicle)}
                     </div>
@@ -287,9 +293,13 @@ export function VehiclesPage() {
                         <div className="font-medium text-zinc-900 dark:text-zinc-100">
                           {vehicle.make} {vehicle.model}
                         </div>
-                        {vehicle.year && (
-                          <div className="font-mono text-xs text-zinc-500 dark:text-zinc-400">
-                            {vehicle.year}
+                        <div className="text-xs text-zinc-500 dark:text-zinc-400">
+                          <span className="font-mono">{vehicle.year || "—"}</span>
+                          {vehicle.vehicleType ? ` · ${vehicle.vehicleType}` : ""}
+                        </div>
+                        {(vehicle.ownerName || vehicle.hubLocation) && (
+                          <div className="mt-0.5 text-[11px] text-zinc-400 dark:text-zinc-500">
+                            {[vehicle.ownerName, vehicle.hubLocation].filter(Boolean).join(" · ")}
                           </div>
                         )}
                       </TableCell>

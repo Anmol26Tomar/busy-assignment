@@ -1,9 +1,12 @@
 const { PORT } = require("./config/env");
 const app = require("./app");
-const { disconnectDatabase } = require("./db/prisma");
+const { checkDatabaseConnection, disconnectDatabase } = require("./db/prisma");
 
 const server = app.listen(PORT, () => {
   console.log(`Fleet Maintenance API listening on port ${PORT}`);
+  checkDatabaseConnection().catch((err) => {
+    console.warn("Initial Neon warmup check failed:", err.message);
+  });
 });
 
 async function shutdown(signal) {

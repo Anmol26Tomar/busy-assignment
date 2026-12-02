@@ -14,12 +14,13 @@ import {
   YAxis,
 } from "recharts";
 import { dashboardService } from "../services/alertService";
-import { api, extractErrorMessage } from "../services/api";
+import { extractErrorMessage } from "../services/api";
 import { useAuth } from "../hooks/useAuth";
 import { useTheme } from "../hooks/useTheme";
 import { Button } from "../components/ui/Button";
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/Card";
 import { LoadingState } from "../components/ui/Spinner";
+import { VehicleShowcase3D } from "../components/three/VehicleShowcase3D";
 
 const STATUS_ROWS = [
   { key: "DUE", label: "Due", barColor: "bg-amber-600 dark:bg-amber-400" },
@@ -33,7 +34,6 @@ export function DashboardPage() {
   const { isDark } = useTheme();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [evaluating, setEvaluating] = useState(false);
   const [error, setError] = useState("");
 
   async function loadDashboard() {
@@ -52,18 +52,6 @@ export function DashboardPage() {
   useEffect(() => {
     loadDashboard();
   }, []);
-
-  async function handleInspectFleet() {
-    setEvaluating(true);
-    try {
-      await api.post("/maintenance/evaluate");
-      await loadDashboard();
-    } catch (err) {
-      setError(extractErrorMessage(err, "Failed to evaluate fleet"));
-    } finally {
-      setEvaluating(false);
-    }
-  }
 
   if (loading) return <LoadingState message="Loading dashboard..." />;
 
@@ -153,9 +141,9 @@ export function DashboardPage() {
             </Button>
           </Link>
           {isFleetManager && (
-            <Button size="sm" onClick={handleInspectFleet} loading={evaluating}>
-              Inspect Fleet
-            </Button>
+            <Link to="/vehicles">
+              <Button size="sm">Manage Vehicles</Button>
+            </Link>
           )}
         </div>
       </div>
@@ -284,14 +272,17 @@ export function DashboardPage() {
         </Card>
       </div>
 
-      {/* Technician workload chart + breakdown */}
+      {/* Technician workload chart + 3D fleet bay showcase */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-        <Card>
-          <CardHeader>
+        <Card className="lg:col-span-2">
+          <CardHeader className="flex flex-row items-center justify-between gap-2">
             <CardTitle>Technician Workload Chart</CardTitle>
+            <span className="font-mono text-xs text-zinc-400 dark:text-zinc-500">
+              Active vs completed
+            </span>
           </CardHeader>
           <CardContent>
-            <div className="h-60 w-full">
+            <div className="h-64 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart
                   data={techChartData}
@@ -327,113 +318,179 @@ export function DashboardPage() {
                   <Bar dataKey="Due" stackId="a" fill="#d97706" />
                   <Bar dataKey="Booked" stackId="a" fill="#0284c7" />
                   <Bar dataKey="In Service" stackId="a" fill="#0d9488" />
-                  <Bar dataKey="Completed" stackId="a" fill={isDark ? "#e4e4e7" : "#13342e"} radius={[4, 4, 0, 0]} />
+                  <Bar
+                    dataKey="Completed"
+                    stackId="a"
+                    fill={isDark ? "#e4e4e7" : "#13342e"}
+                    radius={[4, 4, 0, 0]}
+                  />
                 </BarChart>
               </ResponsiveContainer>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="lg:col-span-2">
+        <Card>
           <CardHeader className="flex flex-row items-center justify-between gap-2">
-            <CardTitle>Technician Breakdown</CardTitle>
+            <CardTitle>3D Fleet Bay Showcase</CardTitle>
             <span className="font-mono text-xs text-zinc-400 dark:text-zinc-500">
-              {technicianBreakdown.length} technician(s)
+              {headline.vehiclesInService} in bay
             </span>
           </CardHeader>
+          <CardContent className="space-y-3">
+            <div className="overflow-hidden rounded-xl border border-stone-200/70 bg-stone-50/70 dark:border-zinc-800 dark:bg-zinc-950/70">
+              <VehicleShowcase3D
+                className="h-48 w-full"
+                ariaLabel="Interactive 3D fleet showcase vehicle"
+              />
+            </div>
+            <div className="flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400">
+              <span>Indian Commercial Hub Fleet</span>
+              <span className="font-mono tabular-nums text-zinc-700 dark:text-zinc-300">
+                {headline.vehiclesDue} due · {headline.vehiclesOverdue} overdue
+              </span>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
 
-          {/* Mobile/tablet card list */}
-          <div className="divide-y divide-stone-200/70 md:hidden dark:divide-zinc-800">
-            {technicianBreakdown.map((tech) => (
-              <div key={tech.technicianId} className="space-y-2 p-4">
-                <div className="flex items-center justify-between">
-                  <div>
+      {/* Technician & Worker Roster Breakdown */}
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between gap-2">
+          <CardTitle>Technician Breakdown</CardTitle>
+          <span className="font-mono text-xs text-zinc-400 dark:text-zinc-500">
+            {technicianBreakdown.length} technician(s)
+          </span>
+        </CardHeader>
+
+        {/* Mobile/tablet card list */}
+        <div className="divide-y divide-stone-200/70 md:hidden dark:divide-zinc-800">
+          {technicianBreakdown.map((tech) => (
+            <div key={tech.technicianId} className="space-y-2.5 p-4">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <div className="flex items-center gap-2">
                     <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
                       {tech.name}
                     </p>
-                    <p className="font-mono text-xs text-zinc-500 dark:text-zinc-400">
-                      {tech.email}
-                    </p>
+                    {tech.employeeId && (
+                      <span className="rounded bg-stone-100 px-1.5 py-0.5 font-mono text-[10px] text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
+                        {tech.employeeId}
+                      </span>
+                    )}
                   </div>
-                  <span className="font-mono text-xs font-semibold text-zinc-900 tabular-nums dark:text-zinc-100">
-                    {tech.activeCount} active
-                  </span>
+                  <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                    {tech.specialty || tech.email}
+                    {tech.experienceYears ? ` · ${tech.experienceYears}y exp` : ""}
+                  </p>
+                  <p className="mt-0.5 font-mono text-[11px] text-zinc-400 dark:text-zinc-500">
+                    {[tech.availability, tech.location, tech.phone].filter(Boolean).join(" · ") ||
+                      tech.email}
+                  </p>
                 </div>
-                <div className="grid grid-cols-4 gap-2 text-center text-xs">
-                  <div className="rounded bg-stone-50 py-1.5 dark:bg-zinc-950">
-                    <span className="block text-[10px] text-zinc-500 dark:text-zinc-400">Due</span>
-                    <span className="font-mono font-medium tabular-nums">{tech.due}</span>
-                  </div>
-                  <div className="rounded bg-stone-50 py-1.5 dark:bg-zinc-950">
-                    <span className="block text-[10px] text-zinc-500 dark:text-zinc-400">Booked</span>
-                    <span className="font-mono font-medium tabular-nums">{tech.booked}</span>
-                  </div>
-                  <div className="rounded bg-stone-50 py-1.5 dark:bg-zinc-950">
-                    <span className="block text-[10px] text-zinc-500 dark:text-zinc-400">In Svc</span>
-                    <span className="font-mono font-medium tabular-nums">{tech.inService}</span>
-                  </div>
-                  <div className="rounded bg-stone-50 py-1.5 dark:bg-zinc-950">
-                    <span className="block text-[10px] text-zinc-500 dark:text-zinc-400">Done</span>
-                    <span className="font-mono font-medium tabular-nums">{tech.completed}</span>
-                  </div>
+                <span className="shrink-0 font-mono text-xs font-semibold text-zinc-900 tabular-nums dark:text-zinc-100">
+                  {tech.activeCount} active
+                </span>
+              </div>
+              <div className="grid grid-cols-4 gap-2 text-center text-xs">
+                <div className="rounded bg-stone-50 py-1.5 dark:bg-zinc-950">
+                  <span className="block text-[10px] text-zinc-500 dark:text-zinc-400">Due</span>
+                  <span className="font-mono font-medium tabular-nums">{tech.due}</span>
+                </div>
+                <div className="rounded bg-stone-50 py-1.5 dark:bg-zinc-950">
+                  <span className="block text-[10px] text-zinc-500 dark:text-zinc-400">Booked</span>
+                  <span className="font-mono font-medium tabular-nums">{tech.booked}</span>
+                </div>
+                <div className="rounded bg-stone-50 py-1.5 dark:bg-zinc-950">
+                  <span className="block text-[10px] text-zinc-500 dark:text-zinc-400">In Svc</span>
+                  <span className="font-mono font-medium tabular-nums">{tech.inService}</span>
+                </div>
+                <div className="rounded bg-stone-50 py-1.5 dark:bg-zinc-950">
+                  <span className="block text-[10px] text-zinc-500 dark:text-zinc-400">Done</span>
+                  <span className="font-mono font-medium tabular-nums">{tech.completed}</span>
                 </div>
               </div>
-            ))}
-          </div>
+            </div>
+          ))}
+        </div>
 
-          {/* Desktop table */}
-          <div className="hidden overflow-x-auto md:block">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-stone-200 bg-stone-50/60 text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:border-zinc-800 dark:bg-zinc-950/60 dark:text-zinc-400">
-                <tr>
-                  <th className="px-5 py-3">Technician</th>
-                  <th className="px-4 py-3 text-right">Active</th>
-                  <th className="px-4 py-3 text-right">Due</th>
-                  <th className="px-4 py-3 text-right">Booked</th>
-                  <th className="px-4 py-3 text-right">In Service</th>
-                  <th className="px-4 py-3 text-right">Completed</th>
-                  <th className="px-5 py-3 text-right">Total</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-stone-200/70 dark:divide-zinc-800">
-                {technicianBreakdown.map((tech) => (
-                  <tr
-                    key={tech.technicianId}
-                    className="hover:bg-stone-50/70 dark:hover:bg-zinc-800/40"
-                  >
-                    <td className="px-5 py-3">
-                      <div className="font-medium text-zinc-900 dark:text-zinc-100">
+        {/* Desktop table */}
+        <div className="hidden overflow-x-auto md:block">
+          <table className="w-full text-left text-sm">
+            <thead className="border-b border-stone-200 bg-stone-50/60 text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:border-zinc-800 dark:bg-zinc-950/60 dark:text-zinc-400">
+              <tr>
+                <th className="px-5 py-3">Technician</th>
+                <th className="px-4 py-3">Role &amp; Hub</th>
+                <th className="px-4 py-3">Status</th>
+                <th className="px-4 py-3 text-right">Active</th>
+                <th className="px-4 py-3 text-right">Due</th>
+                <th className="px-4 py-3 text-right">Booked</th>
+                <th className="px-4 py-3 text-right">In Service</th>
+                <th className="px-4 py-3 text-right">Completed</th>
+                <th className="px-5 py-3 text-right">Total</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-stone-200/70 dark:divide-zinc-800">
+              {technicianBreakdown.map((tech) => (
+                <tr
+                  key={tech.technicianId}
+                  className="hover:bg-stone-50/70 dark:hover:bg-zinc-800/40"
+                >
+                  <td className="px-5 py-3">
+                    <div className="flex items-center gap-2">
+                      <span className="font-medium text-zinc-900 dark:text-zinc-100">
                         {tech.name}
-                      </div>
-                      <div className="font-mono text-xs text-zinc-500 dark:text-zinc-400">
-                        {tech.email}
-                      </div>
-                    </td>
-                    <td className="px-4 py-3 text-right font-mono font-semibold text-zinc-900 tabular-nums dark:text-zinc-100">
-                      {tech.activeCount}
-                    </td>
-                    <td className="px-4 py-3 text-right font-mono tabular-nums text-zinc-600 dark:text-zinc-300">
-                      {tech.due}
-                    </td>
-                    <td className="px-4 py-3 text-right font-mono tabular-nums text-zinc-600 dark:text-zinc-300">
-                      {tech.booked}
-                    </td>
-                    <td className="px-4 py-3 text-right font-mono tabular-nums text-zinc-600 dark:text-zinc-300">
-                      {tech.inService}
-                    </td>
-                    <td className="px-4 py-3 text-right font-mono tabular-nums text-zinc-600 dark:text-zinc-300">
-                      {tech.completed}
-                    </td>
-                    <td className="px-5 py-3 text-right font-mono font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">
-                      {tech.totalAssigned}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </Card>
-      </div>
+                      </span>
+                      {tech.employeeId && (
+                        <span className="rounded bg-stone-100 px-1.5 py-0.5 font-mono text-[10px] text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
+                          {tech.employeeId}
+                        </span>
+                      )}
+                    </div>
+                    <div className="font-mono text-xs text-zinc-500 dark:text-zinc-400">
+                      {tech.phone ? `${tech.phone} · ` : ""}
+                      {tech.email}
+                    </div>
+                  </td>
+                  <td className="px-4 py-3 text-xs">
+                    <div className="text-zinc-800 dark:text-zinc-200">
+                      {tech.specialty || "Fleet Technician"}
+                      {tech.experienceYears ? ` (${tech.experienceYears} yrs)` : ""}
+                    </div>
+                    <div className="text-zinc-500 dark:text-zinc-400">
+                      {tech.location || "Regional Hub"}
+                    </div>
+                  </td>
+                  <td className="px-4 py-3 whitespace-nowrap">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-stone-200 bg-stone-50 px-2.5 py-0.5 text-[11px] font-medium text-zinc-700 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200">
+                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400" />
+                      {tech.availability || "Active"}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3 text-right font-mono font-semibold text-zinc-900 tabular-nums dark:text-zinc-100">
+                    {tech.activeCount}
+                  </td>
+                  <td className="px-4 py-3 text-right font-mono tabular-nums text-zinc-600 dark:text-zinc-300">
+                    {tech.due}
+                  </td>
+                  <td className="px-4 py-3 text-right font-mono tabular-nums text-zinc-600 dark:text-zinc-300">
+                    {tech.booked}
+                  </td>
+                  <td className="px-4 py-3 text-right font-mono tabular-nums text-zinc-600 dark:text-zinc-300">
+                    {tech.inService}
+                  </td>
+                  <td className="px-4 py-3 text-right font-mono tabular-nums text-zinc-600 dark:text-zinc-300">
+                    {tech.completed}
+                  </td>
+                  <td className="px-5 py-3 text-right font-mono font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">
+                    {tech.totalAssigned}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Card>
     </div>
   );
 }

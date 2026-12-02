@@ -28,3 +28,14 @@ if (!globalThis.ResizeObserver) {
     disconnect() {}
   };
 }
+
+if (!globalThis.IntersectionObserver) {
+  globalThis.IntersectionObserver = class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+    takeRecords() {
+      return [];
+    }
+  };
+}

@@ -11,8 +11,9 @@ export function Topbar({ activeAlertCount = 0 }) {
   const navigate = useNavigate();
 
   async function handleLogout() {
+    navigate("/", { replace: true });
+    await new Promise((resolve) => setTimeout(resolve, 0));
     await logout();
-    navigate("/login", { replace: true });
   }
 
   return (
@@ -55,6 +56,11 @@ export function Topbar({ activeAlertCount = 0 }) {
           <span className="font-medium text-zinc-800 dark:text-zinc-200">
             {user?.name}
           </span>
+          {user?.employeeId && (
+            <span className="rounded bg-stone-100 px-1.5 py-0.5 font-mono text-[10px] text-zinc-500 dark:bg-zinc-900 dark:text-zinc-400">
+              {user.employeeId}
+            </span>
+          )}
         </div>
 
         <button

@@ -511,12 +511,24 @@ export function ServiceDetailPage() {
                       className="flex items-center justify-between py-2.5 first:pt-0 last:pb-0"
                     >
                       <div>
-                        <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
-                          {tech.name}
+                        <div className="flex items-center gap-2">
+                          <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
+                            {tech.name}
+                          </p>
+                          {tech.employeeId && (
+                            <span className="rounded bg-stone-100 px-1.5 py-0.5 font-mono text-[10px] text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
+                              {tech.employeeId}
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                          {tech.specialty || tech.email}
                         </p>
-                        <p className="font-mono text-xs text-zinc-500 dark:text-zinc-400">
-                          {tech.email}
-                        </p>
+                        {(tech.phone || tech.availability || tech.location) && (
+                          <p className="mt-0.5 font-mono text-[11px] text-zinc-400 dark:text-zinc-500">
+                            {[tech.availability, tech.location, tech.phone].filter(Boolean).join(" · ")}
+                          </p>
+                        )}
                       </div>
                       {isFleetManager && record.status !== "COMPLETED" && (
                         <Button
@@ -552,7 +564,10 @@ export function ServiceDetailPage() {
                     <option value="">Select technician...</option>
                     {unassignedTechnicians.map((t) => (
                       <option key={t.id} value={t.id}>
-                        {t.name} ({t.email})
+                        {t.name}
+                        {t.employeeId ? ` (${t.employeeId}` : " ("}
+                        {t.availability ? ` · ${t.availability}` : ` · ${t.email}`}
+                        {")"}
                       </option>
                     ))}
                   </SelectField>
@@ -687,7 +702,7 @@ export function ServiceDetailPage() {
           />
           <InputField
             id="complete-odo"
-            label="Odometer Reading at Completion (mi)"
+            label="Odometer Reading at Completion (km)"
             type="number"
             min={record.vehicle?.currentOdometer ?? 0}
             value={completeOdometer}

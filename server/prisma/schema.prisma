@@ -34,6 +34,12 @@ model User {
   email                String                 @unique
   passwordHash         String
   role                 UserRole               @default(TECHNICIAN)
+  employeeId           String?
+  phone                String?
+  specialty            String?
+  experienceYears      Int?
+  availability         String?
+  location             String?
   createdAt            DateTime               @default(now())
   updatedAt            DateTime               @updatedAt
   assignments          TechnicianAssignment[]
@@ -44,13 +50,16 @@ model User {
   @@index([role])
 }
 
-/// All distance fields (currentOdometer, lastServiceOdometer, mileageInterval) are recorded in miles.
+/// All distance fields (currentOdometer, lastServiceOdometer, mileageInterval) match Vehicle.currentOdometer.
 model Vehicle {
   id                  String          @id @default(uuid())
   registrationNumber  String          @unique
   make                String
   model               String
   year                Int?
+  vehicleType         String?
+  ownerName           String?
+  hubLocation         String?
   currentOdometer     Int
   dateIntervalDays    Int
   mileageInterval     Int

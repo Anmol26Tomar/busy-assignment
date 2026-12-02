@@ -8,11 +8,25 @@ export const authService = {
     return { token, user };
   },
 
+  async signup(payload) {
+    const res = await api.post("/auth/signup", payload);
+    const { token, user } = res.data.data;
+    setStoredToken(token);
+    return { token, user };
+  },
+
   async logout() {
+    const token = localStorage.getItem("fleetops_token");
+    setStoredToken(null);
+    if (!token) return;
     try {
-      await api.post("/auth/logout");
-    } finally {
-      setStoredToken(null);
+      await api.post(
+        "/auth/logout",
+        {},
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+    } catch {
+      // Token cleared client-side regardless of transient network failure
     }
   },
 
