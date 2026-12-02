@@ -1,6 +1,6 @@
 const { COOKIE_NAME } = require("../config/env");
 const { prisma } = require("../db/prisma");
-const { AuthenticationError } = require("../utils/errors");
+const { AuthenticationError, AuthorizationError } = require("../utils/errors");
 const { verifyAuthToken } = require("../utils/jwt");
 const { asyncHandler } = require("../utils/asyncHandler");
 
@@ -44,6 +44,13 @@ const authenticate = asyncHandler(async (req, _res, next) => {
       name: true,
       email: true,
       role: true,
+      status: true,
+      employeeId: true,
+      phone: true,
+      specialty: true,
+      experienceYears: true,
+      availability: true,
+      location: true,
       createdAt: true,
       updatedAt: true,
     },
@@ -51,6 +58,10 @@ const authenticate = asyncHandler(async (req, _res, next) => {
 
   if (!user) {
     throw new AuthenticationError("Authenticated user no longer exists");
+  }
+
+  if (user.status !== "APPROVED") {
+    throw new AuthorizationError("Account is pending Fleet Manager verification or has been declined");
   }
 
   req.user = user;

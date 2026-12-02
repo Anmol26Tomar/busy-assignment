@@ -16,13 +16,26 @@ const register = asyncHandler(async (req, res) => {
 });
 
 const signup = asyncHandler(async (req, res) => {
-  const { token, user } = await authService.signupUser(req.body);
-  res.cookie(COOKIE_NAME, token, COOKIE_OPTIONS);
-  return sendSuccess(
-    res,
-    { token, user },
-    { statusCode: 201, message: "Account created successfully" }
-  );
+  const result = await authService.signupUser(req.body);
+  return sendSuccess(res, result, {
+    statusCode: 201,
+    message: "Technician registration submitted for Fleet Manager verification",
+  });
+});
+
+const listPendingTechnicians = asyncHandler(async (_req, res) => {
+  const users = await authService.listPendingTechnicians();
+  return sendSuccess(res, { users });
+});
+
+const approveTechnician = asyncHandler(async (req, res) => {
+  const user = await authService.approveTechnician(req.params.id);
+  return sendSuccess(res, { user }, { message: "Technician account verified and activated" });
+});
+
+const rejectTechnician = asyncHandler(async (req, res) => {
+  const user = await authService.rejectTechnician(req.params.id);
+  return sendSuccess(res, { user }, { message: "Technician registration declined" });
 });
 
 const login = asyncHandler(async (req, res) => {
@@ -57,4 +70,7 @@ module.exports = {
   logout,
   me,
   listUsers,
+  listPendingTechnicians,
+  approveTechnician,
+  rejectTechnician,
 };

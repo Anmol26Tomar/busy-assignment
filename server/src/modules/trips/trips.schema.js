@@ -1,4 +1,8 @@
 const { z } = require("zod");
+const {
+  humanNameSchema,
+  indianMobileOptionalSchema,
+} = require("../../utils/validators");
 
 const tripIdParamSchema = z.object({
   id: z.string().uuid("Invalid trip ID format"),
@@ -7,8 +11,8 @@ const tripIdParamSchema = z.object({
 const createTripSchema = z
   .object({
     vehicleId: z.string().uuid("Valid vehicle ID is required"),
-    driverName: z.string().trim().min(2, "Driver name is required").max(100),
-    driverPhone: z.string().trim().max(30).nullable().optional(),
+    driverName: humanNameSchema("Driver name"),
+    driverPhone: indianMobileOptionalSchema,
     origin: z.string().trim().min(2, "Origin is required").max(120),
     destination: z.string().trim().min(2, "Destination is required").max(120),
     startOdometer: z.coerce.number().int("Start odometer must be a whole number").min(0),

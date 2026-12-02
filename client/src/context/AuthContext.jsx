@@ -40,9 +40,8 @@ export function AuthProvider({ children }) {
   }, []);
 
   const signup = useCallback(async (payload) => {
-    const { user: createdUser } = await authService.signup(payload);
-    setUser(createdUser);
-    return createdUser;
+    const result = await authService.signup(payload);
+    return result;
   }, []);
 
   const logout = useCallback(async () => {

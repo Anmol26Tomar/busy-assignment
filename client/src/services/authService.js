@@ -10,9 +10,22 @@ export const authService = {
 
   async signup(payload) {
     const res = await api.post("/auth/signup", payload);
-    const { token, user } = res.data.data;
-    setStoredToken(token);
-    return { token, user };
+    return res.data.data;
+  },
+
+  async listPendingTechnicians() {
+    const res = await api.get("/auth/pending-technicians");
+    return res.data.data.users;
+  },
+
+  async approveTechnician(id) {
+    const res = await api.post(`/auth/users/${id}/approve`);
+    return res.data.data.user;
+  },
+
+  async rejectTechnician(id) {
+    const res = await api.post(`/auth/users/${id}/reject`);
+    return res.data.data.user;
   },
 
   async logout() {

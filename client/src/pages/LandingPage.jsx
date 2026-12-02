@@ -7,7 +7,10 @@ import {
   ClipboardList,
   FileSpreadsheet,
   Gauge,
+  IndianRupee,
+  MapPin,
   Moon,
+  ShieldCheck,
   Sun,
   Wrench,
 } from "lucide-react";
@@ -40,11 +43,48 @@ const CAPABILITIES = [
     tag: "COMPLIANCE",
   },
   {
-    icon: FileSpreadsheet,
-    title: "Bulk Odometer CSV & Exports",
+    icon: IndianRupee,
+    title: "Cost, Fuel & Parts Analytics",
     description:
-      "Validate and apply odometer CSV batches with row-level diagnostics while keeping invalid lines isolated, plus full history exports.",
-    tag: "REPORTING",
+      "Combine fuel efficiency, OEM spare-part inventory deductions, and bay labor into monthly INR cost-per-kilometre reports.",
+    tag: "ECONOMICS",
+  },
+  {
+    icon: MapPin,
+    title: "Driver & Corridor GPS Tracking",
+    description:
+      "Assign licensed commercial drivers, log inter-city trips, and monitor live hub coordinates across Mumbai, Pune, Bengaluru, and Delhi.",
+    tag: "TELEMATICS",
+  },
+  {
+    icon: FileSpreadsheet,
+    title: "Renewals, Warranties & CSV Ops",
+    description:
+      "Stay ahead of Insurance, RC, and PUC renewals alongside OEM warranty claims, recall campaigns, and bulk odometer CSV imports.",
+    tag: "GOVERNANCE",
+  },
+];
+
+const METRICS_STRIP = [
+  {
+    label: "Preventive Trigger Engine",
+    value: "Date + km",
+    detail: "First-reached interval calculation",
+  },
+  {
+    label: "Maintenance Bay Flow",
+    value: "4 Stages",
+    detail: "Due, Booked, In Service, Completed",
+  },
+  {
+    label: "Compliance & Renewals",
+    value: "RC · Ins · PUC",
+    detail: "Automated expiry watchlists",
+  },
+  {
+    label: "Technician Access Control",
+    value: "Manager Verified",
+    detail: "Role-gated approval workflow",
   },
 ];
 
@@ -58,7 +98,7 @@ export function LandingPage() {
     <div className="min-h-screen bg-[#f7f7f5] text-zinc-900 transition-colors duration-150 dark:bg-zinc-950 dark:text-zinc-100">
       {/* Header */}
       <header className="sticky top-0 z-30 border-b border-stone-200/80 bg-[#f7f7f5]/90 backdrop-blur-md dark:border-zinc-800/80 dark:bg-zinc-950/90">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+        <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between px-4 sm:px-8 lg:px-12">
           <Link to="/" className="flex items-center gap-2.5">
             <BrandLogo size="md" />
             <div>
@@ -98,7 +138,7 @@ export function LandingPage() {
                 </Link>
                 <Link to="/signup">
                   <Button size="sm">
-                    Get started
+                    Technician Signup
                     <ArrowRight className="h-3.5 w-3.5" />
                   </Button>
                 </Link>
@@ -110,27 +150,27 @@ export function LandingPage() {
 
       {/* Hero Section */}
       <main>
-        <section className="mx-auto max-w-6xl px-4 pb-16 pt-12 sm:px-6 lg:pt-20">
+        <section className="mx-auto max-w-[1440px] px-4 pb-12 pt-10 sm:px-8 lg:px-12 lg:pb-16 lg:pt-16">
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
             <motion.div
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4, ease: "easeOut" }}
-              className="space-y-6 lg:col-span-6"
+              className="space-y-6 lg:col-span-5 xl:col-span-5"
             >
               <div className="inline-flex items-center gap-2 rounded-full border border-stone-200 bg-white px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#13342e] dark:bg-zinc-100" />
-                Fleet Maintenance &amp; Service Operations
+                Indian Commercial Fleet Operations
               </div>
 
-              <h1 className="text-3xl font-semibold tracking-tight text-zinc-900 sm:text-5xl sm:leading-[1.1] dark:text-zinc-50">
+              <h1 className="text-3xl font-semibold tracking-tight text-zinc-900 sm:text-5xl sm:leading-[1.08] dark:text-zinc-50">
                 Keep every commercial vehicle compliant and road-ready.
               </h1>
 
               <p className="max-w-xl text-sm leading-relaxed text-zinc-600 sm:text-base dark:text-zinc-400">
-                A structured workspace for fleet managers and shop technicians to track dual
-                mileage and date intervals, schedule service bays, audit work timelines, and clear
-                overdue alerts before downtime compounds.
+                A unified maintenance command center for fleet managers and verified shop technicians
+                to manage preventive service intervals, drivers, fuel costs, renewals, recalls, and
+                real-time corridor tracking.
               </p>
 
               <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -151,76 +191,85 @@ export function LandingPage() {
                     </Link>
                     <Link to="/signup">
                       <Button variant="outline" size="lg">
-                        Create Account
+                        Technician Signup
                       </Button>
                     </Link>
                   </>
                 )}
               </div>
 
-              <div className="grid grid-cols-3 gap-4 border-t border-stone-200/90 pt-6 dark:border-zinc-800">
-                <div>
-                  <p className="font-mono text-lg font-semibold text-zinc-900 dark:text-zinc-50">
-                    Dual
-                  </p>
-                  <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                    Date + odometer triggers
-                  </p>
-                </div>
-                <div>
-                  <p className="font-mono text-lg font-semibold text-zinc-900 dark:text-zinc-50">
-                    4-Stage
-                  </p>
-                  <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                    Enforced bay lifecycle
-                  </p>
-                </div>
-                <div>
-                  <p className="font-mono text-lg font-semibold text-zinc-900 dark:text-zinc-50">
-                    Audit
-                  </p>
-                  <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                    Append-only service log
-                  </p>
-                </div>
+              <div className="flex flex-wrap items-center gap-4 border-t border-stone-200/90 pt-5 text-xs text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
+                <span className="inline-flex items-center gap-1.5">
+                  <ShieldCheck className="h-3.5 w-3.5 text-[#0f3d2e] dark:text-emerald-400" />
+                  Single centrally-managed Fleet Manager
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-[#0f3d2e] dark:text-emerald-400" />
+                  Append-only service audit timeline
+                </span>
               </div>
             </motion.div>
 
-            {/* 3D Interactive Diorama Card */}
-            {/* Frameless 3D Vehicle Animation */}
+            {/* Frameless 3D Vehicle Animation spanning right columns cleanly */}
             <motion.div
               initial={{ opacity: 0, scale: 0.97 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.45, delay: 0.1, ease: "easeOut" }}
-              className="lg:col-span-6"
+              className="lg:col-span-7 xl:col-span-7"
             >
               <VehicleShowcase3D
-                className="h-[320px] w-full sm:h-[400px]"
+                className="h-[320px] w-full sm:h-[420px] lg:h-[470px]"
                 ariaLabel="Interactive 3D commercial fleet vehicle animation"
               />
             </motion.div>
+          </div>
+
+          {/* Full-width Fleet Ops Highlight Strip */}
+          <div className="mt-10 grid grid-cols-1 gap-3 border-t border-stone-200/80 pt-8 sm:grid-cols-2 lg:grid-cols-4 dark:border-zinc-800">
+            {METRICS_STRIP.map((item) => (
+              <div
+                key={item.label}
+                className="rounded-xl border border-stone-200/90 bg-white/80 px-5 py-4 dark:border-zinc-800 dark:bg-zinc-900/60"
+              >
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                  {item.label}
+                </p>
+                <p className="mt-1.5 font-mono text-lg font-semibold text-zinc-900 dark:text-zinc-50">
+                  {item.value}
+                </p>
+                <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+                  {item.detail}
+                </p>
+              </div>
+            ))}
           </div>
         </section>
 
         {/* Capabilities Grid */}
         <section className="border-t border-stone-200/80 bg-white py-16 dark:border-zinc-800 dark:bg-zinc-950">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="mx-auto max-w-[1440px] px-4 sm:px-8 lg:px-12">
             <motion.div
               initial={{ opacity: 0, y: 14 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
               transition={{ duration: 0.35 }}
-              className="max-w-2xl"
+              className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end"
             >
-              <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                Built for shop-floor precision
+              <div className="max-w-2xl">
+                <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                  Built for shop-floor precision
+                </p>
+                <h2 className="mt-1.5 text-2xl font-semibold tracking-tight text-zinc-900 sm:text-3xl dark:text-zinc-50">
+                  Everything needed from interval alert to completed sign-off.
+                </h2>
+              </div>
+              <p className="max-w-md text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+                Engineered for Indian commercial fleets running Tata, Mahindra, Maruti Suzuki,
+                Hyundai, Toyota, and Kia vehicles across regional hubs.
               </p>
-              <h2 className="mt-1.5 text-2xl font-semibold tracking-tight text-zinc-900 sm:text-3xl dark:text-zinc-50">
-                Everything needed from interval alert to completed sign-off.
-              </h2>
             </motion.div>
 
-            <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {CAPABILITIES.map((cap, index) => {
                 const Icon = cap.icon;
                 return (
@@ -229,7 +278,7 @@ export function LandingPage() {
                     initial={{ opacity: 0, y: 14 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, amount: 0.2 }}
-                    transition={{ duration: 0.3, delay: index * 0.06 }}
+                    transition={{ duration: 0.3, delay: index * 0.05 }}
                     className="rounded-xl border border-stone-200 bg-[#f7f7f5]/60 p-6 transition-colors hover:border-stone-300 dark:border-zinc-800 dark:bg-zinc-900/70 dark:hover:border-zinc-700"
                   >
                     <div className="flex items-center justify-between gap-2">
@@ -255,7 +304,7 @@ export function LandingPage() {
 
         {/* Bottom CTA */}
         <section className="border-t border-stone-200/80 py-14 dark:border-zinc-800">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="mx-auto max-w-[1440px] px-4 sm:px-8 lg:px-12">
             <motion.div
               initial={{ opacity: 0, y: 12 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -272,8 +321,8 @@ export function LandingPage() {
                   Start managing your fleet operations today.
                 </h2>
                 <p className="text-sm text-zinc-500 dark:text-zinc-400">
-                  Sign in with one of the pre-seeded fleet roles or create your own workspace
-                  account in seconds.
+                  Sign in with one of the demo credentials or submit a technician onboarding request
+                  for manager approval.
                 </p>
               </div>
 
@@ -287,7 +336,7 @@ export function LandingPage() {
                 {!isAuthenticated && (
                   <Link to="/signup">
                     <Button variant="outline" size="lg">
-                      Sign up
+                      Technician Signup
                     </Button>
                   </Link>
                 )}

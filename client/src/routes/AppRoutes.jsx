@@ -13,6 +13,7 @@ import { AlertsPage } from "../pages/AlertsPage";
 import { TripsFuelPage } from "../pages/TripsFuelPage";
 import { PartsInventoryPage } from "../pages/PartsInventoryPage";
 import { InspectionsPage } from "../pages/InspectionsPage";
+import { FleetHubPage } from "../pages/FleetHubPage";
 
 export function AppRoutes() {
   return (
@@ -31,6 +32,7 @@ export function AppRoutes() {
           <Route path="/trips-fuel" element={<TripsFuelPage />} />
           <Route path="/parts" element={<PartsInventoryPage />} />
           <Route path="/inspections" element={<InspectionsPage />} />
+          <Route path="/fleet-hub" element={<FleetHubPage />} />
 
           {/* Manager-only routes */}
           <Route element={<ProtectedRoute allowedRoles={["FLEET_MANAGER"]} />}>

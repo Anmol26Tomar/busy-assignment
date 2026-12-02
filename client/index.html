@@ -1,23 +1,26 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>FleetOps — Fleet Maintenance Operations</title>
-    <script>
-      (function () {
-        try {
-          var saved = localStorage.getItem("fleetops_theme");
-          var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-          var theme = saved === "dark" || saved === "light" ? saved : prefersDark ? "dark" : "light";
-          if (theme === "dark") document.documentElement.classList.add("dark");
-          document.documentElement.style.colorScheme = theme;
-        } catch (e) {}
-      })();
-    </script>
-  </head>
-  <body class="bg-[#f7f7f5] text-zinc-900 dark:bg-zinc-950 dark:text-zinc-50 antialiased">
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FleetOps</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("fleetops_theme");
+        var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        var theme = saved === "dark" || saved === "light" ? saved : prefersDark ? "dark" : "light";
+        if (theme === "dark") document.documentElement.classList.add("dark");
+        document.documentElement.style.colorScheme = theme;
+      } catch (e) { }
+    })();
+  </script>
+</head>
+
+<body class="bg-[#f7f7f5] text-zinc-900 dark:bg-zinc-950 dark:text-zinc-50 antialiased">
+  <div id="root"></div>
+  <script type="module" src="/src/main.jsx"></script>
+</body>
+
 </html>

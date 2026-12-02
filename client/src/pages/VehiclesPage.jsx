@@ -297,9 +297,15 @@ export function VehiclesPage() {
                           <span className="font-mono">{vehicle.year || "—"}</span>
                           {vehicle.vehicleType ? ` · ${vehicle.vehicleType}` : ""}
                         </div>
-                        {(vehicle.ownerName || vehicle.hubLocation) && (
+                        {(vehicle.ownerName || vehicle.hubLocation || vehicle.assignedDriverName) && (
                           <div className="mt-0.5 text-[11px] text-zinc-400 dark:text-zinc-500">
-                            {[vehicle.ownerName, vehicle.hubLocation].filter(Boolean).join(" · ")}
+                            {[
+                              vehicle.assignedDriverName ? `Driver: ${vehicle.assignedDriverName}` : null,
+                              vehicle.hubLocation,
+                              vehicle.ownerName,
+                            ]
+                              .filter(Boolean)
+                              .join(" · ")}
                           </div>
                         )}
                       </TableCell>

@@ -159,6 +159,9 @@ async function getVehicleById(id, actor) {
           inspector: { select: { id: true, name: true, employeeId: true } },
         },
       },
+      warrantyRecalls: {
+        orderBy: [{ createdAt: "desc" }],
+      },
     },
   });
 

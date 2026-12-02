@@ -68,6 +68,7 @@ export function ServiceDetailPage() {
   const [completeModalOpen, setCompleteModalOpen] = useState(false);
   const [completeDate, setCompleteDate] = useState(toDateInputValue(new Date()));
   const [completeOdometer, setCompleteOdometer] = useState("");
+  const [completeLaborCost, setCompleteLaborCost] = useState("0");
   const [completeNote, setCompleteNote] = useState("");
   const [transitioning, setTransitioning] = useState(false);
 
@@ -238,6 +239,7 @@ export function ServiceDetailPage() {
         status: "COMPLETED",
         serviceDate: new Date(completeDate).toISOString(),
         completedOdometer: Number(completeOdometer),
+        laborCostInr: Number(completeLaborCost) || 0,
         ...(completeNote.trim() ? { note: completeNote.trim() } : {}),
       });
       setRecord(updated);
@@ -358,6 +360,7 @@ export function ServiceDetailPage() {
                 setActionError("");
                 setCompleteDate(toDateInputValue(new Date()));
                 setCompleteOdometer(String(record.vehicle?.currentOdometer ?? ""));
+                setCompleteLaborCost(String(record.laborCostInr ?? 0));
                 setCompleteModalOpen(true);
               }}
             >
@@ -641,13 +644,31 @@ export function ServiceDetailPage() {
             <CardHeader className="flex flex-row items-center justify-between gap-2">
               <div className="flex items-center gap-1.5">
                 <Package className="h-4 w-4 text-zinc-500 dark:text-zinc-400" />
-                <CardTitle>Parts Used</CardTitle>
+                <CardTitle>Parts &amp; Labor Cost</CardTitle>
               </div>
               <span className="font-mono text-xs font-semibold text-zinc-900 tabular-nums dark:text-zinc-100">
-                {formatInr(record.partsCostInr || 0)}
+                {formatInr((record.partsCostInr || 0) + (record.laborCostInr || 0))}
               </span>
             </CardHeader>
             <CardContent className="space-y-4">
+              <div className="grid grid-cols-2 gap-2 rounded-lg border border-stone-200/80 bg-stone-50/70 p-2.5 text-xs dark:border-zinc-800 dark:bg-zinc-950/70">
+                <div>
+                  <span className="block text-[10px] uppercase tracking-wider text-zinc-500">
+                    Bay Labor
+                  </span>
+                  <span className="font-mono font-semibold text-zinc-900 dark:text-zinc-100">
+                    {formatInr(record.laborCostInr || 0)}
+                  </span>
+                </div>
+                <div>
+                  <span className="block text-[10px] uppercase tracking-wider text-zinc-500">
+                    Spare Parts
+                  </span>
+                  <span className="font-mono font-semibold text-zinc-900 dark:text-zinc-100">
+                    {formatInr(record.partsCostInr || 0)}
+                  </span>
+                </div>
+              </div>
               {record.partUsages?.length > 0 ? (
                 <ul className="divide-y divide-stone-200/70 dark:divide-zinc-800">
                   {record.partUsages.map((usage) => (
@@ -902,6 +923,15 @@ export function ServiceDetailPage() {
             onChange={(e) => setCompleteOdometer(e.target.value)}
             hint={`Must be >= current vehicle odometer (${formatMiles(record.vehicle?.currentOdometer)})`}
             required
+          />
+          <InputField
+            id="complete-labor"
+            label="Technician Bay Labor Cost (INR)"
+            type="number"
+            min="0"
+            step="50"
+            value={completeLaborCost}
+            onChange={(e) => setCompleteLaborCost(e.target.value)}
           />
           <TextareaField
             id="complete-note"

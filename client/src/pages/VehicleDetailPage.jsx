@@ -248,6 +248,99 @@ export function VehicleDetailPage() {
         </Card>
       </div>
 
+      {/* Driver, Compliance, GPS Telemetry & Warranty overview */}
+      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+        <Card>
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                Assigned Driver
+              </p>
+              <Link
+                to="/fleet-hub?tab=drivers"
+                className="text-[11px] font-medium text-[#13342e] hover:underline dark:text-zinc-300"
+              >
+                Manage
+              </Link>
+            </div>
+            <p className="mt-1.5 text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+              {vehicle.assignedDriverName || "Unassigned"}
+            </p>
+            <p className="mt-0.5 font-mono text-xs text-zinc-500 dark:text-zinc-400">
+              {vehicle.assignedDriverPhone || "No phone registered"}
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                Statutory Renewals
+              </p>
+              <Link
+                to="/fleet-hub?tab=renewals"
+                className="text-[11px] font-medium text-[#13342e] hover:underline dark:text-zinc-300"
+              >
+                Details
+              </Link>
+            </div>
+            <p className="mt-1.5 text-xs text-zinc-800 dark:text-zinc-200">
+              Insurance: <span className="font-mono font-semibold">{formatDate(vehicle.insuranceExpiryDate)}</span>
+            </p>
+            <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+              RC: <span className="font-mono">{formatDate(vehicle.registrationExpiryDate)}</span> · PUC:{" "}
+              <span className="font-mono">{formatDate(vehicle.pucExpiryDate)}</span>
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                Live GPS Location
+              </p>
+              <Link
+                to="/fleet-hub?tab=tracking"
+                className="text-[11px] font-medium text-[#13342e] hover:underline dark:text-zinc-300"
+              >
+                Track Map
+              </Link>
+            </div>
+            <p className="mt-1.5 truncate text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+              {vehicle.lastLocationName || vehicle.hubLocation || "Pending GPS Ping"}
+            </p>
+            <p className="mt-0.5 font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
+              {vehicle.trackingStatus || "Idle"}
+              {vehicle.currentLat != null ? ` · ${vehicle.currentLat.toFixed(2)}, ${vehicle.currentLng.toFixed(2)}` : ""}
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                Warranty &amp; Recalls
+              </p>
+              <Link
+                to="/fleet-hub?tab=warranty"
+                className="text-[11px] font-medium text-[#13342e] hover:underline dark:text-zinc-300"
+              >
+                Open
+              </Link>
+            </div>
+            <p className="mt-1.5 truncate text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+              {vehicle.warrantyProvider || "Standard Manufacturer"}
+            </p>
+            <p className="mt-0.5 font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
+              Until {formatDate(vehicle.warrantyExpiryDate)} · {vehicle.warrantyRecalls?.length || 0} record(s)
+            </p>
+          </CardContent>
+        </Card>
+      </div>
+
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
           <CardTitle>Service History</CardTitle>

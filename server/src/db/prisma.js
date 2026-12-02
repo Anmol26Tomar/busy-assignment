@@ -30,7 +30,8 @@ function isTransientDatabaseError(err) {
   const msg = String(err.message || "").toLowerCase();
   return (
     msg.includes("can't reach database server") ||
-    msg.includes("connection terminated unexpectedly") ||
+    msg.includes("connection terminated") ||
+    msg.includes("connection timeout") ||
     msg.includes("server has closed the connection") ||
     msg.includes("client network socket disconnected") ||
     msg.includes("tls connection") ||
@@ -65,7 +66,7 @@ const pool = new Pool({
   connectionString: DATABASE_URL,
   max: 10,
   idleTimeoutMillis: 15000,
-  connectionTimeoutMillis: 8000,
+  connectionTimeoutMillis: 15000,
   keepAlive: true,
   keepAliveInitialDelayMillis: 10000,
   ssl: DATABASE_URL.includes("sslmode=require")

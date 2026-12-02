@@ -306,21 +306,106 @@ describe("Sprint 3 — Express Foundation, Auth, RBAC, and Vehicles API", () => 
     assert.equal(restoreAttempt.status, 403);
   });
 
-  it("POST /api/auth/signup creates account and returns token", async () => {
-    const email = `signup_${Date.now()}@fleet.local`;
-    const res = await request(app).post("/api/auth/signup").send({
-      name: "Jordan Taylor",
+  it("POST /api/auth/signup requires technician-only pending registration and manager verification before login", async () => {
+    const email = `signup_${Date.now()}@fleetops.in`;
+
+    // Reject attempts to signup as FLEET_MANAGER
+    const mgrAttempt = await request(app).post("/api/auth/signup").send({
+      name: "Unauthorized Manager",
       email,
       password: "Password123!",
+      phone: "+91 98200 11223",
+      specialty: "Fleet Management",
+      experienceYears: 5,
+      location: "Mumbai",
       role: "FLEET_MANAGER",
     });
+    assert.equal(mgrAttempt.status, 400);
 
-    assert.equal(res.status, 201);
-    assert.equal(res.body.success, true);
-    assert.ok(res.body.data.token);
-    assert.equal(res.body.data.user.email, email);
-    assert.equal(res.body.data.user.role, "FLEET_MANAGER");
-    createdUserIds.push(res.body.data.user.id);
+    // Reject non-10-digit mobile numbers, non-+91 codes, weak password, and numeric names
+    const badPhoneRes = await request(app).post("/api/auth/signup").send({
+      name: "Siddharth Rao",
+      email,
+      password: "Password123!",
+      phone: "98200",
+      specialty: "BS6 Diesel",
+      experienceYears: 5,
+      location: "Pune Chakan Hub",
+    });
+    assert.equal(badPhoneRes.status, 400);
+
+    const foreignCodeRes = await request(app).post("/api/auth/signup").send({
+      name: "Siddharth Rao",
+      email,
+      password: "Password123!",
+      phone: "+1 9820011223",
+      specialty: "BS6 Diesel",
+      experienceYears: 5,
+      location: "Pune Chakan Hub",
+    });
+    assert.equal(foreignCodeRes.status, 400);
+
+    const weakPwdRes = await request(app).post("/api/auth/signup").send({
+      name: "12345",
+      email,
+      password: "weakpassword",
+      phone: "9820011223",
+      specialty: "BS6 Diesel",
+      experienceYears: 5,
+      location: "Pune Chakan Hub",
+    });
+    assert.equal(weakPwdRes.status, 400);
+
+    // Valid technician signup accepts raw 10-digit mobile and normalizes with fixed +91
+    const signupRes = await request(app).post("/api/auth/signup").send({
+      name: "Siddharth Rao",
+      email,
+      password: "Password123!",
+      phone: "9820011223",
+      specialty: "BS6 Diesel & Hydraulics",
+      experienceYears: 5,
+      location: "Pune Chakan Hub",
+    });
+
+    assert.equal(signupRes.status, 201);
+    assert.equal(signupRes.body.success, true);
+    assert.equal(signupRes.body.data.pendingApproval, true);
+    assert.equal(signupRes.body.data.token, undefined);
+    assert.equal(signupRes.body.data.user.phone, "+91 98200 11223");
+    assert.equal(signupRes.body.data.user.email, email);
+    assert.equal(signupRes.body.data.user.role, "TECHNICIAN");
+    assert.equal(signupRes.body.data.user.status, "PENDING");
+    const newTechId = signupRes.body.data.user.id;
+    createdUserIds.push(newTechId);
+
+    // Login blocked until verified by Fleet Manager
+    const blockedLogin = await request(app).post("/api/auth/login").send({
+      email,
+      password: "Password123!",
+    });
+    assert.equal(blockedLogin.status, 403);
+
+    // Listed in manager pending queue
+    const pendingRes = await request(app)
+      .get("/api/auth/pending-technicians")
+      .set("Authorization", `Bearer ${managerToken}`);
+    assert.equal(pendingRes.status, 200);
+    assert.ok(pendingRes.body.data.users.some((u) => u.id === newTechId));
+
+    // Manager approves technician
+    const approveRes = await request(app)
+      .post(`/api/auth/users/${newTechId}/approve`)
+      .set("Authorization", `Bearer ${managerToken}`);
+    assert.equal(approveRes.status, 200);
+    assert.equal(approveRes.body.data.user.status, "APPROVED");
+
+    // Approved technician can now sign in
+    const allowedLogin = await request(app).post("/api/auth/login").send({
+      email,
+      password: "Password123!",
+    });
+    assert.equal(allowedLogin.status, 200);
+    assert.ok(allowedLogin.body.data.token);
   });
 
   it("withDatabaseRetry recovers from transient Neon connection errors", async () => {

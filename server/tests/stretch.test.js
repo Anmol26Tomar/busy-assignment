@@ -217,4 +217,93 @@ describe("Stretch Features — Trips, Fuel Efficiency, Parts Inventory, and Insp
     assert.equal(listRes.status, 200);
     assert.equal(listRes.body.data.summary.failCount >= 1, true);
   });
+
+  it("supports renewals, cost reporting, driver assignment, GPS tracking, and warranty/recall workflows", async () => {
+    const vehicleId = createdVehicleIds[0];
+
+    // 1. Assign driver
+    const driverRes = await request(app)
+      .patch(`/api/fleet-ops/vehicles/${vehicleId}/driver`)
+      .set("Authorization", `Bearer ${managerToken}`)
+      .send({
+        assignedDriverName: "Manoj Tiwari",
+        assignedDriverPhone: "+91 98220 77889",
+        assignedDriverLicense: "MH14-2020-0011223",
+      });
+    assert.equal(driverRes.status, 200);
+    assert.equal(driverRes.body.data.vehicle.assignedDriverName, "Manoj Tiwari");
+
+    // 2. Update statutory compliance & check renewals watchlist
+    const soonDate = new Date(Date.now() + 10 * 24 * 60 * 60 * 1000).toISOString();
+    const compRes = await request(app)
+      .patch(`/api/fleet-ops/vehicles/${vehicleId}/compliance`)
+      .set("Authorization", `Bearer ${managerToken}`)
+      .send({
+        insuranceProvider: "ICICI Lombard Commercial",
+        insuranceExpiryDate: soonDate,
+      });
+    assert.equal(compRes.status, 200);
+
+    const renewalsRes = await request(app)
+      .get("/api/fleet-ops/renewals")
+      .set("Authorization", `Bearer ${managerToken}`);
+    assert.equal(renewalsRes.status, 200);
+    const matchedReminder = renewalsRes.body.data.reminders.find((r) => r.id === vehicleId);
+    assert.ok(matchedReminder);
+    assert.equal(matchedReminder.insuranceStatus.status, "EXPIRING_SOON");
+
+    // 3. Send live GPS ping & list locations
+    const gpsRes = await request(app)
+      .post(`/api/fleet-ops/vehicles/${vehicleId}/location`)
+      .set("Authorization", `Bearer ${managerToken}`)
+      .send({
+        currentLat: 19.076,
+        currentLng: 72.8777,
+        lastLocationName: "Mumbai Bhiwandi Logistics Park",
+        trackingStatus: "Moving",
+      });
+    assert.equal(gpsRes.status, 200);
+    assert.equal(gpsRes.body.data.vehicle.trackingStatus, "Moving");
+
+    const locList = await request(app)
+      .get("/api/fleet-ops/locations")
+      .set("Authorization", `Bearer ${managerToken}`);
+    assert.equal(locList.status, 200);
+    assert.equal(locList.body.data.summary.movingCount >= 1, true);
+
+    // 4. Cost reporting aggregation
+    const costRes = await request(app)
+      .get(`/api/fleet-ops/costs?vehicleId=${vehicleId}&months=6`)
+      .set("Authorization", `Bearer ${managerToken}`);
+    assert.equal(costRes.status, 200);
+    assert.equal(costRes.body.data.monthlyTrend.length, 6);
+    assert.ok(costRes.body.data.summary.totalFleetSpendInr >= 0);
+
+    // 5. Warranty claim / recall create & resolve
+    const wrCreate = await request(app)
+      .post("/api/fleet-ops/warranty-recalls")
+      .set("Authorization", `Bearer ${managerToken}`)
+      .send({
+        vehicleId,
+        recordType: "WARRANTY_CLAIM",
+        title: "Alternator Regulator Coverage Claim",
+        referenceNumber: `WC-${Date.now().toString().slice(-5)}`,
+        status: "OPEN",
+      });
+    assert.equal(wrCreate.status, 201);
+    const wrId = wrCreate.body.data.record.id;
+
+    const wrResolve = await request(app)
+      .patch(`/api/fleet-ops/warranty-recalls/${wrId}/status`)
+      .set("Authorization", `Bearer ${managerToken}`)
+      .send({ status: "RESOLVED" });
+    assert.equal(wrResolve.status, 200);
+    assert.equal(wrResolve.body.data.record.status, "RESOLVED");
+
+    const wrList = await request(app)
+      .get("/api/fleet-ops/warranty-recalls")
+      .set("Authorization", `Bearer ${managerToken}`);
+    assert.equal(wrList.status, 200);
+    assert.ok(wrList.body.data.records.some((r) => r.id === wrId && r.status === "RESOLVED"));
+  });
 });

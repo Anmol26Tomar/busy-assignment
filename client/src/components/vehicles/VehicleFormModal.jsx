@@ -63,11 +63,31 @@ export function VehicleFormModal({ isOpen, onClose, vehicle = null, onSaved }) {
   async function handleSubmit(e) {
     e.preventDefault();
     setError("");
+
+    const reg = form.registrationNumber.trim().toUpperCase().replace(/\s+/g, " ");
+    if (!/^[A-Z0-9][A-Z0-9 -]{2,23}$/.test(reg) || !/(?=.*[A-Z])(?=.*\d)/.test(reg)) {
+      setError("Registration number must include letters and digits (e.g. MH12 AB 4821).");
+      return;
+    }
+
+    const currentOdo = Number(form.currentOdometer);
+    const lastOdo = form.lastServiceOdometer !== "" ? Number(form.lastServiceOdometer) : null;
+    if (lastOdo !== null && lastOdo > currentOdo) {
+      setError("Last completed service odometer cannot exceed current odometer.");
+      return;
+    }
+
+    const maxYear = new Date().getFullYear() + 1;
+    if (form.year && (Number(form.year) < 1980 || Number(form.year) > maxYear)) {
+      setError(`Model year must be between 1980 and ${maxYear}.`);
+      return;
+    }
+
     setSubmitting(true);
 
     try {
       const payload = {
-        registrationNumber: form.registrationNumber.trim().toUpperCase(),
+        registrationNumber: reg,
         make: form.make.trim(),
         model: form.model.trim(),
         year: form.year ? Number(form.year) : null,

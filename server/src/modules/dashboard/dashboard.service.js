@@ -65,6 +65,7 @@ async function getDashboardSummary(actor, now = new Date()) {
       prisma.user.findMany({
         where: {
           role: "TECHNICIAN",
+          status: "APPROVED",
           ...(isTech ? { id: actor.id } : {}),
         },
         orderBy: { name: "asc" },

@@ -5,6 +5,7 @@ import {
   ChevronRight,
   ClipboardCheck,
   ClipboardList,
+  Compass,
   LayoutDashboard,
   Package,
   Route,
@@ -36,6 +37,7 @@ export function Sidebar({
         { to: "/trips-fuel", label: "Trips & Fuel", shortLabel: "Trips", icon: Route },
         { to: "/parts", label: "Parts", shortLabel: "Parts", icon: Package },
         { to: "/inspections", label: "Checklists", shortLabel: "Checks", icon: ClipboardList },
+        { to: "/fleet-hub", label: "Fleet Hub", shortLabel: "Hub", icon: Compass },
       ]
     : [
         { to: "/dashboard", label: "Dashboard", shortLabel: "Home", icon: LayoutDashboard },
@@ -44,6 +46,7 @@ export function Sidebar({
         { to: "/trips-fuel", label: "Trips & Fuel", shortLabel: "Trips", icon: Route },
         { to: "/parts", label: "Parts", shortLabel: "Parts", icon: Package },
         { to: "/inspections", label: "Checklists", shortLabel: "Checks", icon: ClipboardList },
+        { to: "/fleet-hub", label: "Fleet Hub", shortLabel: "Hub", icon: Compass },
       ];
 
   return (

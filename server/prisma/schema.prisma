@@ -11,6 +11,12 @@ enum UserRole {
   TECHNICIAN
 }
 
+enum AccountStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
 enum ServiceStatus {
   DUE
   BOOKED
@@ -34,6 +40,8 @@ model User {
   email                String                 @unique
   passwordHash         String
   role                 UserRole               @default(TECHNICIAN)
+  status               AccountStatus          @default(APPROVED)
+  approvedAt           DateTime?
   employeeId           String?
   phone                String?
   specialty            String?
@@ -52,33 +60,51 @@ model User {
   inspections          VehicleInspection[]    @relation("InspectedBy")
 
   @@index([role])
+  @@index([status])
 }
 
 /// All distance fields (currentOdometer, lastServiceOdometer, mileageInterval) match Vehicle.currentOdometer.
 model Vehicle {
-  id                  String          @id @default(uuid())
-  registrationNumber  String          @unique
-  make                String
-  model               String
-  year                Int?
-  vehicleType         String?
-  ownerName           String?
-  hubLocation         String?
-  currentOdometer     Int
-  dateIntervalDays    Int
-  mileageInterval     Int
-  gracePeriodDays     Int             @default(7)
-  lastServiceDate     DateTime?
-  lastServiceOdometer Int?
-  isArchived          Boolean         @default(false)
-  archivedAt          DateTime?
-  createdAt           DateTime        @default(now())
-  updatedAt           DateTime        @updatedAt
-  serviceRecords      ServiceRecord[]
-  overdueAlerts       OverdueAlert[]
-  tripLogs            TripLog[]
-  fuelLogs            FuelLog[]
-  inspections         VehicleInspection[]
+  id                      String              @id @default(uuid())
+  registrationNumber      String              @unique
+  make                    String
+  model                   String
+  year                    Int?
+  vehicleType             String?
+  ownerName               String?
+  hubLocation             String?
+  assignedDriverName      String?
+  assignedDriverPhone     String?
+  assignedDriverLicense   String?
+  insuranceProvider       String?
+  insurancePolicyNumber   String?
+  insuranceExpiryDate     DateTime?
+  registrationExpiryDate  DateTime?
+  pucExpiryDate           DateTime?
+  warrantyProvider        String?
+  warrantyExpiryDate      DateTime?
+  warrantyExpiryOdometer  Int?
+  currentLat              Float?
+  currentLng              Float?
+  lastLocationName        String?
+  locationUpdatedAt       DateTime?
+  trackingStatus          String?
+  currentOdometer         Int
+  dateIntervalDays        Int
+  mileageInterval         Int
+  gracePeriodDays         Int                 @default(7)
+  lastServiceDate         DateTime?
+  lastServiceOdometer     Int?
+  isArchived              Boolean             @default(false)
+  archivedAt              DateTime?
+  createdAt               DateTime            @default(now())
+  updatedAt               DateTime            @updatedAt
+  serviceRecords          ServiceRecord[]
+  overdueAlerts           OverdueAlert[]
+  tripLogs                TripLog[]
+  fuelLogs                FuelLog[]
+  inspections             VehicleInspection[]
+  warrantyRecalls         WarrantyRecall[]
 
   @@index([isArchived])
 }
@@ -94,6 +120,7 @@ model ServiceRecord {
   dueSince          DateTime               @default(now())
   completedAt       DateTime?
   completedOdometer Int?
+  laborCostInr      Float                  @default(0)
   createdAt         DateTime               @default(now())
   updatedAt         DateTime               @updatedAt
   vehicle           Vehicle                @relation(fields: [vehicleId], references: [id], onDelete: Restrict)
@@ -281,4 +308,23 @@ model VehicleInspection {
   @@index([vehicleId, inspectedAt])
   @@index([serviceRecordId])
   @@index([overallStatus])
+}
+
+/// Manufacturer recall & extended warranty claim tracking per vehicle.
+model WarrantyRecall {
+  id              String    @id @default(uuid())
+  vehicleId       String
+  recordType      String    @default("WARRANTY_CLAIM")
+  title           String
+  referenceNumber String
+  status          String    @default("OPEN")
+  expiresAt       DateTime?
+  odometerLimit   Int?
+  coverageNotes   String?
+  resolvedAt      DateTime?
+  createdAt       DateTime  @default(now())
+  vehicle         Vehicle   @relation(fields: [vehicleId], references: [id], onDelete: Restrict)
+
+  @@index([vehicleId, status])
+  @@index([recordType])
 }

@@ -32,6 +32,7 @@ const updateServiceSchema = z
       .max(1000, "Service description must be 1000 characters or fewer")
       .optional(),
     scheduledDate: z.coerce.date().optional(),
+    laborCostInr: z.coerce.number().min(0).max(5000000).optional(),
     note: z.string().trim().max(1000).optional(),
   })
   .passthrough();
@@ -46,6 +47,7 @@ const transitionServiceSchema = z.object({
     .int("Completion odometer must be a whole number")
     .min(0, "Completion odometer cannot be negative")
     .optional(),
+  laborCostInr: z.coerce.number().min(0).max(5000000).optional(),
   note: z.string().trim().max(1000).optional(),
 });
 

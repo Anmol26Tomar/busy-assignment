@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Moon, Sun } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Moon, ShieldCheck, Sun } from "lucide-react";
 import { motion } from "framer-motion";
 import { useAuth } from "../hooks/useAuth";
 import { useTheme } from "../hooks/useTheme";
 import { extractErrorMessage } from "../services/api";
 import { Button } from "../components/ui/Button";
 import { Card, CardContent } from "../components/ui/Card";
-import { InputField, SelectField } from "../components/ui/FormField";
+import { InputField, IndianPhoneField, formatIndianMobile } from "../components/ui/FormField";
 import { BrandLogo } from "../components/common/BrandLogo";
 import { VehicleShowcase3D } from "../components/three/VehicleShowcase3D";
 
@@ -61,13 +61,19 @@ export function LoginPage({ initialMode = "login" }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [role, setRole] = useState("FLEET_MANAGER");
+  const [phone, setPhone] = useState("");
+  const [specialty, setSpecialty] = useState("");
+  const [experienceYears, setExperienceYears] = useState("3");
+  const [hubLocation, setHubLocation] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState({});
+  const [pendingNotice, setPendingNotice] = useState(null);
 
   useEffect(() => {
     setMode(searchParams.get("mode") === "signup" ? "signup" : initialMode);
     setError("");
+    setFieldErrors({});
   }, [initialMode, searchParams]);
 
   if (isAuthenticated && user) {
@@ -77,14 +83,82 @@ export function LoginPage({ initialMode = "login" }) {
 
   const isSignup = mode === "signup";
 
+  function validateSignupFields() {
+    const errs = {};
+    const trimmedName = name.trim();
+    if (!/^[A-Za-z][A-Za-z\s.'-]{1,79}$/.test(trimmedName)) {
+      errs.name = "Enter a valid full name (2–80 letters).";
+    }
+
+    const phoneDigits = phone.replace(/\D/g, "");
+    if (!/^\d{10}$/.test(phoneDigits)) {
+      errs.phone = "Enter exactly 10 digits (fixed +91 code).";
+    }
+
+    const trimmedEmail = email.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(trimmedEmail)) {
+      errs.email = "Enter a valid email address.";
+    }
+
+    if (specialty.trim().length < 2 || !/[A-Za-z]{2,}/.test(specialty.trim())) {
+      errs.specialty = "Enter a descriptive trade specialty (e.g. BS6 Diesel).";
+    }
+
+    const exp = Number(experienceYears);
+    if (experienceYears === "" || !Number.isInteger(exp) || exp < 0 || exp > 50) {
+      errs.experienceYears = "Enter 0 to 50 years.";
+    }
+
+    if (hubLocation.trim().length < 2 || !/[A-Za-z]{2,}/.test(hubLocation.trim())) {
+      errs.location = "Enter a valid city or hub name.";
+    }
+
+    if (!/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,128}$/.test(password)) {
+      errs.password = "Use 8+ chars with uppercase, lowercase, and a number.";
+    }
+
+    return errs;
+  }
+
   async function handleSubmit(e) {
     e.preventDefault();
     setError("");
+    setFieldErrors({});
+    setPendingNotice(null);
+
+    if (isSignup) {
+      const validationErrors = validateSignupFields();
+      if (Object.keys(validationErrors).length > 0) {
+        setFieldErrors(validationErrors);
+        setError("Please fix the highlighted registration fields.");
+        return;
+      }
+    }
+
     setSubmitting(true);
     try {
-      const authenticatedUser = isSignup
-        ? await signup({ name: name.trim(), email, password, role })
-        : await login(email, password);
+      if (isSignup) {
+        const result = await signup({
+          name: name.trim(),
+          email: email.trim().toLowerCase(),
+          password,
+          phone: formatIndianMobile(phone),
+          specialty: specialty.trim(),
+          experienceYears: Number(experienceYears) || 0,
+          location: hubLocation.trim(),
+        });
+        setPendingNotice(
+          result?.user || {
+            name: name.trim(),
+            email: email.trim(),
+          }
+        );
+        setPassword("");
+        setMode("login");
+        return;
+      }
+
+      const authenticatedUser = await login(email, password);
       const from = location.state?.from?.pathname;
       const defaultRoute =
         authenticatedUser.role === "TECHNICIAN" ? "/my-services" : "/dashboard";
@@ -93,7 +167,10 @@ export function LoginPage({ initialMode = "login" }) {
       });
     } catch (err) {
       setError(
-        extractErrorMessage(err, isSignup ? "Failed to create account" : "Failed to sign in")
+        extractErrorMessage(
+          err,
+          isSignup ? "Failed to submit technician registration" : "Failed to sign in"
+        )
       );
     } finally {
       setSubmitting(false);
@@ -105,6 +182,7 @@ export function LoginPage({ initialMode = "login" }) {
     setEmail(demoEmail);
     setPassword(demoPassword);
     setError("");
+    setPendingNotice(null);
   }
 
   return (
@@ -133,7 +211,7 @@ export function LoginPage({ initialMode = "login" }) {
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.25, ease: "easeOut" }}
-        className="w-full max-w-md"
+        className="w-full max-w-lg"
       >
         <Card className="p-1 sm:p-2">
           <CardContent className="space-y-5 p-6">
@@ -176,6 +254,7 @@ export function LoginPage({ initialMode = "login" }) {
                 onClick={() => {
                   setMode("signup");
                   setError("");
+                  setPendingNotice(null);
                 }}
                 className={`rounded-md py-1.5 text-xs font-medium transition-colors cursor-pointer ${
                   isSignup
@@ -183,20 +262,41 @@ export function LoginPage({ initialMode = "login" }) {
                     : "text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200"
                 }`}
               >
-                Create account
+                Technician Signup
               </button>
             </div>
 
             <div>
               <h1 className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
-                {isSignup ? "Create your FleetOps account" : "Sign in to your account"}
+                {isSignup ? "Register as a Fleet Technician" : "Sign in to your account"}
               </h1>
               <p className="mt-1 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
-                Track service intervals, bay assignments, and odometer logs in one place.
+                {isSignup
+                  ? "New technician registrations require Fleet Manager verification before access is enabled."
+                  : "Track service intervals, bay assignments, and odometer logs in one place."}
               </p>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-3.5">
+            {pendingNotice && (
+              <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-3 text-xs text-emerald-800 dark:border-emerald-900/70 dark:bg-emerald-950/50 dark:text-emerald-200">
+                <div className="flex items-start gap-2.5">
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                  <div className="space-y-1">
+                    <p className="font-semibold">
+                      Registration submitted for {pendingNotice.name}
+                    </p>
+                    <p className="text-[11px] leading-relaxed opacity-90">
+                      Your technician account (<span className="font-mono">{pendingNotice.email}</span>
+                      {pendingNotice.employeeId ? ` · ${pendingNotice.employeeId}` : ""}) is currently{" "}
+                      <span className="font-semibold">Pending Approval</span>. You can sign in once
+                      Fleet Manager Rajesh Sharma verifies your profile.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit} noValidate={isSignup} className="space-y-3.5">
               {error && (
                 <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:border-rose-900 dark:bg-rose-950/60 dark:text-rose-300">
                   {error}
@@ -204,16 +304,42 @@ export function LoginPage({ initialMode = "login" }) {
               )}
 
               {isSignup && (
-                <InputField
-                  id="name"
-                  label="Full name"
-                  type="text"
-                  autoComplete="name"
-                  placeholder="Aarav Mehta"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  required
-                />
+                <>
+                  <div className="flex items-center gap-2 rounded-lg border border-stone-200 bg-stone-50/90 px-3 py-2 text-[11px] text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900/70 dark:text-zinc-300">
+                    <ShieldCheck className="h-4 w-4 shrink-0 text-[#0f3d2e] dark:text-emerald-400" />
+                    <span>
+                      Role is restricted to <strong className="font-semibold">Technician</strong>. Fleet Manager onboarding is centrally controlled.
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <InputField
+                      id="name"
+                      label="Full name"
+                      type="text"
+                      autoComplete="name"
+                      placeholder="Rohan Kulkarni"
+                      value={name}
+                      onChange={(e) => {
+                        setName(e.target.value);
+                        if (fieldErrors.name) setFieldErrors((p) => ({ ...p, name: "" }));
+                      }}
+                      error={fieldErrors.name}
+                      required
+                    />
+                    <IndianPhoneField
+                      id="phone"
+                      label="Mobile number"
+                      value={phone}
+                      onChange={(val) => {
+                        setPhone(val);
+                        if (fieldErrors.phone) setFieldErrors((p) => ({ ...p, phone: "" }));
+                      }}
+                      error={fieldErrors.phone}
+                      required
+                    />
+                  </div>
+                </>
               )}
 
               <InputField
@@ -223,36 +349,85 @@ export function LoginPage({ initialMode = "login" }) {
                 autoComplete="email"
                 placeholder="name@fleetops.in"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  if (fieldErrors.email) setFieldErrors((p) => ({ ...p, email: "" }));
+                }}
+                error={fieldErrors.email}
                 required
               />
+
+              {isSignup && (
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  <div className="sm:col-span-2">
+                    <InputField
+                      id="specialty"
+                      label="Trade specialty"
+                      type="text"
+                      placeholder="BS6 Diesel & Air Brakes"
+                      value={specialty}
+                      onChange={(e) => {
+                        setSpecialty(e.target.value);
+                        if (fieldErrors.specialty) setFieldErrors((p) => ({ ...p, specialty: "" }));
+                      }}
+                      error={fieldErrors.specialty}
+                      required
+                    />
+                  </div>
+                  <InputField
+                    id="experienceYears"
+                    label="Exp. (yrs)"
+                    type="number"
+                    min="0"
+                    max="50"
+                    value={experienceYears}
+                    onChange={(e) => {
+                      setExperienceYears(e.target.value);
+                      if (fieldErrors.experienceYears) {
+                        setFieldErrors((p) => ({ ...p, experienceYears: "" }));
+                      }
+                    }}
+                    error={fieldErrors.experienceYears}
+                    required
+                  />
+                </div>
+              )}
+
+              {isSignup && (
+                <InputField
+                  id="hubLocation"
+                  label="Service hub / city"
+                  type="text"
+                  placeholder="Pune Chakan Hub"
+                  value={hubLocation}
+                  onChange={(e) => {
+                    setHubLocation(e.target.value);
+                    if (fieldErrors.location) setFieldErrors((p) => ({ ...p, location: "" }));
+                  }}
+                  error={fieldErrors.location}
+                  required
+                />
+              )}
 
               <InputField
                 id="password"
                 label="Password"
                 type="password"
                 autoComplete={isSignup ? "new-password" : "current-password"}
-                placeholder={isSignup ? "At least 8 characters" : "Enter password"}
+                placeholder={isSignup ? "e.g. TechPass123" : "Enter password"}
+                hint={isSignup ? "Min 8 chars with uppercase, lowercase & number" : undefined}
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  if (fieldErrors.password) setFieldErrors((p) => ({ ...p, password: "" }));
+                }}
+                error={fieldErrors.password}
                 minLength={isSignup ? 8 : undefined}
                 required
               />
 
-              {isSignup && (
-                <SelectField
-                  id="role"
-                  label="Workspace role"
-                  value={role}
-                  onChange={(e) => setRole(e.target.value)}
-                >
-                  <option value="FLEET_MANAGER">Fleet Manager</option>
-                  <option value="TECHNICIAN">Technician</option>
-                </SelectField>
-              )}
-
               <Button type="submit" className="w-full" loading={submitting}>
-                {isSignup ? "Create account & enter workspace" : "Sign in"}
+                {isSignup ? "Submit for Manager Verification" : "Sign in"}
               </Button>
             </form>
 

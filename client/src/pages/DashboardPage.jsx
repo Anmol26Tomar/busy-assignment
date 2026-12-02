@@ -14,6 +14,7 @@ import {
   YAxis,
 } from "recharts";
 import { dashboardService } from "../services/alertService";
+import { authService } from "../services/authService";
 import { extractErrorMessage } from "../services/api";
 import { useAuth } from "../hooks/useAuth";
 import { useTheme } from "../hooks/useTheme";
@@ -35,17 +36,43 @@ export function DashboardPage() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [pendingTechs, setPendingTechs] = useState([]);
+  const [verifyingId, setVerifyingId] = useState("");
+  const [verificationFeedback, setVerificationFeedback] = useState("");
 
   async function loadDashboard() {
     setLoading(true);
     setError("");
     try {
-      const summary = await dashboardService.getSummary();
+      const [summary, pending] = await Promise.all([
+        dashboardService.getSummary(),
+        isFleetManager ? authService.listPendingTechnicians().catch(() => []) : Promise.resolve([]),
+      ]);
       setData(summary);
+      setPendingTechs(pending);
     } catch (err) {
       setError(extractErrorMessage(err, "Failed to load dashboard"));
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function handleVerifyTechnician(tech, approve) {
+    setVerifyingId(tech.id);
+    setVerificationFeedback("");
+    try {
+      if (approve) {
+        await authService.approveTechnician(tech.id);
+        setVerificationFeedback(`Verified ${tech.name}. They can now sign in to the technician workspace.`);
+      } else {
+        await authService.rejectTechnician(tech.id);
+        setVerificationFeedback(`Declined registration for ${tech.name}.`);
+      }
+      await loadDashboard();
+    } catch (err) {
+      setVerificationFeedback(extractErrorMessage(err, "Failed to update verification status"));
+    } finally {
+      setVerifyingId("");
     }
   }
 
@@ -174,6 +201,79 @@ export function DashboardPage() {
           </Link>
         ))}
       </div>
+
+      {isFleetManager && (pendingTechs.length > 0 || verificationFeedback) && (
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between gap-2">
+            <div>
+              <CardTitle>Pending Technician Verifications</CardTitle>
+              <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+                New technician registrations remain locked until you verify their profile.
+              </p>
+            </div>
+            <span className="rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 font-mono text-xs font-medium text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/50 dark:text-amber-300">
+              {pendingTechs.length} pending
+            </span>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {verificationFeedback && (
+              <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-800 dark:border-emerald-900/70 dark:bg-emerald-950/50 dark:text-emerald-200">
+                {verificationFeedback}
+              </div>
+            )}
+
+            {pendingTechs.length > 0 && (
+              <div className="divide-y divide-stone-200/80 rounded-lg border border-stone-200 dark:divide-zinc-800 dark:border-zinc-800">
+                {pendingTechs.map((tech) => (
+                  <div
+                    key={tech.id}
+                    className="flex flex-col justify-between gap-3 p-3.5 sm:flex-row sm:items-center"
+                  >
+                    <div className="min-w-0 space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                          {tech.name}
+                        </span>
+                        {tech.employeeId && (
+                          <span className="rounded bg-stone-100 px-1.5 py-0.5 font-mono text-[10px] text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
+                            {tech.employeeId}
+                          </span>
+                        )}
+                      </div>
+                      <p className="font-mono text-xs text-zinc-500 dark:text-zinc-400">
+                        {tech.email}
+                        {tech.phone ? ` · ${tech.phone}` : ""}
+                      </p>
+                      <p className="text-xs text-zinc-600 dark:text-zinc-300">
+                        {tech.specialty || "General Fleet Maintenance"}
+                        {tech.experienceYears != null ? ` (${tech.experienceYears} yrs exp)` : ""}
+                        {tech.location ? ` · ${tech.location}` : ""}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={verifyingId === tech.id}
+                        onClick={() => handleVerifyTechnician(tech, false)}
+                      >
+                        Decline
+                      </Button>
+                      <Button
+                        size="sm"
+                        loading={verifyingId === tech.id}
+                        onClick={() => handleVerifyTechnician(tech, true)}
+                      >
+                        Verify &amp; Approve
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         {/* 8-week completion chart */}

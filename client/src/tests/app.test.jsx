@@ -11,6 +11,7 @@ import { vehicleService } from "../services/vehicleService";
 import { serviceRecordService } from "../services/serviceRecordService";
 import { authService } from "../services/authService";
 import { operationsService } from "../services/operationsService";
+import { fleetOpsService } from "../services/fleetOpsService";
 
 function TestAuthShell({ initialUser, initialEntries }) {
   const [currentUser, setCurrentUser] = useState(initialUser);
@@ -21,7 +22,7 @@ function TestAuthShell({ initialUser, initialEntries }) {
     isFleetManager: currentUser?.role === "FLEET_MANAGER",
     isTechnician: currentUser?.role === "TECHNICIAN",
     login: vi.fn(),
-    signup: vi.fn(),
+    signup: (payload) => authService.signup(payload),
     logout: vi.fn(async () => {
       setCurrentUser(null);
     }),
@@ -49,6 +50,7 @@ describe("Frontend UI, Theme, RBAC, Alerts, CSV, and Dashboard Tests", () => {
   beforeEach(() => {
     vi.restoreAllMocks();
     vi.spyOn(alertService, "getCount").mockResolvedValue(2);
+    vi.spyOn(authService, "listPendingTechnicians").mockResolvedValue([]);
     vi.spyOn(authService, "listUsers").mockResolvedValue([
       {
         id: "t1",
@@ -86,9 +88,9 @@ describe("Frontend UI, Theme, RBAC, Alerts, CSV, and Dashboard Tests", () => {
     ).toBeInTheDocument();
     expect(screen.queryByText(/Live Telemetry/i)).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: /Create Account/i }));
+    fireEvent.click(screen.getAllByRole("button", { name: /Technician Signup/i })[0]);
     expect(
-      screen.getByRole("heading", { name: /Create your FleetOps account/i })
+      screen.getByRole("heading", { name: /Register as a Fleet Technician/i })
     ).toBeInTheDocument();
   });
 
@@ -464,5 +466,223 @@ describe("Frontend UI, Theme, RBAC, Alerts, CSV, and Dashboard Tests", () => {
       expect(screen.getByRole("heading", { name: "Vehicle Inspection Checklists" })).toBeInTheDocument();
     });
     expect(screen.getByText("Service Brakes")).toBeInTheDocument();
+  });
+
+  it("renders Manager Pending Technician Verifications and Fleet Hub compliance modules", async () => {
+    vi.spyOn(dashboardService, "getSummary").mockResolvedValue({
+      headline: {
+        vehiclesDue: 1,
+        vehiclesInService: 1,
+        servicesCompletedThisWeek: 2,
+        vehiclesOverdue: 1,
+      },
+      statusBreakdown: { DUE: 1, BOOKED: 1, IN_SERVICE: 1, COMPLETED: 2 },
+      technicianBreakdown: [],
+      weeklyCompletions: [],
+    });
+
+    vi.spyOn(authService, "listPendingTechnicians").mockResolvedValue([
+      {
+        id: "pend-1",
+        name: "Rohan Kulkarni",
+        email: "rohan.kulkarni@fleetops.in",
+        employeeId: "EMP-2041",
+        phone: "+91 98601 22419",
+        specialty: "HV Battery & Thermal Loops",
+        experienceYears: 4,
+        location: "Pune Hinjewadi Hub",
+      },
+    ]);
+
+    const approveSpy = vi.spyOn(authService, "approveTechnician").mockResolvedValue({
+      id: "pend-1",
+      name: "Rohan Kulkarni",
+      status: "APPROVED",
+    });
+
+    const managerUser = {
+      id: "m1",
+      name: "Rajesh Sharma",
+      email: "rajesh.manager@fleetops.in",
+      role: "FLEET_MANAGER",
+    };
+
+    const dash = renderApp({ user: managerUser, initialEntries: ["/dashboard"] });
+    await waitFor(() => {
+      expect(screen.getByText("Pending Technician Verifications")).toBeInTheDocument();
+      expect(screen.getByText("Rohan Kulkarni")).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByRole("button", { name: /Verify & Approve/i }));
+    await waitFor(() => {
+      expect(approveSpy).toHaveBeenCalledWith("pend-1");
+    });
+    dash.unmount();
+
+    vi.spyOn(fleetOpsService, "getCostReport").mockResolvedValue({
+      monthlyTrend: [
+        { monthLabel: "Nov 26", fuelCostInr: 32000, laborCostInr: 4800, partsCostInr: 4200, totalCostInr: 41000 },
+      ],
+      vehicleCosts: [
+        {
+          vehicleId: "v1",
+          registrationNumber: "MH12 AB 4821",
+          make: "Tata Motors",
+          model: "Prima 5530.S",
+          fuelCostInr: 32000,
+          laborCostInr: 4800,
+          partsCostInr: 4200,
+          totalCostInr: 41000,
+          trackedTripKm: 500,
+          costPerKm: 82,
+        },
+      ],
+      summary: { totalFleetSpendInr: 41000, totalFuelSpendInr: 32000, totalMaintenanceSpendInr: 9000 },
+    });
+
+    vi.spyOn(fleetOpsService, "getRenewals").mockResolvedValue({
+      reminders: [
+        {
+          id: "v1",
+          registrationNumber: "MH12 AB 4821",
+          make: "Tata Motors",
+          model: "Prima 5530.S",
+          hubLocation: "Pune Chakan Hub",
+          insuranceProvider: "ICICI Lombard Commercial",
+          insuranceExpiryDate: new Date().toISOString(),
+          registrationExpiryDate: new Date().toISOString(),
+          pucExpiryDate: new Date().toISOString(),
+          insuranceStatus: { status: "EXPIRING_SOON", daysRemaining: 18 },
+          registrationStatus: { status: "VALID", daysRemaining: 640 },
+          pucStatus: { status: "EXPIRED", daysRemaining: -4 },
+        },
+      ],
+      summary: { totalVehicles: 1, expiredCount: 1, expiringSoonCount: 0, compliantCount: 0 },
+    });
+
+    vi.spyOn(fleetOpsService, "getLocations").mockResolvedValue({
+      vehicles: [
+        {
+          id: "v1",
+          registrationNumber: "MH12 AB 4821",
+          make: "Tata Motors",
+          model: "Prima 5530.S",
+          hubLocation: "Pune Chakan Hub",
+          assignedDriverName: "Vikram Jadhav",
+          assignedDriverPhone: "+91 98221 51090",
+          currentOdometer: 68420,
+          currentLat: 18.7606,
+          currentLng: 73.7982,
+          lastLocationName: "Chakan MIDC Phase II, Pune",
+          trackingStatus: "Moving",
+        },
+      ],
+      summary: { trackedCount: 1, movingCount: 1, inBayCount: 0 },
+    });
+
+    vi.spyOn(fleetOpsService, "getWarrantyRecalls").mockResolvedValue({
+      records: [
+        {
+          id: "wr1",
+          recordType: "MANUFACTURER_RECALL",
+          title: "BS6 Phase-2 AdBlue Dosing Module Firmware Campaign",
+          referenceNumber: "TML-RC-2026-041",
+          status: "OPEN",
+          vehicle: { registrationNumber: "MH12 AB 4821", make: "Tata Motors", model: "Prima 5530.S" },
+        },
+      ],
+      vehicleWarranties: [],
+      summary: { openRecallsCount: 1, openClaimsCount: 0, activeWarrantyVehicles: 1 },
+    });
+
+    renderApp({ user: managerUser, initialEntries: ["/fleet-hub"] });
+    await waitFor(() => {
+      expect(screen.getByRole("heading", { name: /Fleet Hub & Compliance/i })).toBeInTheDocument();
+      expect(screen.getAllByText("MH12 AB 4821").length).toBeGreaterThan(0);
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: /^Renewals$/i }));
+    await waitFor(() => {
+      expect(screen.getByText(/Statutory Insurance, Registration/i)).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: /^Drivers$/i }));
+    await waitFor(() => {
+      expect(screen.getByText("Vikram Jadhav")).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: /^Live GPS$/i }));
+    await waitFor(() => {
+      expect(screen.getByText("India Fleet Corridor Telemetry")).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: /Warranty & Recalls/i }));
+    await waitFor(() => {
+      expect(screen.getByText("TML-RC-2026-041")).toBeInTheDocument();
+    });
+  });
+
+  it("enforces fixed +91 10-digit mobile and field validations on Technician Signup", async () => {
+    const signupSpy = vi.spyOn(authService, "signup").mockResolvedValue({
+      pendingApproval: true,
+      user: {
+        id: "new-tech-1",
+        name: "Rohan Kulkarni",
+        email: "rohan.new@fleetops.in",
+        employeeId: "REQ-4421",
+      },
+    });
+
+    renderApp({ initialEntries: ["/signup"] });
+
+    expect(screen.getByLabelText("Country code +91")).toHaveTextContent("+91");
+
+    const phoneInput = screen.getByLabelText(/Mobile number/i);
+    fireEvent.change(phoneInput, { target: { value: "ab98601-2241" } });
+    expect(phoneInput).toHaveValue("986012241"); // 9 digits cleanly sanitized
+
+    fireEvent.change(screen.getByLabelText(/Full name/i), { target: { value: "1234" } });
+    fireEvent.change(screen.getByLabelText(/Email address/i), { target: { value: "bad-email" } });
+    fireEvent.change(screen.getByLabelText(/Trade specialty/i), { target: { value: "1" } });
+    fireEvent.change(screen.getByLabelText(/Service hub/i), { target: { value: "A" } });
+    fireEvent.change(screen.getByLabelText(/Password/i), { target: { value: "weak" } });
+
+    fireEvent.click(screen.getByRole("button", { name: /Submit for Manager Verification/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText(/Enter a valid full name/i)).toBeInTheDocument();
+      expect(screen.getByText(/Enter exactly 10 digits/i)).toBeInTheDocument();
+      expect(screen.getByText(/Enter a valid email address/i)).toBeInTheDocument();
+      expect(screen.getByText(/Use 8\+ chars with uppercase/i)).toBeInTheDocument();
+    });
+    expect(signupSpy).not.toHaveBeenCalled();
+
+    // Fix inputs with valid 10-digit mobile & valid details
+    fireEvent.change(screen.getByLabelText(/Full name/i), { target: { value: "Rohan Kulkarni" } });
+    fireEvent.change(phoneInput, { target: { value: "9860122419" } });
+    fireEvent.change(screen.getByLabelText(/Email address/i), {
+      target: { value: "rohan.new@fleetops.in" },
+    });
+    fireEvent.change(screen.getByLabelText(/Trade specialty/i), {
+      target: { value: "EV HV Cooling" },
+    });
+    fireEvent.change(screen.getByLabelText(/Service hub/i), {
+      target: { value: "Pune Hinjewadi" },
+    });
+    fireEvent.change(screen.getByLabelText(/Password/i), { target: { value: "TechPass123" } });
+
+    fireEvent.click(screen.getByRole("button", { name: /Submit for Manager Verification/i }));
+
+    await waitFor(() => {
+      expect(signupSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          name: "Rohan Kulkarni",
+          phone: "+91 98601 22419",
+          email: "rohan.new@fleetops.in",
+          specialty: "EV HV Cooling",
+          location: "Pune Hinjewadi",
+        })
+      );
+      expect(screen.getByText(/Registration submitted for Rohan Kulkarni/i)).toBeInTheDocument();
+    });
   });
 });

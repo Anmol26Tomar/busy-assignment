@@ -10,7 +10,14 @@ import { Button } from "../components/ui/Button";
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/Card";
 import { Badge } from "../components/ui/Badge";
 import { Modal } from "../components/ui/Modal";
-import { InputField, SelectField, TextareaField } from "../components/ui/FormField";
+import {
+  InputField,
+  IndianPhoneField,
+  SelectField,
+  TextareaField,
+  extractIndianTenDigits,
+  formatIndianMobile,
+} from "../components/ui/FormField";
 import { DatePickerField } from "../components/ui/DatePickerField";
 import { LoadingState } from "../components/ui/Spinner";
 import { EmptyState } from "../components/ui/EmptyState";
@@ -141,12 +148,21 @@ export function TripsFuelPage() {
   async function handleTripSubmit(e) {
     e.preventDefault();
     setModalError("");
+    const phoneDigits = extractIndianTenDigits(tripForm.driverPhone);
+    if (tripForm.driverPhone.trim() && phoneDigits.length !== 10) {
+      setModalError("Driver contact must be exactly 10 digits (fixed +91 code).");
+      return;
+    }
+    if (Number(tripForm.endOdometer) <= Number(tripForm.startOdometer)) {
+      setModalError("End odometer must be greater than start odometer.");
+      return;
+    }
     setSubmitting(true);
     try {
       await operationsService.createTrip({
         vehicleId: tripForm.vehicleId,
         driverName: tripForm.driverName.trim(),
-        driverPhone: tripForm.driverPhone.trim() || null,
+        driverPhone: phoneDigits ? formatIndianMobile(phoneDigits) : null,
         origin: tripForm.origin.trim(),
         destination: tripForm.destination.trim(),
         startOdometer: Number(tripForm.startOdometer),
@@ -692,12 +708,12 @@ export function TripsFuelPage() {
               onChange={(e) => setTripForm((p) => ({ ...p, driverName: e.target.value }))}
               required
             />
-            <InputField
+            <IndianPhoneField
               id="driver-phone"
               label="Driver Contact"
-              placeholder="+91 98230 14562"
               value={tripForm.driverPhone}
-              onChange={(e) => setTripForm((p) => ({ ...p, driverPhone: e.target.value }))}
+              onChange={(val) => setTripForm((p) => ({ ...p, driverPhone: val }))}
+              hint="Optional"
             />
             <InputField
               id="trip-origin"

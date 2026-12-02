@@ -80,11 +80,14 @@ function enrichServiceRecord(record) {
   const partsCostInr = Number(
     partUsages.reduce((sum, u) => sum + u.quantity * u.unitCostInr, 0).toFixed(2)
   );
+  const laborCostInr = Number((record.laborCostInr || 0).toFixed(2));
   return {
     ...record,
     isOverdue: isServiceRecordOverdue(record, record.vehicle),
     assignedTechnicians: record.assignments.map((a) => a.technician),
+    laborCostInr,
     partsCostInr,
+    totalCostInr: Number((laborCostInr + partsCostInr).toFixed(2)),
   };
 }
 
@@ -109,7 +112,7 @@ async function validateTechnicianUsers(technicianIds, tx = prisma) {
 
   const users = await tx.user.findMany({
     where: { id: { in: uniqueIds } },
-    select: { id: true, name: true, email: true, role: true },
+    select: { id: true, name: true, email: true, role: true, status: true },
   });
 
   if (users.length !== uniqueIds.length) {
@@ -122,6 +125,13 @@ async function validateTechnicianUsers(technicianIds, tx = prisma) {
   if (nonTechnicians.length > 0) {
     throw new BadRequestError(
       `Only users with TECHNICIAN role can be assigned: ${nonTechnicians.map((u) => u.email).join(", ")}`
+    );
+  }
+
+  const unapproved = users.filter((u) => u.status !== "APPROVED");
+  if (unapproved.length > 0) {
+    throw new BadRequestError(
+      `Technician account must be verified before assignment: ${unapproved.map((u) => u.email).join(", ")}`
     );
   }
 
@@ -381,9 +391,9 @@ async function updateServiceRecord(id, payload, actor) {
     );
   }
 
-  const { description, scheduledDate, note } = payload;
-  if (description === undefined && scheduledDate === undefined) {
-    throw new BadRequestError("Provide description or scheduledDate to update");
+  const { description, scheduledDate, laborCostInr, note } = payload;
+  if (description === undefined && scheduledDate === undefined && laborCostInr === undefined) {
+    throw new BadRequestError("Provide description, scheduledDate, or laborCostInr to update");
   }
 
   if (scheduledDate !== undefined && actor.role !== "FLEET_MANAGER") {
@@ -418,6 +428,9 @@ async function updateServiceRecord(id, payload, actor) {
     }
     if (scheduledDate !== undefined) {
       updateData.scheduledDate = scheduledDate;
+    }
+    if (laborCostInr !== undefined && laborCostInr !== record.laborCostInr) {
+      updateData.laborCostInr = laborCostInr;
     }
 
     if (Object.keys(updateData).length === 0) {
@@ -568,6 +581,7 @@ async function transitionServiceStatus(serviceRecordId, payload, actor) {
     technicianIds = [],
     serviceDate,
     completedOdometer,
+    laborCostInr,
     note,
   } = payload;
 
@@ -708,6 +722,7 @@ async function transitionServiceStatus(serviceRecordId, payload, actor) {
           serviceDate: effectiveServiceDate,
           completedAt,
           completedOdometer,
+          ...(laborCostInr !== undefined ? { laborCostInr } : {}),
         },
       });
 

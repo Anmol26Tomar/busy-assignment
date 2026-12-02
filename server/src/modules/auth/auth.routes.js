@@ -4,6 +4,7 @@ const { requireFleetManager } = require("../../middleware/rbac");
 const { validate } = require("../../middleware/validate");
 const authController = require("./auth.controller");
 const {
+  userIdParamSchema,
   registerSchema,
   signupSchema,
   loginSchema,
@@ -34,6 +35,29 @@ router.get(
   requireFleetManager,
   validate({ query: listUsersQuerySchema }),
   authController.listUsers
+);
+
+router.get(
+  "/pending-technicians",
+  authenticate,
+  requireFleetManager,
+  authController.listPendingTechnicians
+);
+
+router.post(
+  "/users/:id/approve",
+  authenticate,
+  requireFleetManager,
+  validate({ params: userIdParamSchema }),
+  authController.approveTechnician
+);
+
+router.post(
+  "/users/:id/reject",
+  authenticate,
+  requireFleetManager,
+  validate({ params: userIdParamSchema }),
+  authController.rejectTechnician
 );
 
 module.exports = router;
