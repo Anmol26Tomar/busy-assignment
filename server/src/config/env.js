@@ -35,4 +35,8 @@ module.exports = {
   JWT_SECRET,
   JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN || "7d",
   COOKIE_NAME: "fleet_token",
+  RENDER_EXTERNAL_URL: process.env.RENDER_EXTERNAL_URL || "",
+  KEEP_ALIVE_URL: process.env.KEEP_ALIVE_URL || "",
+  KEEP_ALIVE_INTERVAL_MS:
+    Number(process.env.KEEP_ALIVE_INTERVAL_MINUTES || 14) * 60 * 1000,
 };

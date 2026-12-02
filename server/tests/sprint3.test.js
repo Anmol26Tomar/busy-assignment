@@ -6,6 +6,11 @@ process.env.NODE_ENV = "test";
 
 const app = require("../src/app");
 const { prisma, disconnectDatabase, withDatabaseRetry } = require("../src/db/prisma");
+const {
+  DEFAULT_INTERVAL_MS,
+  resolveKeepAliveTarget,
+  startKeepAlive,
+} = require("../src/utils/keepAlive");
 
 describe("Sprint 3 — Express Foundation, Auth, RBAC, and Vehicles API", () => {
   const createdVehicleIds = [];
@@ -427,5 +432,36 @@ describe("Sprint 3 — Express Foundation, Auth, RBAC, and Vehicles API", () => 
 
     assert.equal(result, "recovered");
     assert.equal(calls, 3);
+  });
+
+  it("keepAlive utility resolves Render URL and pings every 14 minutes", async () => {
+    assert.equal(DEFAULT_INTERVAL_MS, 14 * 60 * 1000);
+    assert.equal(
+      resolveKeepAliveTarget({ renderExternalUrl: "https://fleetops-api.onrender.com/" }),
+      "https://fleetops-api.onrender.com/api/health"
+    );
+    assert.equal(
+      resolveKeepAliveTarget({
+        keepAliveUrl: "https://custom.example.com/health",
+        renderExternalUrl: "https://fleetops-api.onrender.com",
+      }),
+      "https://custom.example.com/health"
+    );
+
+    let pingCount = 0;
+    const silentLogger = { log: () => {}, warn: () => {} };
+    const handle = startKeepAlive({
+      targetUrl: "https://fleetops-api.onrender.com/api/health",
+      intervalMs: 25,
+      fetchImpl: async () => {
+        pingCount += 1;
+        return { ok: true, status: 200 };
+      },
+      logger: silentLogger,
+    });
+
+    await new Promise((resolve) => setTimeout(resolve, 65));
+    handle.stop();
+    assert.equal(pingCount >= 2, true);
   });
 });
