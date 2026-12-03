@@ -1,4 +1,4 @@
-import { NavLink } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import {
   AlertTriangle,
   ChevronLeft,
@@ -63,14 +63,19 @@ export function Sidebar({
             collapsed ? "justify-center gap-0.5 px-1" : "justify-between px-4"
           }`}
         >
-          <div className="flex items-center gap-2.5 overflow-hidden">
+          <Link
+            to="/"
+            aria-label="FleetOps homepage"
+            title="Go to homepage"
+            className="flex items-center gap-2.5 overflow-hidden transition-opacity hover:opacity-90"
+          >
             <BrandLogo size="sm" />
             {!collapsed && (
               <span className="truncate text-sm font-semibold tracking-tight text-[#241F21] dark:text-[#F5F2EC]">
                 FleetOps
               </span>
             )}
-          </div>
+          </Link>
           <button
             type="button"
             onClick={onToggleCollapse}

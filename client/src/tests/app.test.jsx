@@ -685,4 +685,54 @@ describe("Frontend UI, Theme, RBAC, Alerts, CSV, and Dashboard Tests", () => {
       expect(screen.getByText(/Registration submitted for Rohan Kulkarni/i)).toBeInTheDocument();
     });
   });
+
+  it("navigates to homepage when clicking FleetOps logo on login page or inside workspace", async () => {
+    // 1. Clicking logo on Login page goes to /
+    const { unmount } = renderApp({ initialEntries: ["/login"] });
+    fireEvent.click(screen.getByRole("link", { name: /FleetOps homepage/i }));
+    await waitFor(() => {
+      expect(
+        screen.getByRole("heading", { name: /Keep every commercial vehicle compliant/i })
+      ).toBeInTheDocument();
+    });
+    unmount();
+
+    // 2. Clicking logo inside authenticated workspace goes to /
+    vi.spyOn(dashboardService, "getSummary").mockResolvedValue({
+      headline: {
+        vehiclesDue: 1,
+        vehiclesInService: 0,
+        servicesCompletedThisWeek: 1,
+        vehiclesOverdue: 0,
+      },
+      statusBreakdown: { DUE: 1, BOOKED: 0, IN_SERVICE: 0, COMPLETED: 1 },
+      technicianBreakdown: [],
+      weeklyCompletions: [],
+    });
+
+    renderApp({
+      user: {
+        id: "m1",
+        name: "Rajesh Sharma",
+        email: "rajesh.manager@fleetops.in",
+        role: "FLEET_MANAGER",
+        employeeId: "EMP-1001",
+      },
+      initialEntries: ["/dashboard"],
+    });
+
+    await waitFor(() => {
+      expect(screen.getByRole("heading", { name: "Fleet Maintenance Overview" })).toBeInTheDocument();
+    });
+
+    const homeLinks = screen.getAllByRole("link", { name: /FleetOps homepage/i });
+    expect(homeLinks.length).toBe(2);
+    fireEvent.click(homeLinks[0]);
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole("heading", { name: /Keep every commercial vehicle compliant/i })
+      ).toBeInTheDocument();
+    });
+  });
 });

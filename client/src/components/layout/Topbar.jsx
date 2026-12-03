@@ -19,12 +19,16 @@ export function Topbar({ activeAlertCount = 0 }) {
   return (
     <header className="glass-surface sticky top-0 z-30 flex h-14 items-center justify-between border-b px-4 text-[#241F21] transition-colors duration-200 sm:px-6 dark:text-[#F5F2EC]">
       <div className="flex items-center gap-2.5">
-        <div className="flex items-center gap-2 lg:hidden">
+        <Link
+          to="/"
+          aria-label="FleetOps homepage"
+          className="flex items-center gap-2 transition-opacity hover:opacity-90 lg:hidden"
+        >
           <BrandLogo size="sm" />
           <span className="text-sm font-semibold tracking-tight text-[#241F21] dark:text-[#F5F2EC]">
             FleetOps
           </span>
-        </div>
+        </Link>
         <span className="hidden items-center gap-2 text-[11px] font-medium uppercase tracking-[0.12em] text-[#63595C] lg:inline-flex dark:text-[#B0A6A9]">
           <span className="h-1.5 w-1.5 rounded-full bg-[#4C8577]" />
           {ROLE_LABELS[user?.role] || "Workspace"}

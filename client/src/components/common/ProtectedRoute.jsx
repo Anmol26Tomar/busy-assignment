@@ -8,7 +8,7 @@ export function ProtectedRoute({ allowedRoles }) {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50 dark:bg-slate-950">
+      <div className="flex min-h-screen items-center justify-center bg-[#FAF9F6] dark:bg-[#151314]">
         <LoadingState message="Verifying session..." />
       </div>
     );

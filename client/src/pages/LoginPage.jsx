@@ -222,7 +222,11 @@ export function LoginPage({ initialMode = "login" }) {
         <Card className="p-1 sm:p-2 shadow-sm">
           <CardContent className="space-y-5 p-6">
             <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
+              <Link
+                to="/"
+                aria-label="FleetOps homepage"
+                className="flex items-center gap-3 rounded-[4px] transition-opacity hover:opacity-90"
+              >
                 <BrandLogo size="lg" />
                 <div>
                   <p className="text-sm font-semibold tracking-tight text-[#241F21] dark:text-[#F5F2EC]">
@@ -232,7 +236,7 @@ export function LoginPage({ initialMode = "login" }) {
                     Maintenance &amp; Service Operations
                   </p>
                 </div>
-              </div>
+              </Link>
               <VehicleShowcase3D
                 compact
                 className="h-12 w-20 shrink-0"
