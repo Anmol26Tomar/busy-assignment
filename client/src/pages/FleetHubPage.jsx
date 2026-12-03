@@ -67,27 +67,27 @@ function projectIndiaCoords(lat, lng) {
 function ExpiryBadge({ info }) {
   if (!info || info.status === "UNSET") {
     return (
-      <span className="inline-flex rounded-full border border-stone-200 bg-stone-100 px-2 py-0.5 text-[11px] font-medium text-zinc-500 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-400">
+      <span className="inline-flex rounded-full border border-[#63595C]/20 bg-[#F3F0EA] px-2 py-0.5 text-[11px] font-medium text-[#63595C] dark:border-[#DECDF5]/15 dark:bg-[#231F20] dark:text-[#B0A6A9]">
         Not Set
       </span>
     );
   }
   if (info.status === "EXPIRED") {
     return (
-      <span className="inline-flex rounded-full border border-rose-200 bg-rose-50 px-2 py-0.5 text-[11px] font-medium text-rose-700 dark:border-rose-900 dark:bg-rose-950/60 dark:text-rose-300">
+      <span className="inline-flex rounded-full border border-[#9F3A3A]/25 bg-[#FDECEC] px-2 py-0.5 text-[11px] font-medium text-[#9F3A3A] dark:border-[#9F3A3A]/40 dark:bg-[#3A1919]/70 dark:text-[#FCA5A5]">
         Expired ({Math.abs(info.daysRemaining)}d ago)
       </span>
     );
   }
   if (info.status === "EXPIRING_SOON") {
     return (
-      <span className="inline-flex rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-800 dark:border-amber-900 dark:bg-amber-950/60 dark:text-amber-300">
+      <span className="inline-flex rounded-full border border-[#C6AE82]/45 bg-[#C6AE82]/16 px-2 py-0.5 text-[11px] font-medium text-[#7B653D] dark:border-[#C6AE82]/35 dark:bg-[#C6AE82]/18 dark:text-[#E2CEAA]">
         Due in {info.daysRemaining}d
       </span>
     );
   }
   return (
-    <span className="inline-flex rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-300">
+    <span className="inline-flex rounded-full border border-[#4C8577]/30 bg-[#4C8577]/12 px-2 py-0.5 text-[11px] font-medium text-[#3B6A5E] dark:border-[#4C8577]/40 dark:bg-[#4C8577]/20 dark:text-[#A4CFC4]">
       Valid ({info.daysRemaining}d)
     </span>
   );
@@ -333,17 +333,17 @@ export function FleetHubPage() {
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
+          <h1 className="text-2xl font-semibold tracking-tight text-[#241F21] dark:text-[#F5F2EC]">
             Fleet Hub &amp; Compliance
           </h1>
-          <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+          <p className="mt-1 text-sm text-[#63595C] dark:text-[#B0A6A9]">
             Total cost reporting, statutory renewals, driver rosters, corridor GPS tracking, and OEM recalls.
           </p>
         </div>
       </div>
 
       {/* Tab switcher */}
-      <div className="flex flex-wrap gap-1.5 rounded-xl border border-stone-200 bg-white p-1.5 dark:border-zinc-800 dark:bg-zinc-900">
+      <div className="flex flex-wrap gap-1.5 rounded-md border border-[#63595C]/15 bg-[#F3F0EA] p-1.5 dark:border-[#DECDF5]/12 dark:bg-[#191617]">
         {TABS.map((tab) => {
           const Icon = tab.icon;
           const active = activeTab === tab.id;
@@ -352,10 +352,10 @@ export function FleetHubPage() {
               key={tab.id}
               type="button"
               onClick={() => selectTab(tab.id)}
-              className={`inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-2 rounded-[4px] px-3 py-2 text-xs font-medium transition-colors cursor-pointer ${
                 active
-                  ? "bg-[#13342e] text-white dark:bg-zinc-100 dark:text-zinc-950"
-                  : "text-zinc-600 hover:bg-stone-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+                  ? "bg-[#4C8577] text-white shadow-xs"
+                  : "text-[#63595C] hover:bg-white/70 hover:text-[#241F21] dark:text-[#B0A6A9] dark:hover:bg-[#231F20] dark:hover:text-[#F5F2EC]"
               }`}
             >
               <Icon className="h-3.5 w-3.5" />
@@ -371,7 +371,7 @@ export function FleetHubPage() {
         </div>
       )}
       {feedback && (
-        <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-800 dark:border-emerald-900/70 dark:bg-emerald-950/50 dark:text-emerald-200">
+        <div className="rounded-[4px] border border-[#4C8577]/25 bg-[#4C8577]/10 px-4 py-2.5 text-sm text-[#2D554B] dark:border-[#4C8577]/35 dark:bg-[#4C8577]/15 dark:text-[#BCE0D6]">
           {feedback}
         </div>
       )}
@@ -383,35 +383,35 @@ export function FleetHubPage() {
             <div className="grid w-full grid-cols-1 gap-4 sm:grid-cols-3 lg:w-auto lg:flex-1">
               <Card>
                 <CardContent className="p-4">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#63595C] dark:text-[#B0A6A9]">
                     Total Fleet Spend
                   </p>
-                  <p className="mt-1.5 text-2xl font-bold tabular-nums text-zinc-900 dark:text-zinc-50">
+                  <p className="mt-1.5 text-2xl font-semibold tracking-tight tabular-nums text-[#241F21] dark:text-[#F5F2EC]">
                     {formatInr(costData.summary.totalFleetSpendInr)}
                   </p>
-                  <p className="mt-0.5 text-xs text-zinc-500">Fuel + Labor + Parts ({costMonths}m)</p>
+                  <p className="mt-0.5 text-xs text-[#63595C] dark:text-[#B0A6A9]">Fuel + Labor + Parts ({costMonths}m)</p>
                 </CardContent>
               </Card>
               <Card>
                 <CardContent className="p-4">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#63595C] dark:text-[#B0A6A9]">
                     Fuel Expenditure
                   </p>
-                  <p className="mt-1.5 text-2xl font-bold tabular-nums text-zinc-900 dark:text-zinc-50">
+                  <p className="mt-1.5 text-2xl font-semibold tracking-tight tabular-nums text-[#241F21] dark:text-[#F5F2EC]">
                     {formatInr(costData.summary.totalFuelSpendInr)}
                   </p>
-                  <p className="mt-0.5 text-xs text-zinc-500">Diesel, Petrol &amp; CNG logs</p>
+                  <p className="mt-0.5 text-xs text-[#63595C] dark:text-[#B0A6A9]">Diesel, Petrol &amp; CNG logs</p>
                 </CardContent>
               </Card>
               <Card>
                 <CardContent className="p-4">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#63595C] dark:text-[#B0A6A9]">
                     Shop Maintenance Spend
                   </p>
-                  <p className="mt-1.5 text-2xl font-bold tabular-nums text-zinc-900 dark:text-zinc-50">
+                  <p className="mt-1.5 text-2xl font-semibold tracking-tight tabular-nums text-[#241F21] dark:text-[#F5F2EC]">
                     {formatInr(costData.summary.totalMaintenanceSpendInr)}
                   </p>
-                  <p className="mt-0.5 text-xs text-zinc-500">Technician bay labor &amp; OEM parts</p>
+                  <p className="mt-0.5 text-xs text-[#63595C] dark:text-[#B0A6A9]">Technician bay labor &amp; OEM parts</p>
                 </CardContent>
               </Card>
             </div>
@@ -421,7 +421,7 @@ export function FleetHubPage() {
             <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <CardTitle>Monthly Operating Cost Breakdown (INR)</CardTitle>
-                <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+                <p className="mt-0.5 text-xs text-[#63595C] dark:text-[#B0A6A9]">
                   Stacked Fuel, Bay Labor, and Spare Parts expenditure over time.
                 </p>
               </div>
@@ -430,7 +430,7 @@ export function FleetHubPage() {
                   aria-label="Filter costs by vehicle"
                   value={costVehicleFilter}
                   onChange={(e) => setCostVehicleFilter(e.target.value)}
-                  className="h-8 rounded-lg border border-stone-200 bg-white px-2.5 text-xs text-zinc-800 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200"
+                  className="h-8 rounded-[4px] border border-[#63595C]/20 bg-white px-2.5 text-xs text-[#241F21] focus:border-[#4C8577] focus:outline-none dark:border-[#DECDF5]/15 dark:bg-[#151314] dark:text-[#F5F2EC]"
                 >
                   <option value="">All Fleet Vehicles</option>
                   {vehiclesList.map((v) => (
@@ -443,7 +443,7 @@ export function FleetHubPage() {
                   aria-label="Cost reporting timeframe"
                   value={costMonths}
                   onChange={(e) => setCostMonths(e.target.value)}
-                  className="h-8 rounded-lg border border-stone-200 bg-white px-2.5 text-xs text-zinc-800 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200"
+                  className="h-8 rounded-[4px] border border-[#63595C]/20 bg-white px-2.5 text-xs text-[#241F21] focus:border-[#4C8577] focus:outline-none dark:border-[#DECDF5]/15 dark:bg-[#151314] dark:text-[#F5F2EC]"
                 >
                   <option value="3">Last 3 Months</option>
                   <option value="6">Last 6 Months</option>
@@ -455,15 +455,15 @@ export function FleetHubPage() {
               <div className="h-72 w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={costData.monthlyTrend} margin={{ top: 12, right: 12, left: 6, bottom: 4 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke={isDark ? "#27272a" : "#e7e5e4"} vertical={false} />
+                    <CartesianGrid strokeDasharray="3 3" stroke={isDark ? "#2A2527" : "#EAE6DF"} vertical={false} />
                     <XAxis
                       dataKey="monthLabel"
-                      tick={{ fontSize: 11, fill: isDark ? "#a1a1aa" : "#71717a" }}
+                      tick={{ fontSize: 11, fill: isDark ? "#B0A6A9" : "#63595C" }}
                       axisLine={false}
                       tickLine={false}
                     />
                     <YAxis
-                      tick={{ fontSize: 11, fill: isDark ? "#a1a1aa" : "#71717a" }}
+                      tick={{ fontSize: 11, fill: isDark ? "#B0A6A9" : "#63595C" }}
                       axisLine={false}
                       tickLine={false}
                       tickFormatter={(v) => `₹${Math.round(v / 1000)}k`}
@@ -471,9 +471,9 @@ export function FleetHubPage() {
                     <Tooltip
                       formatter={(val, name) => [formatInr(val), name]}
                       contentStyle={{
-                        backgroundColor: isDark ? "#18181b" : "#ffffff",
-                        borderColor: isDark ? "#27272a" : "#e7e5e4",
-                        color: isDark ? "#fafafa" : "#18181b",
+                        backgroundColor: isDark ? "#1D1A1B" : "#FAF9F6",
+                        borderColor: isDark ? "rgba(222,205,245,0.14)" : "rgba(99,89,92,0.16)",
+                        color: isDark ? "#F5F2EC" : "#241F21",
                         borderRadius: "0.5rem",
                         fontSize: "0.75rem",
                       }}
@@ -483,21 +483,21 @@ export function FleetHubPage() {
                       dataKey="fuelCostInr"
                       name="Fuel"
                       stackId="tco"
-                      fill={isDark ? "#e4e4e7" : "#13342e"}
+                      fill={isDark ? "#5E9B8C" : "#4C8577"}
                       radius={[0, 0, 0, 0]}
                     />
                     <Bar
                       dataKey="laborCostInr"
                       name="Bay Labor"
                       stackId="tco"
-                      fill={isDark ? "#a1a1aa" : "#4b7c68"}
+                      fill={isDark ? "#C6AE82" : "#B39662"}
                       radius={[0, 0, 0, 0]}
                     />
                     <Bar
                       dataKey="partsCostInr"
                       name="Spare Parts"
                       stackId="tco"
-                      fill={isDark ? "#71717a" : "#d97706"}
+                      fill={isDark ? "#DECDF5" : "#63595C"}
                       radius={[4, 4, 0, 0]}
                     />
                   </BarChart>
@@ -512,7 +512,7 @@ export function FleetHubPage() {
             </CardHeader>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-stone-200 bg-stone-50/70 text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:border-zinc-800 dark:bg-zinc-950/60 dark:text-zinc-400">
+                <thead className="border-b border-[#63595C]/12 bg-[#F7F4EE]/75 text-[11px] font-semibold uppercase tracking-wider text-[#63595C] dark:border-[#DECDF5]/10 dark:bg-[#191617]/80 dark:text-[#B0A6A9]">
                   <tr>
                     <th className="px-5 py-3">Vehicle</th>
                     <th className="px-4 py-3 text-right">Fuel</th>
@@ -523,17 +523,17 @@ export function FleetHubPage() {
                     <th className="px-5 py-3 text-right">Cost / km</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-stone-200/70 dark:divide-zinc-800">
+                <tbody className="divide-y divide-[#63595C]/10 dark:divide-[#DECDF5]/8">
                   {costData.vehicleCosts.map((vc) => (
-                    <tr key={vc.vehicleId} className="hover:bg-stone-50/70 dark:hover:bg-zinc-800/40">
+                    <tr key={vc.vehicleId} className="transition-colors duration-150 hover:bg-[#DECDF5]/16 dark:hover:bg-[#DECDF5]/5">
                       <td className="px-5 py-3">
                         <Link
                           to={`/vehicles/${vc.vehicleId}`}
-                          className="font-mono text-xs font-semibold text-[#0f3d2e] hover:underline dark:text-zinc-100"
+                          className="font-mono text-xs font-semibold text-[#4C8577] hover:underline dark:text-[#7BB5A7]"
                         >
                           {vc.registrationNumber}
                         </Link>
-                        <div className="text-xs text-zinc-500">
+                        <div className="text-xs text-[#63595C] dark:text-[#B0A6A9]">
                           {vc.make} {vc.model}
                         </div>
                       </td>
@@ -549,7 +549,7 @@ export function FleetHubPage() {
                       <td className="px-4 py-3 text-right font-mono text-xs font-semibold tabular-nums">
                         {formatInr(vc.totalCostInr)}
                       </td>
-                      <td className="px-4 py-3 text-right font-mono text-xs tabular-nums text-zinc-600 dark:text-zinc-300">
+                      <td className="px-4 py-3 text-right font-mono text-xs tabular-nums text-[#63595C] dark:text-[#B0A6A9]">
                         {formatMiles(vc.trackedTripKm)}
                       </td>
                       <td className="px-5 py-3 text-right font-mono text-xs tabular-nums">
@@ -570,36 +570,36 @@ export function FleetHubPage() {
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
             <Card>
               <CardContent className="p-4">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Tracked Fleet</p>
-                <p className="mt-1 text-2xl font-bold tabular-nums">{renewalsData.summary.totalVehicles}</p>
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#63595C] dark:text-[#B0A6A9]">Tracked Fleet</p>
+                <p className="mt-1 text-2xl font-semibold tabular-nums text-[#241F21] dark:text-[#F5F2EC]">{renewalsData.summary.totalVehicles}</p>
               </CardContent>
             </Card>
             <Card>
               <CardContent className="p-4">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-rose-600 dark:text-rose-400">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#9F3A3A] dark:text-[#FCA5A5]">
                   Expired Docs
                 </p>
-                <p className="mt-1 text-2xl font-bold tabular-nums text-rose-700 dark:text-rose-400">
+                <p className="mt-1 text-2xl font-semibold tabular-nums text-[#9F3A3A] dark:text-[#FCA5A5]">
                   {renewalsData.summary.expiredCount}
                 </p>
               </CardContent>
             </Card>
             <Card>
               <CardContent className="p-4">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-400">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#8C7141] dark:text-[#E2CEAA]">
                   Expiring (&lt;= 30d)
                 </p>
-                <p className="mt-1 text-2xl font-bold tabular-nums text-amber-700 dark:text-amber-400">
+                <p className="mt-1 text-2xl font-semibold tabular-nums text-[#8C7141] dark:text-[#E2CEAA]">
                   {renewalsData.summary.expiringSoonCount}
                 </p>
               </CardContent>
             </Card>
             <Card>
               <CardContent className="p-4">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#4C8577] dark:text-[#7BB5A7]">
                   Compliant
                 </p>
-                <p className="mt-1 text-2xl font-bold tabular-nums text-emerald-700 dark:text-emerald-400">
+                <p className="mt-1 text-2xl font-semibold tabular-nums text-[#4C8577] dark:text-[#7BB5A7]">
                   {renewalsData.summary.compliantCount}
                 </p>
               </CardContent>
@@ -612,7 +612,7 @@ export function FleetHubPage() {
             </CardHeader>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-stone-200 bg-stone-50/70 text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:border-zinc-800 dark:bg-zinc-950/60 dark:text-zinc-400">
+                <thead className="border-b border-[#63595C]/12 bg-[#F7F4EE]/75 text-[11px] font-semibold uppercase tracking-wider text-[#63595C] dark:border-[#DECDF5]/10 dark:bg-[#191617]/80 dark:text-[#B0A6A9]">
                   <tr>
                     <th className="px-5 py-3">Vehicle &amp; Hub</th>
                     <th className="px-4 py-3">Motor Insurance</th>
@@ -621,33 +621,33 @@ export function FleetHubPage() {
                     {isFleetManager && <th className="px-5 py-3 text-right">Manage</th>}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-stone-200/70 dark:divide-zinc-800">
+                <tbody className="divide-y divide-[#63595C]/10 dark:divide-[#DECDF5]/8">
                   {renewalsData.reminders.map((r) => (
-                    <tr key={r.id} className="hover:bg-stone-50/70 dark:hover:bg-zinc-800/40">
+                    <tr key={r.id} className="transition-colors duration-150 hover:bg-[#DECDF5]/16 dark:hover:bg-[#DECDF5]/5">
                       <td className="px-5 py-3">
                         <Link
                           to={`/vehicles/${r.id}`}
-                          className="font-mono text-xs font-semibold text-[#0f3d2e] hover:underline dark:text-zinc-100"
+                          className="font-mono text-xs font-semibold text-[#4C8577] hover:underline dark:text-[#7BB5A7]"
                         >
                           {r.registrationNumber}
                         </Link>
-                        <div className="text-xs text-zinc-500">
+                        <div className="text-xs text-[#63595C] dark:text-[#B0A6A9]">
                           {r.make} {r.model} · {r.hubLocation || "Regional Hub"}
                         </div>
                       </td>
                       <td className="px-4 py-3 space-y-1">
                         <ExpiryBadge info={r.insuranceStatus} />
-                        <div className="text-[11px] text-zinc-500">
+                        <div className="text-[11px] text-[#63595C] dark:text-[#B0A6A9]">
                           {r.insuranceProvider || "—"} · {formatDate(r.insuranceExpiryDate)}
                         </div>
                       </td>
                       <td className="px-4 py-3 space-y-1">
                         <ExpiryBadge info={r.registrationStatus} />
-                        <div className="text-[11px] text-zinc-500">{formatDate(r.registrationExpiryDate)}</div>
+                        <div className="text-[11px] text-[#63595C] dark:text-[#B0A6A9]">{formatDate(r.registrationExpiryDate)}</div>
                       </td>
                       <td className="px-4 py-3 space-y-1">
                         <ExpiryBadge info={r.pucStatus} />
-                        <div className="text-[11px] text-zinc-500">{formatDate(r.pucExpiryDate)}</div>
+                        <div className="text-[11px] text-[#63595C] dark:text-[#B0A6A9]">{formatDate(r.pucExpiryDate)}</div>
                       </td>
                       {isFleetManager && (
                         <td className="px-5 py-3 text-right">
@@ -692,7 +692,7 @@ export function FleetHubPage() {
           </CardHeader>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-stone-200 bg-stone-50/70 text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:border-zinc-800 dark:bg-zinc-950/60 dark:text-zinc-400">
+              <thead className="border-b border-[#63595C]/12 bg-[#F7F4EE]/75 text-[11px] font-semibold uppercase tracking-wider text-[#63595C] dark:border-[#DECDF5]/10 dark:bg-[#191617]/80 dark:text-[#B0A6A9]">
                 <tr>
                   <th className="px-5 py-3">Vehicle</th>
                   <th className="px-4 py-3">Assigned Driver</th>
@@ -701,35 +701,35 @@ export function FleetHubPage() {
                   {isFleetManager && <th className="px-5 py-3 text-right">Assignment</th>}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-stone-200/70 dark:divide-zinc-800">
+              <tbody className="divide-y divide-[#63595C]/10 dark:divide-[#DECDF5]/8">
                 {vehiclesList.map((v) => (
-                  <tr key={v.id} className="hover:bg-stone-50/70 dark:hover:bg-zinc-800/40">
+                  <tr key={v.id} className="transition-colors duration-150 hover:bg-[#DECDF5]/16 dark:hover:bg-[#DECDF5]/5">
                     <td className="px-5 py-3">
                       <Link
                         to={`/vehicles/${v.id}`}
-                        className="font-mono text-xs font-semibold text-[#0f3d2e] hover:underline dark:text-zinc-100"
+                        className="font-mono text-xs font-semibold text-[#4C8577] hover:underline dark:text-[#7BB5A7]"
                       >
                         {v.registrationNumber}
                       </Link>
-                      <div className="text-xs text-zinc-500">
+                      <div className="text-xs text-[#63595C] dark:text-[#B0A6A9]">
                         {v.make} {v.model}
                       </div>
                     </td>
                     <td className="px-4 py-3">
                       {v.assignedDriverName ? (
-                        <span className="font-medium text-zinc-900 dark:text-zinc-100">
+                        <span className="font-medium text-[#241F21] dark:text-[#F5F2EC]">
                           {v.assignedDriverName}
                         </span>
                       ) : (
-                        <span className="text-xs italic text-zinc-400">Unassigned</span>
+                        <span className="text-xs italic text-[#63595C]/70 dark:text-[#B0A6A9]/70">Unassigned</span>
                       )}
                     </td>
-                    <td className="px-4 py-3 font-mono text-xs text-zinc-600 dark:text-zinc-300">
+                    <td className="px-4 py-3 font-mono text-xs text-[#63595C] dark:text-[#B0A6A9]">
                       {v.assignedDriverPhone || "—"}
                     </td>
-                    <td className="px-4 py-3 text-xs text-zinc-600 dark:text-zinc-300">
+                    <td className="px-4 py-3 text-xs text-[#63595C] dark:text-[#B0A6A9]">
                       <span className="font-mono">{formatMiles(v.currentOdometer)}</span>
-                      <span className="text-zinc-400"> · {v.hubLocation || "Regional Hub"}</span>
+                      <span className="text-[#63595C]/65 dark:text-[#B0A6A9]/65"> · {v.hubLocation || "Regional Hub"}</span>
                     </td>
                     {isFleetManager && (
                       <td className="px-5 py-3 text-right">
@@ -771,10 +771,10 @@ export function FleetHubPage() {
                     {locationsData.summary.inBayCount} in bay
                   </p>
                 </div>
-                <Radio className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                <Radio className="h-4 w-4 text-[#4C8577] dark:text-[#7BB5A7]" />
               </CardHeader>
               <CardContent>
-                <div className="relative overflow-hidden rounded-xl border border-stone-200 bg-[#f7f7f5] p-3 dark:border-zinc-800 dark:bg-zinc-950">
+                <div className="relative overflow-hidden rounded-md border border-[#63595C]/15 bg-[#FAF9F6] p-3 dark:border-[#DECDF5]/12 dark:bg-[#151314]">
                   <svg viewBox="0 0 420 440" className="h-72 w-full">
                     {/* Reference grid lines */}
                     {[90, 170, 250, 330].map((pos) => (
@@ -784,7 +784,7 @@ export function FleetHubPage() {
                           y1="20"
                           x2={pos}
                           y2="420"
-                          stroke={isDark ? "#27272a" : "#e7e5e4"}
+                          stroke={isDark ? "#2A2527" : "#EAE6DF"}
                           strokeDasharray="3 3"
                         />
                         <line
@@ -792,7 +792,7 @@ export function FleetHubPage() {
                           y1={pos}
                           x2="400"
                           y2={pos}
-                          stroke={isDark ? "#27272a" : "#e7e5e4"}
+                          stroke={isDark ? "#2A2527" : "#EAE6DF"}
                           strokeDasharray="3 3"
                         />
                       </g>
@@ -800,7 +800,7 @@ export function FleetHubPage() {
                     {/* Approximate India Freight Quadrilateral */}
                     <polygon
                       points="155,48 240,85 320,165 215,380 120,275 85,175 110,95"
-                      fill={isDark ? "#18181b" : "#ffffff"}
+                      fill={isDark ? "#1D1A1B" : "#FFFFFF"}
                       stroke={isDark ? "#3f3f46" : "#d6d3d1"}
                       strokeWidth="1.5"
                     />
@@ -810,10 +810,10 @@ export function FleetHubPage() {
                         const { x, y } = projectIndiaCoords(v.currentLat, v.currentLng);
                         const pinColor =
                           v.trackingStatus === "Moving"
-                            ? "#10b981"
+                            ? "#4C8577"
                             : v.trackingStatus === "In Service Bay"
-                            ? "#f59e0b"
-                            : "#64748b";
+                              ? "#C6AE82"
+                              : "#64748b";
                         return (
                           <g key={v.id}>
                             <circle cx={x} cy={y} r="10" fill={pinColor} opacity="0.2" />
@@ -823,7 +823,7 @@ export function FleetHubPage() {
                               y={y + 3}
                               fontSize="9"
                               fontFamily="monospace"
-                              fill={isDark ? "#e4e4e7" : "#18181b"}
+                              fill={isDark ? "#E8E2DA" : "#241F21"}
                             >
                               {v.registrationNumber.slice(0, 7)}
                             </text>
@@ -833,13 +833,13 @@ export function FleetHubPage() {
                   </svg>
                   <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-500">
                     <span className="inline-flex items-center gap-1.5">
-                      <span className="h-2 w-2 rounded-full bg-emerald-500" /> Moving
+                      <span className="h-2 w-2 rounded-full bg-[#4C8577]" /> Moving
                     </span>
                     <span className="inline-flex items-center gap-1.5">
-                      <span className="h-2 w-2 rounded-full bg-amber-500" /> In Service Bay
+                      <span className="h-2 w-2 rounded-full bg-[#C6AE82]" /> In Service Bay
                     </span>
                     <span className="inline-flex items-center gap-1.5">
-                      <span className="h-2 w-2 rounded-full bg-slate-500" /> Idle / Parked
+                      <span className="h-2 w-2 rounded-full bg-[#63595C]" /> Idle / Parked
                     </span>
                   </div>
                 </div>
@@ -854,7 +854,7 @@ export function FleetHubPage() {
                   aria-label="Filter GPS status"
                   value={trackingFilter}
                   onChange={(e) => setTrackingFilter(e.target.value)}
-                  className="h-8 rounded-lg border border-stone-200 bg-white px-2.5 text-xs text-zinc-800 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200"
+                  className="h-8 rounded-[4px] border border-[#63595C]/20 bg-white px-2.5 text-xs text-[#241F21] focus:border-[#4C8577] focus:outline-none dark:border-[#DECDF5]/15 dark:bg-[#151314] dark:text-[#F5F2EC]"
                 >
                   <option value="">All Statuses</option>
                   <option value="Moving">Moving</option>
@@ -865,7 +865,7 @@ export function FleetHubPage() {
               </CardHeader>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
-                  <thead className="border-b border-stone-200 bg-stone-50/70 text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:border-zinc-800 dark:bg-zinc-950/60 dark:text-zinc-400">
+                  <thead className="border-b border-[#63595C]/12 bg-[#F7F4EE]/75 text-[11px] font-semibold uppercase tracking-wider text-[#63595C] dark:border-[#DECDF5]/10 dark:bg-[#191617]/80 dark:text-[#B0A6A9]">
                     <tr>
                       <th className="px-4 py-3">Vehicle</th>
                       <th className="px-4 py-3">Last Known Location</th>
@@ -873,25 +873,25 @@ export function FleetHubPage() {
                       <th className="px-4 py-3 text-right">Ping</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-stone-200/70 dark:divide-zinc-800">
+                  <tbody className="divide-y divide-[#63595C]/10 dark:divide-[#DECDF5]/8">
                     {filteredLocations.map((v) => (
-                      <tr key={v.id} className="hover:bg-stone-50/70 dark:hover:bg-zinc-800/40">
+                      <tr key={v.id} className="transition-colors duration-150 hover:bg-[#DECDF5]/16 dark:hover:bg-[#DECDF5]/5">
                         <td className="px-4 py-3">
-                          <div className="font-mono text-xs font-semibold">{v.registrationNumber}</div>
-                          <div className="text-[11px] text-zinc-500">{v.assignedDriverName || "No driver"}</div>
+                          <div className="font-mono text-xs font-semibold text-[#241F21] dark:text-[#F5F2EC]">{v.registrationNumber}</div>
+                          <div className="text-[11px] text-[#63595C] dark:text-[#B0A6A9]">{v.assignedDriverName || "No driver"}</div>
                         </td>
                         <td className="px-4 py-3 text-xs">
-                          <div className="text-zinc-800 dark:text-zinc-200">
+                          <div className="text-[#241F21] dark:text-[#E8E2DA]">
                             {v.lastLocationName || v.hubLocation || "Pending GPS sync"}
                           </div>
                           {v.currentLat !== null && (
-                            <div className="font-mono text-[11px] text-zinc-400">
+                            <div className="font-mono text-[11px] text-[#63595C]/75 dark:text-[#B0A6A9]/75">
                               {v.currentLat.toFixed(4)}, {v.currentLng.toFixed(4)}
                             </div>
                           )}
                         </td>
                         <td className="px-4 py-3">
-                          <span className="inline-flex rounded-full border border-stone-200 bg-stone-50 px-2 py-0.5 text-[11px] font-medium dark:border-zinc-700 dark:bg-zinc-900">
+                          <span className="inline-flex rounded-full border border-[#63595C]/15 bg-[#FAF9F6] px-2 py-0.5 text-[11px] font-medium text-[#241F21] dark:border-[#DECDF5]/15 dark:bg-[#231F20] dark:text-[#E8E2DA]">
                             {v.trackingStatus || "Idle"}
                           </span>
                         </td>
@@ -929,30 +929,30 @@ export function FleetHubPage() {
             <div className="grid w-full grid-cols-1 gap-4 sm:grid-cols-3 lg:flex-1">
               <Card>
                 <CardContent className="p-4">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#63595C] dark:text-[#B0A6A9]">
                     Open OEM Recalls
                   </p>
-                  <p className="mt-1 text-2xl font-bold tabular-nums text-rose-700 dark:text-rose-400">
+                  <p className="mt-1 text-2xl font-semibold tabular-nums text-[#9F3A3A] dark:text-[#FCA5A5]">
                     {warrantyData.summary.openRecallsCount}
                   </p>
                 </CardContent>
               </Card>
               <Card>
                 <CardContent className="p-4">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#63595C] dark:text-[#B0A6A9]">
                     Open Warranty Claims
                   </p>
-                  <p className="mt-1 text-2xl font-bold tabular-nums text-amber-700 dark:text-amber-400">
+                  <p className="mt-1 text-2xl font-semibold tabular-nums text-[#8C7141] dark:text-[#E2CEAA]">
                     {warrantyData.summary.openClaimsCount}
                   </p>
                 </CardContent>
               </Card>
               <Card>
                 <CardContent className="p-4">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#63595C] dark:text-[#B0A6A9]">
                     Vehicles Under Active Warranty
                   </p>
-                  <p className="mt-1 text-2xl font-bold tabular-nums text-emerald-700 dark:text-emerald-400">
+                  <p className="mt-1 text-2xl font-semibold tabular-nums text-[#4C8577] dark:text-[#7BB5A7]">
                     {warrantyData.summary.activeWarrantyVehicles}
                   </p>
                 </CardContent>
@@ -980,7 +980,7 @@ export function FleetHubPage() {
             </CardHeader>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-stone-200 bg-stone-50/70 text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:border-zinc-800 dark:bg-zinc-950/60 dark:text-zinc-400">
+                <thead className="border-b border-[#63595C]/12 bg-[#F7F4EE]/75 text-[11px] font-semibold uppercase tracking-wider text-[#63595C] dark:border-[#DECDF5]/10 dark:bg-[#191617]/80 dark:text-[#B0A6A9]">
                   <tr>
                     <th className="px-5 py-3">Reference &amp; Type</th>
                     <th className="px-4 py-3">Vehicle</th>
@@ -989,36 +989,35 @@ export function FleetHubPage() {
                     {isFleetManager && <th className="px-5 py-3 text-right">Action</th>}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-stone-200/70 dark:divide-zinc-800">
+                <tbody className="divide-y divide-[#63595C]/10 dark:divide-[#DECDF5]/8">
                   {warrantyData.records.map((rec) => (
-                    <tr key={rec.id} className="hover:bg-stone-50/70 dark:hover:bg-zinc-800/40">
+                    <tr key={rec.id} className="transition-colors duration-150 hover:bg-[#DECDF5]/16 dark:hover:bg-[#DECDF5]/5">
                       <td className="px-5 py-3">
-                        <div className="font-mono text-xs font-semibold">{rec.referenceNumber}</div>
-                        <span className="mt-0.5 inline-block rounded bg-stone-100 px-1.5 py-0.5 text-[10px] font-medium text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
+                        <div className="font-mono text-xs font-semibold text-[#241F21] dark:text-[#F5F2EC]">{rec.referenceNumber}</div>
+                        <span className="mt-0.5 inline-block rounded bg-[#DECDF5]/35 px-1.5 py-0.5 text-[10px] font-medium text-[#4E425F] dark:bg-[#DECDF5]/15 dark:text-[#DECDF5]">
                           {rec.recordType === "MANUFACTURER_RECALL" ? "OEM Recall" : "Warranty Claim"}
                         </span>
                       </td>
                       <td className="px-4 py-3 text-xs">
-                        <span className="font-mono font-semibold">{rec.vehicle?.registrationNumber}</span>
-                        <div className="text-zinc-500">
+                        <span className="font-mono font-semibold text-[#241F21] dark:text-[#F5F2EC]">{rec.vehicle?.registrationNumber}</span>
+                        <div className="text-[#63595C] dark:text-[#B0A6A9]">
                           {rec.vehicle?.make} {rec.vehicle?.model}
                         </div>
                       </td>
                       <td className="px-4 py-3 text-xs">
-                        <div className="font-medium text-zinc-900 dark:text-zinc-100">{rec.title}</div>
+                        <div className="font-medium text-[#241F21] dark:text-[#F5F2EC]">{rec.title}</div>
                         {rec.coverageNotes && (
-                          <div className="mt-0.5 text-zinc-500">{rec.coverageNotes}</div>
+                          <div className="mt-0.5 text-[#63595C] dark:text-[#B0A6A9]">{rec.coverageNotes}</div>
                         )}
                       </td>
                       <td className="px-4 py-3">
                         <span
-                          className={`inline-flex rounded-full border px-2 py-0.5 text-[11px] font-medium ${
-                            rec.status === "RESOLVED"
-                              ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-300"
-                              : rec.status === "IN_PROGRESS"
-                              ? "border-sky-200 bg-sky-50 text-sky-700 dark:border-sky-900 dark:bg-sky-950/50 dark:text-sky-300"
-                              : "border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-900 dark:bg-amber-950/60 dark:text-amber-300"
-                          }`}
+                          className={`inline-flex rounded-full border px-2 py-0.5 text-[11px] font-medium ${rec.status === "RESOLVED"
+                            ? "border-[#4C8577]/30 bg-[#4C8577]/12 text-[#3B6A5E] dark:border-[#4C8577]/40 dark:bg-[#4C8577]/20 dark:text-[#A4CFC4]"
+                            : rec.status === "IN_PROGRESS"
+                              ? "border-[#DECDF5]/65 bg-[#DECDF5]/35 text-[#4E425F] dark:border-[#DECDF5]/25 dark:bg-[#DECDF5]/14 dark:text-[#DECDF5]"
+                              : "border-[#C6AE82]/45 bg-[#C6AE82]/16 text-[#7B653D] dark:border-[#C6AE82]/35 dark:bg-[#C6AE82]/18 dark:text-[#E2CEAA]"
+                            }`}
                         >
                           {rec.status.replace("_", " ")}
                         </span>
@@ -1174,7 +1173,7 @@ export function FleetHubPage() {
                       lastLocationName: hub.name,
                     }))
                   }
-                  className="rounded-md border border-stone-200 bg-stone-50 px-2 py-1 text-[11px] hover:bg-stone-100 dark:border-zinc-700 dark:bg-zinc-900 dark:hover:bg-zinc-800 cursor-pointer"
+                  className="rounded-[4px] border border-stone-200 bg-stone-50 px-2 py-1 text-[11px] hover:bg-stone-100 dark:border-zinc-700 dark:bg-zinc-900 dark:hover:bg-zinc-800 cursor-pointer"
                 >
                   {hub.name.split(" ")[0]}
                 </button>

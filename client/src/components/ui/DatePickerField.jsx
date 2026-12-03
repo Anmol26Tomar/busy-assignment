@@ -67,22 +67,22 @@ export function DatePickerField({
           onClick={() => setOpen((prev) => !prev)}
           aria-expanded={open}
           aria-haspopup="dialog"
-          className={`flex min-h-[40px] w-full items-center justify-between rounded-lg border bg-white px-3 py-2 text-left text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-zinc-900/15 dark:bg-zinc-950 dark:focus:ring-zinc-100/20 cursor-pointer ${
+          className={`flex min-h-[40px] w-full items-center justify-between rounded-[4px] border bg-white px-3 py-2 text-left text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-[#4C8577]/20 dark:bg-[#151314] dark:focus:ring-[#4C8577]/30 cursor-pointer ${
             error
               ? "border-rose-400 dark:border-rose-500"
-              : "border-stone-300 hover:border-stone-400 dark:border-zinc-800 dark:hover:border-zinc-700"
+              : "border-[#63595C]/22 hover:border-[#4C8577]/60 dark:border-[#DECDF5]/15 dark:hover:border-[#4C8577]/70"
           }`}
         >
           <span
             className={
               selectedDate
-                ? "font-mono text-xs text-zinc-900 dark:text-zinc-100"
-                : "text-zinc-400 dark:text-zinc-500"
+                ? "font-mono text-xs text-[#241F21] dark:text-[#F5F2EC]"
+                : "text-[#63595C]/55 dark:text-[#B0A6A9]/55"
             }
           >
             {selectedDate ? format(selectedDate, "dd/MM/yyyy") : placeholder}
           </span>
-          <Calendar className="h-4 w-4 text-zinc-400 dark:text-zinc-500" />
+          <Calendar className="h-4 w-4 text-[#4C8577] dark:text-[#C6AE82]" />
         </button>
 
         {!required && selectedDate && (
@@ -106,7 +106,7 @@ export function DatePickerField({
           tabIndex={-1}
           aria-hidden="true"
           value={value || ""}
-          onChange={() => {}}
+          onChange={() => { }}
           required
           className="pointer-events-none absolute bottom-0 left-0 h-0 w-full opacity-0"
         />
@@ -116,7 +116,7 @@ export function DatePickerField({
         <div
           role="dialog"
           aria-label="Calendar date picker"
-          className="absolute left-0 z-50 mt-1.5 rounded-xl border border-stone-200 bg-white p-3 shadow-xl dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100"
+          className="glass-surface absolute left-0 z-50 mt-1.5 rounded-md border p-3 shadow-xl dark:text-[#F5F2EC]"
         >
           <DayPicker
             mode="single"
@@ -129,10 +129,10 @@ export function DatePickerField({
       )}
 
       {hint && !error && (
-        <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">{hint}</p>
+        <p className="mt-1 text-xs text-[#63595C]/80 dark:text-[#B0A6A9]/80">{hint}</p>
       )}
       {error && (
-        <p className="mt-1 text-xs font-medium text-rose-600 dark:text-rose-400">{error}</p>
+        <p className="mt-1 text-xs font-medium text-rose-700 dark:text-rose-400">{error}</p>
       )}
     </div>
   );

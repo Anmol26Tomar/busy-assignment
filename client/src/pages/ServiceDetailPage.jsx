@@ -276,11 +276,11 @@ export function ServiceDetailPage() {
       <div className="space-y-4">
         <Link
           to={isFleetManager ? "/services" : "/my-services"}
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-zinc-700 hover:underline dark:text-zinc-300"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-[#63595C] hover:underline dark:text-[#B0A6A9]"
         >
           <ArrowLeft className="h-4 w-4" /> Back to service records
         </Link>
-        <div className="rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-950/60 dark:text-rose-300">
+        <div className="rounded-lg border border-[#9F3A3A]/25 bg-[#FDECEC] p-4 text-sm text-[#9F3A3A] dark:border-[#9F3A3A]/40 dark:bg-[#3A1919]/70 dark:text-[#FCA5A5]">
           {error}
         </div>
       </div>
@@ -296,27 +296,27 @@ export function ServiceDetailPage() {
         <div className="space-y-1.5">
           <Link
             to={isFleetManager ? "/services" : "/my-services"}
-            className="inline-flex items-center gap-1 text-xs font-medium text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200"
+            className="inline-flex items-center gap-1 text-xs font-medium text-[#63595C] transition-colors hover:text-[#241F21] dark:text-[#B0A6A9] dark:hover:text-[#F5F2EC]"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             {isFleetManager ? "Back to Service Records" : "Back to My Assigned Services"}
           </Link>
           <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
+            <h1 className="text-xl font-semibold tracking-tight text-[#241F21] dark:text-[#F5F2EC]">
               <span className="font-mono">{record.vehicle?.registrationNumber}</span> — Service Record
             </h1>
             <StatusBadge status={record.status} isOverdue={record.isOverdue} />
           </div>
-          <p className="text-xs text-zinc-500 dark:text-zinc-400">
+          <p className="text-xs text-[#63595C] dark:text-[#B0A6A9]">
             <Link
               to={`/vehicles/${record.vehicle?.id}`}
-              className="font-medium text-zinc-800 underline decoration-stone-300 underline-offset-2 hover:decoration-zinc-700 dark:text-zinc-200 dark:decoration-zinc-700"
+              className="font-medium text-[#4C8577] underline decoration-[#C6AE82]/50 underline-offset-2 hover:decoration-[#4C8577] dark:text-[#7BB5A7]"
             >
               {record.vehicle?.year ? `${record.vehicle.year} ` : ""}
               {record.vehicle?.make} {record.vehicle?.model}
             </Link>{" "}
             · Current odometer:{" "}
-            <span className="font-mono font-medium text-zinc-800 tabular-nums dark:text-zinc-200">
+            <span className="font-mono font-medium text-[#241F21] tabular-nums dark:text-[#F5F2EC]">
               {formatMiles(record.vehicle?.currentOdometer)}
             </span>
           </p>
@@ -337,7 +337,7 @@ export function ServiceDetailPage() {
             </Button>
           )}
           {record.status === "DUE" && !isFleetManager && (
-            <span className="rounded-md border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-medium text-amber-800 dark:border-amber-900 dark:bg-amber-950/60 dark:text-amber-300">
+            <span className="rounded-md border border-[#C6AE82]/45 bg-[#C6AE82]/16 px-3 py-1.5 text-xs font-medium text-[#7B653D] dark:border-[#C6AE82]/35 dark:bg-[#C6AE82]/18 dark:text-[#E2CEAA]">
               Waiting for a Fleet Manager to book a scheduled date
             </span>
           )}
@@ -372,7 +372,7 @@ export function ServiceDetailPage() {
       </div>
 
       {actionError && (
-        <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-950/60 dark:text-rose-300">
+        <div className="rounded-lg border border-[#9F3A3A]/25 bg-[#FDECEC] px-4 py-3 text-sm text-[#9F3A3A] dark:border-[#9F3A3A]/40 dark:bg-[#3A1919]/70 dark:text-[#FCA5A5]">
           {actionError}
         </div>
       )}
@@ -481,9 +481,9 @@ export function ServiceDetailPage() {
                 {(record.timelineEvents || []).map((event) => (
                   <div
                     key={event.id}
-                    className="relative border-l-2 border-stone-200 pl-4 pb-1 dark:border-zinc-800"
+                    className="relative border-l-2 border-[#63595C]/18 pl-4 pb-1 dark:border-[#DECDF5]/14"
                   >
-                    <span className="absolute -left-[5px] top-1.5 h-2 w-2 rounded-full bg-[#13342e] dark:bg-zinc-200" />
+                    <span className="absolute -left-[5px] top-1.5 h-2 w-2 rounded-full bg-[#4C8577] dark:bg-[#7BB5A7]" />
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
@@ -651,7 +651,7 @@ export function ServiceDetailPage() {
               </span>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="grid grid-cols-2 gap-2 rounded-lg border border-stone-200/80 bg-stone-50/70 p-2.5 text-xs dark:border-zinc-800 dark:bg-zinc-950/70">
+              <div className="grid grid-cols-2 gap-2 rounded-[4px] border border-[#63595C]/15 bg-[#FAF9F6] p-2.5 text-xs dark:border-[#DECDF5]/12 dark:bg-[#151314]">
                 <div>
                   <span className="block text-[10px] uppercase tracking-wider text-zinc-500">
                     Bay Labor
@@ -760,7 +760,7 @@ export function ServiceDetailPage() {
               </div>
               <Link
                 to="/inspections"
-                className="text-xs font-medium text-[#13342e] hover:underline dark:text-zinc-200"
+                className="text-xs font-medium text-[#4C8577] hover:underline dark:text-[#7BB5A7]"
               >
                 Open Checklists
               </Link>
@@ -771,7 +771,7 @@ export function ServiceDetailPage() {
                   {record.inspections.map((ins) => (
                     <li
                       key={ins.id}
-                      className="rounded-lg border border-stone-200/70 bg-stone-50/70 p-2.5 text-xs dark:border-zinc-800 dark:bg-zinc-950/70"
+                      className="rounded-[4px] border border-[#63595C]/14 bg-[#FAF9F6] p-2.5 text-xs dark:border-[#DECDF5]/12 dark:bg-[#151314]"
                     >
                       <div className="flex items-center justify-between">
                         <span className="font-semibold text-zinc-900 dark:text-zinc-100">
@@ -841,7 +841,7 @@ export function ServiceDetailPage() {
               <p className="mb-1.5 text-xs font-medium text-zinc-700 dark:text-zinc-300">
                 Assign Technician(s) <span className="text-rose-600">*</span>
               </p>
-              <div className="space-y-2 rounded-lg border border-stone-200 bg-stone-50 p-3 dark:border-zinc-800 dark:bg-zinc-950">
+              <div className="space-y-2 rounded-[4px] border border-[#63595C]/15 bg-[#FAF9F6] p-3 dark:border-[#DECDF5]/12 dark:bg-[#151314]">
                 {allTechnicians.map((tech) => (
                   <label
                     key={tech.id}
@@ -857,7 +857,7 @@ export function ServiceDetailPage() {
                             : [...prev, tech.id]
                         )
                       }
-                      className="h-4 w-4 rounded border-stone-300 accent-[#13342e] dark:border-zinc-700 dark:accent-white"
+                      className="h-4 w-4 rounded border-[#63595C]/30 accent-[#4C8577] dark:border-[#DECDF5]/25"
                     />
                     <span>{tech.name}</span>
                   </label>

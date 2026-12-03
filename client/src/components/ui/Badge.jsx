@@ -1,24 +1,24 @@
 const BADGE_VARIANTS = {
   slate:
-    "bg-stone-100 text-zinc-700 border-stone-200 dark:bg-zinc-800 dark:text-zinc-300 dark:border-zinc-700",
+    "bg-[#F3F0EA] text-[#63595C] border-[#63595C]/15 dark:bg-[#262223] dark:text-[#C8BFC2] dark:border-[#DECDF5]/12",
   amber:
-    "bg-amber-50 text-amber-800 border-amber-200/80 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800/60",
+    "bg-[#C6AE82]/18 text-[#5C4928] border-[#C6AE82]/45 dark:bg-[#C6AE82]/15 dark:text-[#E5D3B3] dark:border-[#C6AE82]/30",
   blue:
-    "bg-sky-50 text-sky-800 border-sky-200/80 dark:bg-sky-950/50 dark:text-sky-300 dark:border-sky-800/60",
+    "bg-[#DECDF5]/45 text-[#4A3B63] border-[#DECDF5] dark:bg-[#DECDF5]/12 dark:text-[#DECDF5] dark:border-[#DECDF5]/25",
   indigo:
-    "bg-teal-50 text-teal-800 border-teal-200/80 dark:bg-teal-950/50 dark:text-teal-300 dark:border-teal-800/60",
+    "bg-[#4C8577]/12 text-[#325E53] border-[#4C8577]/30 dark:bg-[#4C8577]/20 dark:text-[#8DC2B5] dark:border-[#4C8577]/35",
   emerald:
-    "bg-emerald-50 text-emerald-800 border-emerald-200/80 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800/60",
+    "bg-[#4C8577]/15 text-[#2C554B] border-[#4C8577]/35 dark:bg-[#4C8577]/22 dark:text-[#96CBC0] dark:border-[#4C8577]/40",
   rose:
-    "bg-rose-50 text-rose-700 border-rose-200/80 dark:bg-rose-950/50 dark:text-rose-300 dark:border-rose-800/60",
+    "bg-rose-50/90 text-rose-800 border-rose-200/80 dark:bg-rose-950/45 dark:text-rose-300 dark:border-rose-800/50",
 };
 
 const DOT_COLORS = {
-  slate: "bg-zinc-500",
-  amber: "bg-amber-600 dark:bg-amber-400",
-  blue: "bg-sky-600 dark:bg-sky-400",
-  indigo: "bg-teal-600 dark:bg-teal-400",
-  emerald: "bg-emerald-600 dark:bg-emerald-400",
+  slate: "bg-[#63595C] dark:bg-[#B0A6A9]",
+  amber: "bg-[#A88B57] dark:bg-[#C6AE82]",
+  blue: "bg-[#7C669E] dark:bg-[#DECDF5]",
+  indigo: "bg-[#4C8577] dark:bg-[#7DB8AA]",
+  emerald: "bg-[#4C8577] dark:bg-[#7DB8AA]",
   rose: "bg-rose-600 dark:bg-rose-400",
 };
 

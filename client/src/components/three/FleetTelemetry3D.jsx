@@ -162,7 +162,7 @@ export function FleetTelemetry3D({
     return (
       <div
         role="img"
-        className={`flex items-center justify-center rounded-lg bg-stone-100 text-[#13342e] dark:bg-zinc-900 dark:text-zinc-200 ${className}`}
+        className={`flex items-center justify-center rounded-md border border-[#63595C]/12 bg-[#F3F0EA] text-[#4C8577] dark:border-[#DECDF5]/12 dark:bg-[#191617] dark:text-[#7BB5A7] ${className}`}
         aria-label={ariaLabel}
       >
         <Truck className="h-6 w-6" />

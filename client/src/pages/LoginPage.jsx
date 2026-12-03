@@ -186,11 +186,17 @@ export function LoginPage({ initialMode = "login" }) {
   }
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center bg-[#f7f7f5] px-4 py-10 transition-colors duration-150 dark:bg-zinc-950">
+    <div
+      className="relative flex min-h-screen items-center justify-center bg-[#FAF9F6] px-4 py-10 transition-colors duration-200 dark:bg-[#151314]"
+      style={{
+        backgroundImage:
+          "radial-gradient(ellipse 65% 45% at 50% 0%, rgba(222, 205, 245, 0.24), transparent 70%), radial-gradient(ellipse 50% 40% at 85% 95%, rgba(76, 133, 119, 0.08), transparent 70%)",
+      }}
+    >
       <div className="absolute left-4 top-4">
         <Link
           to="/"
-          className="inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium text-zinc-600 transition-colors hover:bg-stone-200/70 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+          className="inline-flex h-8 items-center gap-1.5 rounded-[4px] px-2.5 text-xs font-medium text-[#63595C] transition-colors duration-200 hover:bg-[#F3F0EA] hover:text-[#241F21] dark:text-[#B0A6A9] dark:hover:bg-[#231F20] dark:hover:text-[#F5F2EC]"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           <span>Home</span>
@@ -202,7 +208,7 @@ export function LoginPage({ initialMode = "login" }) {
         onClick={toggleTheme}
         aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
         title={isDark ? "Light mode" : "Dark mode"}
-        className="absolute right-4 top-4 inline-flex h-8 w-8 items-center justify-center rounded-md text-zinc-500 transition-colors hover:bg-stone-200/70 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 cursor-pointer"
+        className="absolute right-4 top-4 inline-flex h-8 w-8 items-center justify-center rounded-[4px] text-[#63595C] transition-colors duration-200 hover:bg-[#F3F0EA] hover:text-[#241F21] dark:text-[#B0A6A9] dark:hover:bg-[#231F20] dark:hover:text-[#F5F2EC] cursor-pointer"
       >
         {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
       </button>
@@ -213,16 +219,16 @@ export function LoginPage({ initialMode = "login" }) {
         transition={{ duration: 0.25, ease: "easeOut" }}
         className="w-full max-w-lg"
       >
-        <Card className="p-1 sm:p-2">
+        <Card className="p-1 sm:p-2 shadow-sm">
           <CardContent className="space-y-5 p-6">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <BrandLogo size="lg" />
                 <div>
-                  <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                  <p className="text-sm font-semibold tracking-tight text-[#241F21] dark:text-[#F5F2EC]">
                     FleetOps
                   </p>
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-[#63595C] dark:text-[#B0A6A9]">
                     Maintenance &amp; Service Operations
                   </p>
                 </div>
@@ -234,18 +240,17 @@ export function LoginPage({ initialMode = "login" }) {
               />
             </div>
 
-            <div className="grid grid-cols-2 rounded-lg border border-stone-200 bg-stone-100/80 p-0.5 dark:border-zinc-800 dark:bg-zinc-950">
+            <div className="grid grid-cols-2 rounded-[5px] border border-[#63595C]/15 bg-[#F3F0EA] p-0.5 dark:border-[#DECDF5]/12 dark:bg-[#151314]">
               <button
                 type="button"
                 onClick={() => {
                   setMode("login");
                   setError("");
                 }}
-                className={`rounded-md py-1.5 text-xs font-medium transition-colors cursor-pointer ${
-                  !isSignup
-                    ? "bg-white text-zinc-900 shadow-xs dark:bg-zinc-800 dark:text-zinc-100"
-                    : "text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200"
-                }`}
+                className={`rounded-[3px] py-1.5 text-xs font-medium transition-all duration-200 cursor-pointer ${!isSignup
+                  ? "bg-[#4C8577] text-white shadow-xs dark:bg-[#4C8577] dark:text-white"
+                  : "text-[#63595C] hover:text-[#241F21] dark:text-[#B0A6A9] dark:hover:text-[#F5F2EC]"
+                  }`}
               >
                 Sign in
               </button>
@@ -256,21 +261,20 @@ export function LoginPage({ initialMode = "login" }) {
                   setError("");
                   setPendingNotice(null);
                 }}
-                className={`rounded-md py-1.5 text-xs font-medium transition-colors cursor-pointer ${
-                  isSignup
-                    ? "bg-white text-zinc-900 shadow-xs dark:bg-zinc-800 dark:text-zinc-100"
-                    : "text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200"
-                }`}
+                className={`rounded-[3px] py-1.5 text-xs font-medium transition-all duration-200 cursor-pointer ${isSignup
+                  ? "bg-[#4C8577] text-white shadow-xs dark:bg-[#4C8577] dark:text-white"
+                  : "text-[#63595C] hover:text-[#241F21] dark:text-[#B0A6A9] dark:hover:text-[#F5F2EC]"
+                  }`}
               >
                 Technician Signup
               </button>
             </div>
 
             <div>
-              <h1 className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
+              <h1 className="text-xl font-semibold tracking-tight text-[#241F21] dark:text-[#F5F2EC]">
                 {isSignup ? "Register as a Fleet Technician" : "Sign in to your account"}
               </h1>
-              <p className="mt-1 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+              <p className="mt-1 text-xs leading-relaxed text-[#63595C] dark:text-[#B0A6A9]">
                 {isSignup
                   ? "New technician registrations require Fleet Manager verification before access is enabled."
                   : "Track service intervals, bay assignments, and odometer logs in one place."}
@@ -278,9 +282,9 @@ export function LoginPage({ initialMode = "login" }) {
             </div>
 
             {pendingNotice && (
-              <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-3 text-xs text-emerald-800 dark:border-emerald-900/70 dark:bg-emerald-950/50 dark:text-emerald-200">
+              <div className="rounded-[4px] border border-[#4C8577]/25 bg-[#4C8577]/10 px-3.5 py-3 text-xs text-[#2D554B] dark:border-[#4C8577]/35 dark:bg-[#4C8577]/15 dark:text-[#BCE0D6]">
                 <div className="flex items-start gap-2.5">
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#4C8577] dark:text-[#7BB5A7]" />
                   <div className="space-y-1">
                     <p className="font-semibold">
                       Registration submitted for {pendingNotice.name}
@@ -305,8 +309,8 @@ export function LoginPage({ initialMode = "login" }) {
 
               {isSignup && (
                 <>
-                  <div className="flex items-center gap-2 rounded-lg border border-stone-200 bg-stone-50/90 px-3 py-2 text-[11px] text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900/70 dark:text-zinc-300">
-                    <ShieldCheck className="h-4 w-4 shrink-0 text-[#0f3d2e] dark:text-emerald-400" />
+                  <div className="flex items-center gap-2 rounded-lg border border-[#DECDF5] bg-[#DECDF5]/30 px-3 py-2 text-[11px] text-[#4C3F5E] dark:border-[#DECDF5]/20 dark:bg-[#DECDF5]/[0.06] dark:text-[#DECDF5]">
+                    <ShieldCheck className="h-4 w-4 shrink-0 text-[#4C8577]" />
                     <span>
                       Role is restricted to <strong className="font-semibold">Technician</strong>. Fleet Manager onboarding is centrally controlled.
                     </span>
@@ -432,8 +436,8 @@ export function LoginPage({ initialMode = "login" }) {
             </form>
 
             {!isSignup && (
-              <div className="border-t border-stone-200/80 pt-4 dark:border-zinc-800">
-                <p className="mb-2.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+              <div className="border-t border-[#63595C]/12 pt-4 dark:border-[#DECDF5]/10">
+                <p className="mb-2.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#63595C] dark:text-[#B0A6A9]">
                   Demo accounts (click to fill)
                 </p>
                 <div className="space-y-2">
@@ -442,24 +446,24 @@ export function LoginPage({ initialMode = "login" }) {
                       key={acct.email}
                       type="button"
                       onClick={() => fillDemo(acct.email, acct.password)}
-                      className="flex w-full items-center justify-between rounded-lg border border-stone-200 bg-stone-50/70 px-3 py-2 text-left transition-colors hover:bg-stone-100 dark:border-zinc-800 dark:bg-zinc-950/70 dark:hover:bg-zinc-800/70 cursor-pointer"
+                      className="flex w-full items-center justify-between rounded-[4px] border border-[#63595C]/12 bg-[#FAF9F6] px-3 py-2 text-left transition-all hover:border-[#C6AE82] hover:bg-[#F3F0EA]/70 dark:border-[#DECDF5]/10 dark:bg-[#151314] dark:hover:border-[#C6AE82]/45 dark:hover:bg-[#242022] cursor-pointer"
                     >
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                          <span className="block text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+                          <span className="block text-xs font-semibold text-[#241F21] dark:text-[#F5F2EC]">
                             {acct.name}
                           </span>
                           {acct.badge && (
-                            <span className="font-mono text-[10px] text-zinc-400 dark:text-zinc-500">
+                            <span className="font-mono text-[10px] text-[#63595C]/80 dark:text-[#B0A6A9]/80">
                               {acct.badge}
                             </span>
                           )}
                         </div>
-                        <span className="block truncate font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
+                        <span className="block truncate font-mono text-[11px] text-[#63595C] dark:text-[#B0A6A9]">
                           {acct.email}
                         </span>
                       </div>
-                      <span className="ml-2 shrink-0 rounded-md border border-stone-200 bg-white px-2 py-0.5 text-[11px] font-medium text-zinc-600 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300">
+                      <span className="ml-2 shrink-0 rounded-[3px] border border-[#C6AE82]/40 bg-white px-2 py-0.5 text-[11px] font-medium text-[#63595C] dark:border-[#C6AE82]/25 dark:bg-[#1D1A1B] dark:text-[#C6AE82]">
                         {acct.roleLabel}
                       </span>
                     </button>

@@ -5,14 +5,12 @@ const THEME_STORAGE_KEY = "fleetops_theme";
 export const ThemeContext = createContext(null);
 
 function getInitialTheme() {
-  if (typeof window === "undefined") return "light";
+  if (typeof window === "undefined") return "dark";
   const saved = localStorage.getItem(THEME_STORAGE_KEY);
   if (saved === "light" || saved === "dark") {
     return saved;
   }
-  return window.matchMedia?.("(prefers-color-scheme: dark)")?.matches
-    ? "dark"
-    : "light";
+  return "dark";
 }
 
 export function ThemeProvider({ children }) {
@@ -27,22 +25,6 @@ export function ThemeProvider({ children }) {
     }
     root.style.colorScheme = theme;
   }, [theme]);
-
-  // Listen to OS color-scheme changes only when user has not explicitly saved a preference
-  useEffect(() => {
-    const mq = window.matchMedia?.("(prefers-color-scheme: dark)");
-    if (!mq) return undefined;
-
-    function handleChange(e) {
-      const saved = localStorage.getItem(THEME_STORAGE_KEY);
-      if (saved !== "light" && saved !== "dark") {
-        setThemeState(e.matches ? "dark" : "light");
-      }
-    }
-
-    mq.addEventListener("change", handleChange);
-    return () => mq.removeEventListener("change", handleChange);
-  }, []);
 
   const setTheme = useCallback((nextTheme) => {
     localStorage.setItem(THEME_STORAGE_KEY, nextTheme);

@@ -101,10 +101,10 @@ export function VehiclesPage() {
     <div className="space-y-5">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
+          <h1 className="text-xl font-semibold tracking-tight text-[#241F21] dark:text-[#F5F2EC]">
             Fleet Vehicles
           </h1>
-          <p className="mt-0.5 text-xs text-zinc-500 sm:text-sm dark:text-zinc-400">
+          <p className="mt-0.5 text-xs text-[#63595C] sm:text-sm dark:text-[#B0A6A9]">
             Manage vehicle registrations, odometer baselines, and dual date/mileage intervals.
           </p>
         </div>
@@ -137,26 +137,26 @@ export function VehiclesPage() {
       </div>
 
       {error && (
-        <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-950/60 dark:text-rose-300">
+        <div className="rounded-lg border border-[#9F3A3A]/25 bg-[#FDECEC] px-4 py-3 text-sm text-[#9F3A3A] dark:border-[#9F3A3A]/40 dark:bg-[#3A1919]/70 dark:text-[#FCA5A5]">
           {error}
         </div>
       )}
 
       <Card>
-        <div className="flex flex-col justify-between gap-3 border-b border-stone-200/80 px-4 py-3 sm:flex-row sm:items-center sm:px-5 dark:border-zinc-800">
+        <div className="flex flex-col justify-between gap-3 border-b border-[#63595C]/12 px-4 py-3 sm:flex-row sm:items-center sm:px-5 dark:border-[#DECDF5]/10">
           <div className="relative w-full sm:w-80">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#63595C]/60 dark:text-[#B0A6A9]/60" />
             <input
               type="text"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               placeholder="Search registration, make, or model..."
               aria-label="Search vehicles"
-              className="min-h-[38px] w-full rounded-lg border border-stone-300 bg-white py-1.5 pl-9 pr-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-900/10 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:ring-zinc-100/15"
+              className="min-h-[38px] w-full rounded-[4px] border border-[#63595C]/22 bg-white py-1.5 pl-9 pr-3 text-sm text-[#241F21] placeholder:text-[#63595C]/55 focus:border-[#4C8577] focus:outline-none focus:ring-2 focus:ring-[#4C8577]/20 dark:border-[#DECDF5]/15 dark:bg-[#151314] dark:text-[#F5F2EC] dark:placeholder:text-[#B0A6A9]/50"
             />
           </div>
 
-          <div className="inline-flex self-start rounded-lg border border-stone-200 bg-stone-50 p-0.5 dark:border-zinc-800 dark:bg-zinc-950">
+          <div className="inline-flex self-start rounded-[5px] border border-[#63595C]/15 bg-[#F3F0EA] p-0.5 dark:border-[#DECDF5]/12 dark:bg-[#151314]">
             {[
               { value: "false", label: "Active" },
               { value: "true", label: "Archived" },
@@ -166,10 +166,10 @@ export function VehiclesPage() {
                 key={tab.value}
                 type="button"
                 onClick={() => setArchivedFilter(tab.value)}
-                className={`min-h-[30px] rounded-md px-3 py-1 text-xs font-medium transition-colors cursor-pointer ${
+                className={`min-h-[30px] rounded-[3px] px-3 py-1 text-xs font-medium transition-all duration-150 cursor-pointer ${
                   archivedFilter === tab.value
-                    ? "bg-white text-zinc-900 shadow-xs dark:bg-zinc-800 dark:text-white"
-                    : "text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200"
+                    ? "bg-[#4C8577] text-white shadow-xs"
+                    : "text-[#63595C] hover:text-[#241F21] dark:text-[#B0A6A9] dark:hover:text-[#F5F2EC]"
                 }`}
               >
                 {tab.label}
@@ -191,13 +191,13 @@ export function VehiclesPage() {
         ) : (
           <>
             {/* Mobile card list */}
-            <div className="divide-y divide-stone-200/70 md:hidden dark:divide-zinc-800">
+            <div className="divide-y divide-[#63595C]/12 md:hidden dark:divide-[#DECDF5]/10">
               {vehicles.map((vehicle) => {
                 const summary = vehicle.maintenanceSummary || {};
                 return (
                   <div
                     key={vehicle.id}
-                    className="space-y-3 p-4 hover:bg-stone-50/70 dark:hover:bg-zinc-800/40"
+                    className="space-y-3 p-4 transition-colors duration-150 hover:bg-[#DECDF5]/16 dark:hover:bg-[#DECDF5]/5"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <button
@@ -205,16 +205,16 @@ export function VehiclesPage() {
                         onClick={() => navigate(`/vehicles/${vehicle.id}`)}
                         className="text-left cursor-pointer"
                       >
-                        <div className="font-mono text-sm font-bold text-zinc-900 dark:text-zinc-100">
+                        <div className="font-mono text-sm font-semibold text-[#241F21] dark:text-[#F5F2EC]">
                           {vehicle.registrationNumber}
                         </div>
-                        <div className="text-xs text-zinc-500 dark:text-zinc-400">
+                        <div className="text-xs text-[#63595C] dark:text-[#B0A6A9]">
                           {vehicle.year ? `${vehicle.year} ` : ""}
                           {vehicle.make} {vehicle.model}
                           {vehicle.vehicleType ? ` · ${vehicle.vehicleType}` : ""}
                         </div>
                         {(vehicle.ownerName || vehicle.hubLocation) && (
-                          <div className="text-[11px] text-zinc-400 dark:text-zinc-500">
+                          <div className="text-[11px] text-[#63595C]/80 dark:text-[#B0A6A9]/80">
                             {[vehicle.ownerName, vehicle.hubLocation].filter(Boolean).join(" · ")}
                           </div>
                         )}
@@ -223,19 +223,19 @@ export function VehiclesPage() {
                     </div>
 
                     <div className="grid grid-cols-2 gap-2 text-xs">
-                      <div className="rounded-lg bg-stone-50 p-2 dark:bg-zinc-950">
-                        <span className="block text-[10px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                      <div className="rounded-[4px] bg-[#FAF9F6] p-2 dark:bg-[#151314]">
+                        <span className="block text-[10px] uppercase tracking-wider text-[#63595C] dark:text-[#B0A6A9]">
                           Odometer
                         </span>
-                        <span className="font-mono font-medium tabular-nums text-zinc-900 dark:text-zinc-100">
+                        <span className="font-mono font-medium tabular-nums text-[#241F21] dark:text-[#F5F2EC]">
                           {formatMiles(vehicle.currentOdometer)}
                         </span>
                       </div>
-                      <div className="rounded-lg bg-stone-50 p-2 dark:bg-zinc-950">
-                        <span className="block text-[10px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                      <div className="rounded-[4px] bg-[#FAF9F6] p-2 dark:bg-[#151314]">
+                        <span className="block text-[10px] uppercase tracking-wider text-[#63595C] dark:text-[#B0A6A9]">
                           Next Due
                         </span>
-                        <span className="font-mono font-medium tabular-nums text-zinc-900 dark:text-zinc-100">
+                        <span className="font-mono font-medium tabular-nums text-[#241F21] dark:text-[#F5F2EC]">
                           {formatDate(summary.nextDueDate)}
                         </span>
                       </div>
@@ -286,19 +286,19 @@ export function VehiclesPage() {
                       key={vehicle.id}
                       onClick={() => navigate(`/vehicles/${vehicle.id}`)}
                     >
-                      <TableCell className="whitespace-nowrap font-mono text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                      <TableCell className="whitespace-nowrap font-mono text-sm font-semibold text-[#4C8577] dark:text-[#7BB5A7]">
                         {vehicle.registrationNumber}
                       </TableCell>
                       <TableCell>
-                        <div className="font-medium text-zinc-900 dark:text-zinc-100">
+                        <div className="font-medium text-[#241F21] dark:text-[#F5F2EC]">
                           {vehicle.make} {vehicle.model}
                         </div>
-                        <div className="text-xs text-zinc-500 dark:text-zinc-400">
+                        <div className="text-xs text-[#63595C] dark:text-[#B0A6A9]">
                           <span className="font-mono">{vehicle.year || "—"}</span>
                           {vehicle.vehicleType ? ` · ${vehicle.vehicleType}` : ""}
                         </div>
                         {(vehicle.ownerName || vehicle.hubLocation || vehicle.assignedDriverName) && (
-                          <div className="mt-0.5 text-[11px] text-zinc-400 dark:text-zinc-500">
+                          <div className="mt-0.5 text-[11px] text-[#63595C]/80 dark:text-[#B0A6A9]/80">
                             {[
                               vehicle.assignedDriverName ? `Driver: ${vehicle.assignedDriverName}` : null,
                               vehicle.hubLocation,
@@ -309,17 +309,17 @@ export function VehiclesPage() {
                           </div>
                         )}
                       </TableCell>
-                      <TableCell className="whitespace-nowrap font-mono text-xs font-medium tabular-nums text-zinc-900 dark:text-zinc-100">
+                      <TableCell className="whitespace-nowrap font-mono text-xs font-medium tabular-nums text-[#241F21] dark:text-[#F5F2EC]">
                         {formatMiles(vehicle.currentOdometer)}
                       </TableCell>
-                      <TableCell className="whitespace-nowrap font-mono text-xs text-zinc-600 tabular-nums dark:text-zinc-400">
+                      <TableCell className="whitespace-nowrap font-mono text-xs text-[#63595C] tabular-nums dark:text-[#B0A6A9]">
                         {vehicle.dateIntervalDays}d / {formatMiles(vehicle.mileageInterval)}
                       </TableCell>
                       <TableCell className="whitespace-nowrap font-mono text-xs tabular-nums">
-                        <div className="text-zinc-900 dark:text-zinc-200">
+                        <div className="text-[#241F21] dark:text-[#E8E2DA]">
                           {formatDate(summary.nextDueDate)}
                         </div>
-                        <div className="text-zinc-500 dark:text-zinc-400">
+                        <div className="text-[#63595C] dark:text-[#B0A6A9]">
                           or {formatMiles(summary.nextDueOdometer)}
                         </div>
                       </TableCell>
@@ -336,7 +336,7 @@ export function VehiclesPage() {
                               setFormModalOpen(true);
                             }}
                             aria-label={`Edit ${vehicle.registrationNumber}`}
-                            className="text-xs font-medium text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 cursor-pointer"
+                            className="text-xs font-medium text-[#63595C] transition-colors hover:text-[#4C8577] dark:text-[#B0A6A9] dark:hover:text-[#7BB5A7] cursor-pointer"
                           >
                             Edit
                           </button>
@@ -348,7 +348,7 @@ export function VehiclesPage() {
                                 ? `Restore ${vehicle.registrationNumber}`
                                 : `Archive ${vehicle.registrationNumber}`
                             }
-                            className="inline-flex items-center gap-1 text-xs font-medium text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 cursor-pointer"
+                            className="inline-flex items-center gap-1 text-xs font-medium text-[#63595C] transition-colors hover:text-[#241F21] dark:text-[#B0A6A9] dark:hover:text-[#F5F2EC] cursor-pointer"
                           >
                             {vehicle.isArchived ? (
                               <>
@@ -368,7 +368,7 @@ export function VehiclesPage() {
               </TableBody>
             </Table>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-stone-200/80 px-4 py-3 text-xs text-zinc-500 sm:px-5 dark:border-zinc-800 dark:text-zinc-400">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#63595C]/12 px-4 py-3 text-xs text-[#63595C] sm:px-5 dark:border-[#DECDF5]/10 dark:text-[#B0A6A9]">
               <span className="font-mono tabular-nums">
                 Showing {vehicles.length} of {meta.total} vehicle(s)
               </span>

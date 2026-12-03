@@ -118,10 +118,10 @@ export function PartsInventoryPage() {
     <div className="space-y-5">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
+          <h1 className="text-xl font-semibold tracking-tight text-[#241F21] dark:text-[#F5F2EC]">
             Parts Inventory
           </h1>
-          <p className="mt-0.5 text-xs text-zinc-500 sm:text-sm dark:text-zinc-400">
+          <p className="mt-0.5 text-xs text-[#63595C] sm:text-sm dark:text-[#B0A6A9]">
             Spare parts &amp; consumables stock linked directly to service jobs with automatic deduction on issue.
           </p>
         </div>
@@ -143,24 +143,24 @@ export function PartsInventoryPage() {
       <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
         <Card>
           <CardContent className="p-4">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#63595C] dark:text-[#B0A6A9]">
               Active SKUs
             </p>
-            <p className="mt-1.5 font-mono text-2xl font-bold text-zinc-900 tabular-nums dark:text-zinc-50">
+            <p className="mt-1.5 font-mono text-2xl font-semibold text-[#241F21] tabular-nums dark:text-[#F5F2EC]">
               {data.summary.totalParts}
             </p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-4">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#63595C] dark:text-[#B0A6A9]">
               Low Stock Alerts
             </p>
             <p
-              className={`mt-1.5 font-mono text-2xl font-bold tabular-nums ${
+              className={`mt-1.5 font-mono text-2xl font-semibold tabular-nums ${
                 data.summary.lowStockCount > 0
-                  ? "text-rose-700 dark:text-rose-400"
-                  : "text-zinc-900 dark:text-zinc-50"
+                  ? "text-[#9F3A3A] dark:text-[#FCA5A5]"
+                  : "text-[#241F21] dark:text-[#F5F2EC]"
               }`}
             >
               {data.summary.lowStockCount}
@@ -169,10 +169,10 @@ export function PartsInventoryPage() {
         </Card>
         <Card>
           <CardContent className="p-4">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#63595C] dark:text-[#B0A6A9]">
               Total Stock Valuation
             </p>
-            <p className="mt-1.5 font-mono text-2xl font-bold text-zinc-900 tabular-nums dark:text-zinc-50">
+            <p className="mt-1.5 font-mono text-2xl font-semibold text-[#241F21] tabular-nums dark:text-[#F5F2EC]">
               {formatInr(data.summary.totalInventoryValueInr)}
             </p>
           </CardContent>
@@ -180,22 +180,22 @@ export function PartsInventoryPage() {
       </div>
 
       {error && (
-        <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-950/60 dark:text-rose-300">
+        <div className="rounded-lg border border-[#9F3A3A]/25 bg-[#FDECEC] px-4 py-3 text-sm text-[#9F3A3A] dark:border-[#9F3A3A]/40 dark:bg-[#3A1919]/70 dark:text-[#FCA5A5]">
           {error}
         </div>
       )}
 
       <Card>
-        <div className="flex flex-col justify-between gap-3 border-b border-stone-200/80 p-4 sm:flex-row sm:items-center dark:border-zinc-800">
+        <div className="flex flex-col justify-between gap-3 border-b border-[#63595C]/12 p-4 sm:flex-row sm:items-center dark:border-[#DECDF5]/10">
           <div className="relative w-full sm:w-72">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#63595C]/60 dark:text-[#B0A6A9]/60" />
             <input
               type="text"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               placeholder="Search SKU, part name, or supplier..."
               aria-label="Search parts inventory"
-              className="min-h-[38px] w-full rounded-lg border border-stone-300 bg-white py-1.5 pl-9 pr-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-900/10 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder:text-zinc-500"
+              className="min-h-[38px] w-full rounded-[4px] border border-[#63595C]/22 bg-white py-1.5 pl-9 pr-3 text-sm text-[#241F21] placeholder:text-[#63595C]/55 focus:border-[#4C8577] focus:outline-none focus:ring-2 focus:ring-[#4C8577]/20 dark:border-[#DECDF5]/15 dark:bg-[#151314] dark:text-[#F5F2EC] dark:placeholder:text-[#B0A6A9]/50"
             />
           </div>
 
@@ -218,7 +218,7 @@ export function PartsInventoryPage() {
                 type="checkbox"
                 checked={lowStockOnly}
                 onChange={(e) => setLowStockOnly(e.target.checked)}
-                className="h-4 w-4 rounded border-stone-300 accent-[#13342e] dark:border-zinc-700 dark:accent-white"
+                className="h-4 w-4 rounded border-[#63595C]/30 accent-[#4C8577] dark:border-[#DECDF5]/25"
               />
               Low stock only
             </label>
@@ -237,18 +237,18 @@ export function PartsInventoryPage() {
           />
         ) : (
           <>
-            <div className="divide-y divide-stone-200/70 md:hidden dark:divide-zinc-800">
+            <div className="divide-y divide-[#63595C]/12 md:hidden dark:divide-[#DECDF5]/10">
               {data.parts.map((part) => (
                 <div key={part.id} className="space-y-2.5 p-4">
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <span className="font-mono text-xs font-bold text-zinc-900 dark:text-zinc-100">
+                      <span className="font-mono text-xs font-semibold text-[#4C8577] dark:text-[#7BB5A7]">
                         {part.sku}
                       </span>
-                      <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
+                      <p className="text-sm font-medium text-[#241F21] dark:text-[#F5F2EC]">
                         {part.name}
                       </p>
-                      <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                      <p className="text-xs text-[#63595C] dark:text-[#B0A6A9]">
                         {part.category} · {part.supplier || "Standard Vendor"}
                       </p>
                     </div>
@@ -257,7 +257,7 @@ export function PartsInventoryPage() {
                     </Badge>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs text-zinc-600 dark:text-zinc-300">
+                    <span className="font-mono text-xs text-[#63595C] dark:text-[#B0A6A9]">
                       {formatInr(part.unitCostInr)} / unit
                     </span>
                     {isFleetManager && (
@@ -293,23 +293,23 @@ export function PartsInventoryPage() {
               <TableBody>
                 {data.parts.map((part) => (
                   <TableRow key={part.id}>
-                    <TableCell className="whitespace-nowrap font-mono text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+                    <TableCell className="whitespace-nowrap font-mono text-xs font-semibold text-[#4C8577] dark:text-[#7BB5A7]">
                       {part.sku}
                     </TableCell>
                     <TableCell>
-                      <div className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
+                      <div className="text-sm font-medium text-[#241F21] dark:text-[#F5F2EC]">
                         {part.name}
                       </div>
                       {part.supplier && (
-                        <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                        <div className="text-[11px] text-[#63595C] dark:text-[#B0A6A9]">
                           {part.supplier}
                         </div>
                       )}
                     </TableCell>
-                    <TableCell className="whitespace-nowrap text-xs text-zinc-600 dark:text-zinc-300">
+                    <TableCell className="whitespace-nowrap text-xs text-[#63595C] dark:text-[#B0A6A9]">
                       {part.category}
                     </TableCell>
-                    <TableCell className="whitespace-nowrap text-right font-mono text-xs font-medium tabular-nums text-zinc-900 dark:text-zinc-100">
+                    <TableCell className="whitespace-nowrap text-right font-mono text-xs font-medium tabular-nums text-[#241F21] dark:text-[#F5F2EC]">
                       {formatInr(part.unitCostInr)}
                     </TableCell>
                     <TableCell className="whitespace-nowrap">

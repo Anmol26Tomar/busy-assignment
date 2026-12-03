@@ -123,10 +123,10 @@ export function InspectionsPage() {
     <div className="space-y-5">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
+          <h1 className="text-xl font-semibold tracking-tight text-[#241F21] dark:text-[#F5F2EC]">
             Vehicle Inspection Checklists
           </h1>
-          <p className="mt-0.5 text-xs text-zinc-500 sm:text-sm dark:text-zinc-400">
+          <p className="mt-0.5 text-xs text-[#63595C] sm:text-sm dark:text-[#B0A6A9]">
             Pre-trip, bay safety, and post-service checklists across brakes, tyres, fluids, lighting, and RTO documents.
           </p>
         </div>
@@ -144,40 +144,40 @@ export function InspectionsPage() {
       <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
         <Card>
           <CardContent className="p-4">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#63595C] dark:text-[#B0A6A9]">
               Total Checklists
             </p>
-            <p className="mt-1.5 font-mono text-2xl font-bold text-zinc-900 tabular-nums dark:text-zinc-50">
+            <p className="mt-1.5 font-mono text-2xl font-semibold text-[#241F21] tabular-nums dark:text-[#F5F2EC]">
               {data.summary.total}
             </p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-4">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#63595C] dark:text-[#B0A6A9]">
               Passed
             </p>
-            <p className="mt-1.5 font-mono text-2xl font-bold text-emerald-700 tabular-nums dark:text-emerald-400">
+            <p className="mt-1.5 font-mono text-2xl font-semibold text-[#4C8577] tabular-nums dark:text-[#7BB5A7]">
               {data.summary.passCount}
             </p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-4">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#63595C] dark:text-[#B0A6A9]">
               Needs Attention
             </p>
-            <p className="mt-1.5 font-mono text-2xl font-bold text-amber-700 tabular-nums dark:text-amber-400">
+            <p className="mt-1.5 font-mono text-2xl font-semibold text-[#8C7141] tabular-nums dark:text-[#E2CEAA]">
               {data.summary.warnCount}
             </p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-4">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#63595C] dark:text-[#B0A6A9]">
               Failed / Held
             </p>
-            <p className="mt-1.5 font-mono text-2xl font-bold text-rose-700 tabular-nums dark:text-rose-400">
+            <p className="mt-1.5 font-mono text-2xl font-semibold text-[#9F3A3A] tabular-nums dark:text-[#FCA5A5]">
               {data.summary.failCount}
             </p>
           </CardContent>
@@ -185,13 +185,13 @@ export function InspectionsPage() {
       </div>
 
       {error && (
-        <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-950/60 dark:text-rose-300">
+        <div className="rounded-lg border border-[#9F3A3A]/25 bg-[#FDECEC] px-4 py-3 text-sm text-[#9F3A3A] dark:border-[#9F3A3A]/40 dark:bg-[#3A1919]/70 dark:text-[#FCA5A5]">
           {error}
         </div>
       )}
 
       <Card>
-        <div className="flex flex-col justify-between gap-3 border-b border-stone-200/80 p-4 sm:flex-row sm:items-center dark:border-zinc-800">
+        <div className="flex flex-col justify-between gap-3 border-b border-[#63595C]/12 p-4 sm:flex-row sm:items-center dark:border-[#DECDF5]/10">
           <SelectField
             aria-label="Filter inspections by vehicle"
             value={vehicleFilter}
@@ -230,7 +230,7 @@ export function InspectionsPage() {
             description="Complete a pre-trip or bay safety inspection checklist for a vehicle."
           />
         ) : (
-          <div className="divide-y divide-stone-200/70 dark:divide-zinc-800">
+          <div className="divide-y divide-[#63595C]/12 dark:divide-[#DECDF5]/10">
             {data.inspections.map((ins) => {
               const badge = STATUS_BADGE_MAP[ins.overallStatus] || STATUS_BADGE_MAP.PASS;
               const items = Array.isArray(ins.items) ? ins.items : [];
@@ -240,11 +240,11 @@ export function InspectionsPage() {
                     <div className="flex flex-wrap items-center gap-2">
                       <Link
                         to={`/vehicles/${ins.vehicle?.id}`}
-                        className="font-mono text-sm font-bold text-zinc-900 underline decoration-stone-300 dark:text-zinc-100"
+                        className="font-mono text-sm font-semibold text-[#4C8577] underline decoration-[#C6AE82]/50 underline-offset-2 dark:text-[#7BB5A7]"
                       >
                         {ins.vehicle?.registrationNumber}
                       </Link>
-                      <span className="text-xs text-zinc-500 dark:text-zinc-400">
+                      <span className="text-xs text-[#63595C] dark:text-[#B0A6A9]">
                         {ins.vehicle?.make} {ins.vehicle?.model}
                       </span>
                       <Badge variant={badge.variant} dot>
@@ -252,39 +252,39 @@ export function InspectionsPage() {
                       </Badge>
                       <Badge variant="slate">{TYPE_LABELS[ins.inspectionType] || ins.inspectionType}</Badge>
                     </div>
-                    <div className="font-mono text-xs text-zinc-500 dark:text-zinc-400">
+                    <div className="font-mono text-xs text-[#63595C] dark:text-[#B0A6A9]">
                       {formatDate(ins.inspectedAt)} · {formatMiles(ins.odometer)} · By {ins.inspector?.name}
                     </div>
                   </div>
 
                   {ins.notes && (
-                    <p className="text-xs text-zinc-700 dark:text-zinc-300">{ins.notes}</p>
+                    <p className="text-xs text-[#63595C] dark:text-[#D1C8CA]">{ins.notes}</p>
                   )}
 
                   <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
                     {items.map((item) => {
                       const dotClass =
                         item.status === "FAIL"
-                          ? "bg-rose-600 dark:bg-rose-400"
+                          ? "bg-[#9F3A3A] dark:bg-[#FCA5A5]"
                           : item.status === "WARN"
-                          ? "bg-amber-500 dark:bg-amber-400"
-                          : "bg-emerald-600 dark:bg-emerald-400";
+                          ? "bg-[#C6AE82] dark:bg-[#E2CEAA]"
+                          : "bg-[#4C8577] dark:bg-[#7BB5A7]";
                       return (
                         <div
                           key={item.key}
-                          className="rounded-lg border border-stone-200/70 bg-stone-50/70 px-3 py-2 text-xs dark:border-zinc-800 dark:bg-zinc-950/70"
+                          className="rounded-[4px] border border-[#63595C]/12 bg-[#FAF9F6] px-3 py-2 text-xs dark:border-[#DECDF5]/10 dark:bg-[#151314]"
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <span className="font-medium text-zinc-800 dark:text-zinc-200">
+                            <span className="font-medium text-[#241F21] dark:text-[#E8E2DA]">
                               {item.label}
                             </span>
-                            <span className="inline-flex shrink-0 items-center gap-1 font-mono text-[10px] font-semibold text-zinc-600 dark:text-zinc-300">
+                            <span className="inline-flex shrink-0 items-center gap-1 font-mono text-[10px] font-semibold text-[#63595C] dark:text-[#B0A6A9]">
                               <span className={`h-1.5 w-1.5 rounded-full ${dotClass}`} />
                               {item.status}
                             </span>
                           </div>
                           {item.remark && (
-                            <p className="mt-1 text-[11px] text-zinc-500 dark:text-zinc-400">
+                            <p className="mt-1 text-[11px] text-[#63595C] dark:text-[#B0A6A9]">
                               {item.remark}
                             </p>
                           )}
@@ -319,7 +319,7 @@ export function InspectionsPage() {
       >
         <form id="inspection-form" onSubmit={handleSubmit} className="space-y-4">
           {modalError && (
-            <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:border-rose-900 dark:bg-rose-950/60 dark:text-rose-300">
+            <div className="rounded-lg border border-[#9F3A3A]/25 bg-[#FDECEC] px-3 py-2 text-xs text-[#9F3A3A] dark:border-[#9F3A3A]/40 dark:bg-[#3A1919]/70 dark:text-[#FCA5A5]">
               {modalError}
             </div>
           )}
@@ -367,10 +367,10 @@ export function InspectionsPage() {
             {formItems.map((item, idx) => (
               <div
                 key={item.key}
-                className="rounded-lg border border-stone-200 bg-stone-50/70 p-3 dark:border-zinc-800 dark:bg-zinc-950/70"
+                className="rounded-[4px] border border-[#63595C]/15 bg-[#FAF9F6] p-3 dark:border-[#DECDF5]/12 dark:bg-[#151314]"
               >
                 <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
-                  <span className="text-xs font-medium text-zinc-900 dark:text-zinc-100">
+                  <span className="text-xs font-medium text-[#241F21] dark:text-[#F5F2EC]">
                     {item.label}
                   </span>
                   <div className="flex items-center gap-1.5">
@@ -379,14 +379,14 @@ export function InspectionsPage() {
                         key={choice}
                         type="button"
                         onClick={() => updateChecklistItem(idx, { status: choice })}
-                        className={`rounded-md px-2.5 py-1 font-mono text-[11px] font-semibold transition-colors cursor-pointer ${
+                        className={`rounded-[3px] px-2.5 py-1 font-mono text-[11px] font-semibold transition-all duration-150 cursor-pointer ${
                           item.status === choice
                             ? choice === "FAIL"
-                              ? "bg-rose-600 text-white"
+                              ? "bg-[#9F3A3A] text-white"
                               : choice === "WARN"
-                              ? "bg-amber-500 text-white"
-                              : "bg-[#13342e] text-white dark:bg-zinc-100 dark:text-zinc-950"
-                            : "border border-stone-200 bg-white text-zinc-500 hover:text-zinc-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400"
+                              ? "bg-[#C6AE82] text-[#241F21]"
+                              : "bg-[#4C8577] text-white"
+                            : "border border-[#63595C]/18 bg-white text-[#63595C] hover:text-[#241F21] dark:border-[#DECDF5]/15 dark:bg-[#1D1A1B] dark:text-[#B0A6A9]"
                         }`}
                       >
                         {choice}
@@ -399,7 +399,7 @@ export function InspectionsPage() {
                   value={item.remark}
                   onChange={(e) => updateChecklistItem(idx, { remark: e.target.value })}
                   placeholder="Optional inspector remark..."
-                  className="mt-2 w-full rounded border border-stone-200 bg-white px-2.5 py-1 text-xs text-zinc-800 placeholder:text-zinc-400 focus:outline-none dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200"
+                  className="mt-2 w-full rounded-[3px] border border-[#63595C]/18 bg-white px-2.5 py-1 text-xs text-[#241F21] placeholder:text-[#63595C]/55 focus:border-[#4C8577] focus:outline-none dark:border-[#DECDF5]/15 dark:bg-[#1D1A1B] dark:text-[#E8E2DA]"
                 />
               </div>
             ))}

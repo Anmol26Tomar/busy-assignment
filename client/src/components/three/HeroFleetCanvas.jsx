@@ -264,12 +264,12 @@ export function HeroFleetCanvas({
       <div
         role="img"
         aria-label={ariaLabel}
-        className={`flex flex-col items-center justify-center gap-3 rounded-xl border border-stone-200 bg-stone-100/70 text-[#13342e] dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 ${className}`}
+        className={`flex flex-col items-center justify-center gap-3 rounded-md border border-[#63595C]/14 bg-[#F3F0EA]/80 text-[#4C8577] dark:border-[#DECDF5]/12 dark:bg-[#191617] dark:text-[#7BB5A7] ${className}`}
       >
-        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#13342e] text-white dark:bg-zinc-100 dark:text-zinc-950">
+        <div className="flex h-14 w-14 items-center justify-center rounded-md bg-[#4C8577] text-white dark:bg-[#4C8577] dark:text-white">
           <Truck className="h-7 w-7" />
         </div>
-        <span className="font-mono text-xs uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+        <span className="font-mono text-xs uppercase tracking-wider text-[#63595C] dark:text-[#B0A6A9]">
           Live Fleet Telemetry Active
         </span>
       </div>

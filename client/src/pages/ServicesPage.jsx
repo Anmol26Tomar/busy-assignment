@@ -138,10 +138,10 @@ export function ServicesPage() {
     <div className="space-y-5">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
+          <h1 className="text-xl font-semibold tracking-tight text-[#241F21] dark:text-[#F5F2EC]">
             Service Records
           </h1>
-          <p className="mt-0.5 text-xs text-zinc-500 sm:text-sm dark:text-zinc-400">
+          <p className="mt-0.5 text-xs text-[#63595C] sm:text-sm dark:text-[#B0A6A9]">
             {isFleetManager
               ? "Search, filter, schedule, and track maintenance across the fleet."
               : "View and update service records assigned to you."}
@@ -163,28 +163,28 @@ export function ServicesPage() {
       </div>
 
       {exportMessage && (
-        <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-300">
+        <div className="rounded-lg border border-[#4C8577]/25 bg-[#4C8577]/10 px-4 py-2.5 text-xs font-medium text-[#2D554B] dark:border-[#4C8577]/35 dark:bg-[#4C8577]/15 dark:text-[#BCE0D6]">
           {exportMessage}
         </div>
       )}
 
       {error && (
-        <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-950/60 dark:text-rose-300">
+        <div className="rounded-lg border border-[#9F3A3A]/25 bg-[#FDECEC] px-4 py-3 text-sm text-[#9F3A3A] dark:border-[#9F3A3A]/40 dark:bg-[#3A1919]/70 dark:text-[#FCA5A5]">
           {error}
         </div>
       )}
 
       <Card>
-        <div className="grid grid-cols-1 gap-2.5 border-b border-stone-200/80 p-4 sm:grid-cols-2 lg:grid-cols-6 dark:border-zinc-800">
+        <div className="grid grid-cols-1 gap-2.5 border-b border-[#63595C]/12 p-4 sm:grid-cols-2 lg:grid-cols-6 dark:border-[#DECDF5]/10">
           <div className="relative lg:col-span-2">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#63595C]/60 dark:text-[#B0A6A9]/60" />
             <input
               type="text"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               placeholder="Search work description or registration..."
               aria-label="Search service records"
-              className="min-h-[40px] w-full rounded-lg border border-stone-300 bg-white py-2 pl-9 pr-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-900/10 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder:text-zinc-500"
+              className="min-h-[40px] w-full rounded-[4px] border border-[#63595C]/22 bg-white py-2 pl-9 pr-3 text-sm text-[#241F21] placeholder:text-[#63595C]/55 focus:border-[#4C8577] focus:outline-none focus:ring-2 focus:ring-[#4C8577]/20 dark:border-[#DECDF5]/15 dark:bg-[#151314] dark:text-[#F5F2EC] dark:placeholder:text-[#B0A6A9]/50"
             />
           </div>
 
@@ -246,7 +246,7 @@ export function ServicesPage() {
           </SelectField>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200/80 bg-stone-50/50 px-4 py-2 text-xs text-zinc-500 dark:border-zinc-800 dark:bg-zinc-950/50 dark:text-zinc-400">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#63595C]/12 bg-[#F7F4EE]/65 px-4 py-2 text-xs text-[#63595C] dark:border-[#DECDF5]/10 dark:bg-[#191617]/70 dark:text-[#B0A6A9]">
           <div className="flex flex-wrap items-center gap-3">
             <span className="font-mono font-medium tabular-nums">
               {meta.total} matching record(s)
@@ -256,7 +256,7 @@ export function ServicesPage() {
                 type="checkbox"
                 checked={overdueOnly}
                 onChange={(e) => setOverdueOnly(e.target.checked)}
-                className="h-3.5 w-3.5 rounded border-stone-300 accent-rose-600 dark:border-zinc-700"
+                className="h-3.5 w-3.5 rounded border-[#63595C]/30 accent-[#4C8577] dark:border-[#DECDF5]/25"
               />
               Overdue only
             </label>
@@ -265,7 +265,7 @@ export function ServicesPage() {
             <button
               type="button"
               onClick={handleResetFilters}
-              className="inline-flex items-center gap-1 font-medium text-zinc-700 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white cursor-pointer"
+              className="inline-flex items-center gap-1 font-medium text-[#4C8577] hover:text-[#3B6A5E] dark:text-[#7BB5A7] dark:hover:text-[#BCE0D6] cursor-pointer"
             >
               <RotateCcw className="h-3 w-3" />
               Clear filters
@@ -286,29 +286,29 @@ export function ServicesPage() {
         ) : (
           <>
             {/* Mobile card layout */}
-            <div className="divide-y divide-stone-200/70 md:hidden dark:divide-zinc-800">
+            <div className="divide-y divide-[#63595C]/12 md:hidden dark:divide-[#DECDF5]/10">
               {services.map((record) => (
                 <button
                   key={record.id}
                   type="button"
                   onClick={() => navigate(`/services/${record.id}`)}
-                  className="block w-full space-y-2 p-4 text-left hover:bg-stone-50 dark:hover:bg-zinc-800/40 cursor-pointer"
+                  className="block w-full space-y-2 p-4 text-left transition-colors duration-150 hover:bg-[#DECDF5]/16 dark:hover:bg-[#DECDF5]/5 cursor-pointer"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <span className="font-mono text-sm font-bold text-zinc-900 dark:text-zinc-100">
+                      <span className="font-mono text-sm font-semibold text-[#241F21] dark:text-[#F5F2EC]">
                         {record.vehicle?.registrationNumber}
                       </span>
-                      <span className="ml-2 text-xs text-zinc-500 dark:text-zinc-400">
+                      <span className="ml-2 text-xs text-[#63595C] dark:text-[#B0A6A9]">
                         {record.vehicle?.make} {record.vehicle?.model}
                       </span>
                     </div>
                     <StatusBadge status={record.status} isOverdue={record.isOverdue} />
                   </div>
-                  <p className="text-xs font-medium text-zinc-800 dark:text-zinc-200">
+                  <p className="text-xs font-medium text-[#241F21] dark:text-[#E8E2DA]">
                     {record.description}
                   </p>
-                  <div className="flex flex-wrap justify-between gap-2 font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
+                  <div className="flex flex-wrap justify-between gap-2 font-mono text-[11px] text-[#63595C] dark:text-[#B0A6A9]">
                     <span>Scheduled: {formatDate(record.scheduledDate)}</span>
                     <span>
                       {record.assignedTechnicians?.length > 0
@@ -339,15 +339,15 @@ export function ServicesPage() {
                     onClick={() => navigate(`/services/${record.id}`)}
                   >
                     <TableCell className="whitespace-nowrap">
-                      <div className="font-mono font-semibold text-zinc-900 dark:text-zinc-100">
+                      <div className="font-mono font-semibold text-[#241F21] dark:text-[#F5F2EC]">
                         {record.vehicle?.registrationNumber}
                       </div>
-                      <div className="text-xs text-zinc-500 dark:text-zinc-400">
+                      <div className="text-xs text-[#63595C] dark:text-[#B0A6A9]">
                         {record.vehicle?.make} {record.vehicle?.model}
                       </div>
                     </TableCell>
                     <TableCell className="max-w-sm">
-                      <p className="line-clamp-2 text-xs font-medium leading-relaxed text-zinc-800 dark:text-zinc-200">
+                      <p className="line-clamp-2 text-xs font-medium leading-relaxed text-[#241F21] dark:text-[#E8E2DA]">
                         {record.description}
                       </p>
                     </TableCell>
@@ -362,7 +362,7 @@ export function ServicesPage() {
                         ? record.assignedTechnicians.map((t) => t.name).join(", ")
                         : "—"}
                     </TableCell>
-                    <TableCell className="whitespace-nowrap font-mono text-xs text-zinc-500 tabular-nums dark:text-zinc-400">
+                    <TableCell className="whitespace-nowrap font-mono text-xs text-[#63595C] tabular-nums dark:text-[#B0A6A9]">
                       {formatDate(record.updatedAt)}
                     </TableCell>
                   </TableRow>
@@ -370,7 +370,7 @@ export function ServicesPage() {
               </TableBody>
             </Table>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-stone-200/80 px-4 py-3 text-xs text-zinc-500 sm:px-5 dark:border-zinc-800 dark:text-zinc-400">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#63595C]/12 px-4 py-3 text-xs text-[#63595C] sm:px-5 dark:border-[#DECDF5]/10 dark:text-[#B0A6A9]">
               <span className="font-mono tabular-nums">
                 Showing {services.length} of {meta.total} total match(es)
               </span>

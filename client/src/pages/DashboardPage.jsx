@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { format, parseISO } from "date-fns";
+import { FallingLeaves } from "falling-leaves/react";
 import {
   Bar,
   BarChart,
@@ -24,10 +25,10 @@ import { LoadingState } from "../components/ui/Spinner";
 import { VehicleShowcase3D } from "../components/three/VehicleShowcase3D";
 
 const STATUS_ROWS = [
-  { key: "DUE", label: "Due", barColor: "bg-amber-600 dark:bg-amber-400" },
-  { key: "BOOKED", label: "Booked", barColor: "bg-sky-600 dark:bg-sky-400" },
-  { key: "IN_SERVICE", label: "In Service", barColor: "bg-teal-600 dark:bg-teal-400" },
-  { key: "COMPLETED", label: "Completed", barColor: "bg-emerald-600 dark:bg-emerald-400" },
+  { key: "DUE", label: "Due", barColor: "bg-[#C6AE82]" },
+  { key: "BOOKED", label: "Booked", barColor: "bg-[#9E87C2] dark:bg-[#DECDF5]" },
+  { key: "IN_SERVICE", label: "In Service", barColor: "bg-[#63595C] dark:bg-[#A69C9F]" },
+  { key: "COMPLETED", label: "Completed", barColor: "bg-[#4C8577]" },
 ];
 
 export function DashboardPage() {
@@ -146,17 +147,17 @@ export function DashboardPage() {
     Completed: t.completed,
   }));
 
-  const activeBarColor = isDark ? "#fafafa" : "#13342e";
-  const zeroBarColor = isDark ? "#27272a" : "#e7e5e4";
+  const activeBarColor = isDark ? "#5E9B8C" : "#4C8577";
+  const zeroBarColor = isDark ? "#2A2527" : "#EAE6DF";
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
+          <h1 className="text-xl font-semibold tracking-tight text-[#241F21] dark:text-[#F5F2EC]">
             {isFleetManager ? "Fleet Maintenance Overview" : "My Maintenance Overview"}
           </h1>
-          <p className="mt-0.5 text-xs text-zinc-500 sm:text-sm dark:text-zinc-400">
+          <p className="mt-0.5 text-xs text-[#63595C] sm:text-sm dark:text-[#B0A6A9]">
             Real-time service interval status, shop throughput, and technician workload.
           </p>
         </div>
@@ -178,22 +179,21 @@ export function DashboardPage() {
       {/* Headline KPIs */}
       <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
         {kpis.map((kpi) => (
-          <Link key={kpi.label} to={kpi.to} className="block">
-            <Card className="h-full hover:border-stone-300 dark:hover:border-zinc-700">
+          <Link key={kpi.label} to={kpi.to} className="group block">
+            <Card className="h-full transition-all duration-200 hover:-translate-y-0.5 hover:border-[#C6AE82]/60 dark:hover:border-[#C6AE82]/45">
               <CardContent className="p-4 sm:p-5">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#63595C] dark:text-[#B0A6A9]">
                   {kpi.label}
                 </p>
                 <p
-                  className={`mt-2 text-3xl font-bold tabular-nums ${
-                    kpi.danger
-                      ? "text-rose-700 dark:text-rose-400"
-                      : "text-zinc-900 dark:text-zinc-50"
-                  }`}
+                  className={`mt-2 text-3xl font-semibold tracking-tight tabular-nums ${kpi.danger
+                    ? "text-[#9F3A3A] dark:text-[#FCA5A5]"
+                    : "text-[#241F21] dark:text-[#F5F2EC]"
+                    }`}
                 >
                   {kpi.value}
                 </p>
-                <p className="mt-1.5 text-xs text-zinc-500 dark:text-zinc-400">
+                <p className="mt-1.5 text-xs text-[#63595C] dark:text-[#B0A6A9]">
                   {kpi.hint}
                 </p>
               </CardContent>
@@ -203,27 +203,27 @@ export function DashboardPage() {
       </div>
 
       {isFleetManager && (pendingTechs.length > 0 || verificationFeedback) && (
-        <Card>
+        <Card className="border-[#C6AE82]/40 bg-[#FAF7F0]/70 dark:border-[#C6AE82]/25 dark:bg-[#1D1A1B]">
           <CardHeader className="flex flex-row items-center justify-between gap-2">
             <div>
               <CardTitle>Pending Technician Verifications</CardTitle>
-              <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+              <p className="mt-0.5 text-xs text-[#63595C] dark:text-[#B0A6A9]">
                 New technician registrations remain locked until you verify their profile.
               </p>
             </div>
-            <span className="rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 font-mono text-xs font-medium text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/50 dark:text-amber-300">
+            <span className="rounded-full border border-[#C6AE82]/45 bg-[#C6AE82]/15 px-2.5 py-0.5 font-mono text-xs font-medium text-[#7B653D] dark:border-[#C6AE82]/35 dark:bg-[#C6AE82]/15 dark:text-[#E2CEAA]">
               {pendingTechs.length} pending
             </span>
           </CardHeader>
           <CardContent className="space-y-3">
             {verificationFeedback && (
-              <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-800 dark:border-emerald-900/70 dark:bg-emerald-950/50 dark:text-emerald-200">
+              <div className="rounded-[4px] border border-[#4C8577]/25 bg-[#4C8577]/10 px-3 py-2 text-xs text-[#2D554B] dark:border-[#4C8577]/35 dark:bg-[#4C8577]/15 dark:text-[#BCE0D6]">
                 {verificationFeedback}
               </div>
             )}
 
             {pendingTechs.length > 0 && (
-              <div className="divide-y divide-stone-200/80 rounded-lg border border-stone-200 dark:divide-zinc-800 dark:border-zinc-800">
+              <div className="divide-y divide-[#63595C]/12 rounded-md border border-[#63595C]/14 bg-white dark:divide-[#DECDF5]/10 dark:border-[#DECDF5]/12 dark:bg-[#151314]">
                 {pendingTechs.map((tech) => (
                   <div
                     key={tech.id}
@@ -231,20 +231,20 @@ export function DashboardPage() {
                   >
                     <div className="min-w-0 space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                        <span className="text-sm font-semibold text-[#241F21] dark:text-[#F5F2EC]">
                           {tech.name}
                         </span>
                         {tech.employeeId && (
-                          <span className="rounded bg-stone-100 px-1.5 py-0.5 font-mono text-[10px] text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
+                          <span className="rounded bg-[#DECDF5]/35 px-1.5 py-0.5 font-mono text-[10px] text-[#4E425F] dark:bg-[#DECDF5]/15 dark:text-[#DECDF5]">
                             {tech.employeeId}
                           </span>
                         )}
                       </div>
-                      <p className="font-mono text-xs text-zinc-500 dark:text-zinc-400">
+                      <p className="font-mono text-xs text-[#63595C] dark:text-[#B0A6A9]">
                         {tech.email}
                         {tech.phone ? ` · ${tech.phone}` : ""}
                       </p>
-                      <p className="text-xs text-zinc-600 dark:text-zinc-300">
+                      <p className="text-xs text-[#63595C] dark:text-[#D1C8CA]">
                         {tech.specialty || "General Fleet Maintenance"}
                         {tech.experienceYears != null ? ` (${tech.experienceYears} yrs exp)` : ""}
                         {tech.location ? ` · ${tech.location}` : ""}
@@ -280,7 +280,7 @@ export function DashboardPage() {
         <Card className="lg:col-span-2">
           <CardHeader className="flex flex-row items-center justify-between gap-2">
             <CardTitle>Services Completed per Week (Last 8 Weeks)</CardTitle>
-            <span className="font-mono text-xs text-zinc-400 dark:text-zinc-500">
+            <span className="font-mono text-xs text-[#63595C] dark:text-[#B0A6A9]">
               Weekly cadence
             </span>
           </CardHeader>
@@ -301,9 +301,9 @@ export function DashboardPage() {
                   <Tooltip
                     cursor={{ fill: isDark ? "rgba(255,255,255,0.04)" : "rgba(0,0,0,0.03)" }}
                     contentStyle={{
-                      backgroundColor: isDark ? "#18181b" : "#ffffff",
-                      borderColor: isDark ? "#27272a" : "#e7e5e4",
-                      color: isDark ? "#fafafa" : "#18181b",
+                      backgroundColor: isDark ? "#1D1A1B" : "#FAF9F6",
+                      borderColor: isDark ? "rgba(222,205,245,0.14)" : "rgba(99,89,92,0.16)",
+                      color: isDark ? "#F5F2EC" : "#241F21",
                       borderRadius: "0.5rem",
                       fontSize: "0.75rem",
                     }}
@@ -341,7 +341,7 @@ export function DashboardPage() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between gap-2">
             <CardTitle>Records by Status</CardTitle>
-            <span className="font-mono text-xs text-zinc-400 dark:text-zinc-500">
+            <span className="font-mono text-xs text-[#63595C] dark:text-[#B0A6A9]">
               {totalStatusCount} total
             </span>
           </CardHeader>
@@ -359,7 +359,7 @@ export function DashboardPage() {
                       {count} ({pct}%)
                     </span>
                   </div>
-                  <div className="h-2 w-full overflow-hidden rounded-full bg-stone-200/70 dark:bg-zinc-800">
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-[#EAE6DF] dark:bg-[#2A2527]">
                     <div
                       className={`h-full rounded-full ${row.barColor}`}
                       style={{ width: `${pct}%` }}
@@ -377,7 +377,7 @@ export function DashboardPage() {
         <Card className="lg:col-span-2">
           <CardHeader className="flex flex-row items-center justify-between gap-2">
             <CardTitle>Technician Workload Chart</CardTitle>
-            <span className="font-mono text-xs text-zinc-400 dark:text-zinc-500">
+            <span className="font-mono text-xs text-[#63595C] dark:text-[#B0A6A9]">
               Active vs completed
             </span>
           </CardHeader>
@@ -390,7 +390,7 @@ export function DashboardPage() {
                 >
                   <CartesianGrid
                     strokeDasharray="3 3"
-                    stroke={isDark ? "#27272a" : "#e7e5e4"}
+                    stroke={isDark ? "#2A2527" : "#EAE6DF"}
                     vertical={false}
                   />
                   <XAxis
@@ -407,21 +407,21 @@ export function DashboardPage() {
                   />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: isDark ? "#18181b" : "#ffffff",
-                      borderColor: isDark ? "#27272a" : "#e7e5e4",
-                      color: isDark ? "#fafafa" : "#18181b",
+                      backgroundColor: isDark ? "#1D1A1B" : "#FAF9F6",
+                      borderColor: isDark ? "rgba(222,205,245,0.14)" : "rgba(99,89,92,0.16)",
+                      color: isDark ? "#F5F2EC" : "#241F21",
                       borderRadius: "0.5rem",
                       fontSize: "0.75rem",
                     }}
                   />
                   <Legend wrapperStyle={{ fontSize: "11px" }} />
-                  <Bar dataKey="Due" stackId="a" fill="#d97706" />
-                  <Bar dataKey="Booked" stackId="a" fill="#0284c7" />
-                  <Bar dataKey="In Service" stackId="a" fill="#0d9488" />
+                  <Bar dataKey="Due" stackId="a" fill="#C6AE82" />
+                  <Bar dataKey="Booked" stackId="a" fill={isDark ? "#DECDF5" : "#9E87C2"} />
+                  <Bar dataKey="In Service" stackId="a" fill={isDark ? "#94898C" : "#63595C"} />
                   <Bar
                     dataKey="Completed"
                     stackId="a"
-                    fill={isDark ? "#e4e4e7" : "#13342e"}
+                    fill="#4C8577"
                     radius={[4, 4, 0, 0]}
                   />
                 </BarChart>
@@ -430,7 +430,23 @@ export function DashboardPage() {
           </CardContent>
         </Card>
 
-        <div className="flex items-center justify-center">
+        <div className="relative flex items-center justify-center overflow-hidden rounded-md">
+          <FallingLeaves
+            count={16}
+            size={[9, 16]}
+            speed={[0.45, 1.05]}
+            wind={[-0.65, 0.2]}
+            sway={[0.3, 0.8]}
+            rotationSpeed={[-1.2, 1.2]}
+            opacity={isDark ? 0.56 : 0.72}
+            shapes={["maple", "ginkgo", "oak", "birch"]}
+            colors={
+              isDark
+                ? ["#C6AE82", "#D8C196", "#64A696", "#DECDF5"]
+                : ["#C6AE82", "#B3945E", "#4C8577", "#9C7949"]
+            }
+            zIndex={15}
+          />
           <VehicleShowcase3D
             className="h-64 w-full"
             ariaLabel="Interactive 3D fleet showcase vehicle"
@@ -442,55 +458,55 @@ export function DashboardPage() {
       <Card>
         <CardHeader className="flex flex-row items-center justify-between gap-2">
           <CardTitle>Technician Breakdown</CardTitle>
-          <span className="font-mono text-xs text-zinc-400 dark:text-zinc-500">
+          <span className="font-mono text-xs text-[#63595C] dark:text-[#B0A6A9]">
             {technicianBreakdown.length} technician(s)
           </span>
         </CardHeader>
 
         {/* Mobile/tablet card list */}
-        <div className="divide-y divide-stone-200/70 md:hidden dark:divide-zinc-800">
+        <div className="divide-y divide-[#63595C]/12 md:hidden dark:divide-[#DECDF5]/10">
           {technicianBreakdown.map((tech) => (
             <div key={tech.technicianId} className="space-y-2.5 p-4">
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <div className="flex items-center gap-2">
-                    <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
+                    <p className="text-sm font-medium text-[#241F21] dark:text-[#F5F2EC]">
                       {tech.name}
                     </p>
                     {tech.employeeId && (
-                      <span className="rounded bg-stone-100 px-1.5 py-0.5 font-mono text-[10px] text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
+                      <span className="rounded bg-[#C6AE82]/18 px-1.5 py-0.5 font-mono text-[10px] text-[#7B653D] dark:bg-[#C6AE82]/15 dark:text-[#E2CEAA]">
                         {tech.employeeId}
                       </span>
                     )}
                   </div>
-                  <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                  <p className="text-xs text-[#63595C] dark:text-[#B0A6A9]">
                     {tech.specialty || tech.email}
                     {tech.experienceYears ? ` · ${tech.experienceYears}y exp` : ""}
                   </p>
-                  <p className="mt-0.5 font-mono text-[11px] text-zinc-400 dark:text-zinc-500">
+                  <p className="mt-0.5 font-mono text-[11px] text-[#63595C]/80 dark:text-[#B0A6A9]/80">
                     {[tech.availability, tech.location, tech.phone].filter(Boolean).join(" · ") ||
                       tech.email}
                   </p>
                 </div>
-                <span className="shrink-0 font-mono text-xs font-semibold text-zinc-900 tabular-nums dark:text-zinc-100">
+                <span className="shrink-0 font-mono text-xs font-semibold text-[#241F21] tabular-nums dark:text-[#F5F2EC]">
                   {tech.activeCount} active
                 </span>
               </div>
               <div className="grid grid-cols-4 gap-2 text-center text-xs">
-                <div className="rounded bg-stone-50 py-1.5 dark:bg-zinc-950">
-                  <span className="block text-[10px] text-zinc-500 dark:text-zinc-400">Due</span>
+                <div className="rounded-[4px] bg-[#FAF9F6] py-1.5 dark:bg-[#151314]">
+                  <span className="block text-[10px] text-[#63595C] dark:text-[#B0A6A9]">Due</span>
                   <span className="font-mono font-medium tabular-nums">{tech.due}</span>
                 </div>
-                <div className="rounded bg-stone-50 py-1.5 dark:bg-zinc-950">
-                  <span className="block text-[10px] text-zinc-500 dark:text-zinc-400">Booked</span>
+                <div className="rounded-[4px] bg-[#FAF9F6] py-1.5 dark:bg-[#151314]">
+                  <span className="block text-[10px] text-[#63595C] dark:text-[#B0A6A9]">Booked</span>
                   <span className="font-mono font-medium tabular-nums">{tech.booked}</span>
                 </div>
-                <div className="rounded bg-stone-50 py-1.5 dark:bg-zinc-950">
-                  <span className="block text-[10px] text-zinc-500 dark:text-zinc-400">In Svc</span>
+                <div className="rounded-[4px] bg-[#FAF9F6] py-1.5 dark:bg-[#151314]">
+                  <span className="block text-[10px] text-[#63595C] dark:text-[#B0A6A9]">In Svc</span>
                   <span className="font-mono font-medium tabular-nums">{tech.inService}</span>
                 </div>
-                <div className="rounded bg-stone-50 py-1.5 dark:bg-zinc-950">
-                  <span className="block text-[10px] text-zinc-500 dark:text-zinc-400">Done</span>
+                <div className="rounded-[4px] bg-[#FAF9F6] py-1.5 dark:bg-[#151314]">
+                  <span className="block text-[10px] text-[#63595C] dark:text-[#B0A6A9]">Done</span>
                   <span className="font-mono font-medium tabular-nums">{tech.completed}</span>
                 </div>
               </div>
@@ -501,7 +517,7 @@ export function DashboardPage() {
         {/* Desktop table */}
         <div className="hidden overflow-x-auto md:block">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-stone-200 bg-stone-50/60 text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:border-zinc-800 dark:bg-zinc-950/60 dark:text-zinc-400">
+            <thead className="border-b border-[#63595C]/12 bg-[#F7F4EE]/75 text-[11px] font-semibold uppercase tracking-wider text-[#63595C] dark:border-[#DECDF5]/10 dark:bg-[#191617]/80 dark:text-[#B0A6A9]">
               <tr>
                 <th className="px-5 py-3">Technician</th>
                 <th className="px-4 py-3">Role &amp; Hub</th>
@@ -514,59 +530,59 @@ export function DashboardPage() {
                 <th className="px-5 py-3 text-right">Total</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-stone-200/70 dark:divide-zinc-800">
+            <tbody className="divide-y divide-[#63595C]/10 dark:divide-[#DECDF5]/8">
               {technicianBreakdown.map((tech) => (
                 <tr
                   key={tech.technicianId}
-                  className="hover:bg-stone-50/70 dark:hover:bg-zinc-800/40"
+                  className="transition-colors duration-150 hover:bg-[#DECDF5]/16 dark:hover:bg-[#DECDF5]/5"
                 >
                   <td className="px-5 py-3">
                     <div className="flex items-center gap-2">
-                      <span className="font-medium text-zinc-900 dark:text-zinc-100">
+                      <span className="font-medium text-[#241F21] dark:text-[#F5F2EC]">
                         {tech.name}
                       </span>
                       {tech.employeeId && (
-                        <span className="rounded bg-stone-100 px-1.5 py-0.5 font-mono text-[10px] text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
+                        <span className="rounded bg-[#C6AE82]/18 px-1.5 py-0.5 font-mono text-[10px] text-[#7B653D] dark:bg-[#C6AE82]/15 dark:text-[#E2CEAA]">
                           {tech.employeeId}
                         </span>
                       )}
                     </div>
-                    <div className="font-mono text-xs text-zinc-500 dark:text-zinc-400">
+                    <div className="font-mono text-xs text-[#63595C] dark:text-[#B0A6A9]">
                       {tech.phone ? `${tech.phone} · ` : ""}
                       {tech.email}
                     </div>
                   </td>
                   <td className="px-4 py-3 text-xs">
-                    <div className="text-zinc-800 dark:text-zinc-200">
+                    <div className="text-[#241F21] dark:text-[#E8E2DA]">
                       {tech.specialty || "Fleet Technician"}
                       {tech.experienceYears ? ` (${tech.experienceYears} yrs)` : ""}
                     </div>
-                    <div className="text-zinc-500 dark:text-zinc-400">
+                    <div className="text-[#63595C] dark:text-[#B0A6A9]">
                       {tech.location || "Regional Hub"}
                     </div>
                   </td>
                   <td className="px-4 py-3 whitespace-nowrap">
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-stone-200 bg-stone-50 px-2.5 py-0.5 text-[11px] font-medium text-zinc-700 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200">
-                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400" />
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#63595C]/15 bg-[#FAF9F6] px-2.5 py-0.5 text-[11px] font-medium text-[#241F21] dark:border-[#DECDF5]/15 dark:bg-[#231F20] dark:text-[#E8E2DA]">
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#4C8577] dark:bg-[#7BB5A7]" />
                       {tech.availability || "Active"}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-right font-mono font-semibold text-zinc-900 tabular-nums dark:text-zinc-100">
+                  <td className="px-4 py-3 text-right font-mono font-semibold text-[#241F21] tabular-nums dark:text-[#F5F2EC]">
                     {tech.activeCount}
                   </td>
-                  <td className="px-4 py-3 text-right font-mono tabular-nums text-zinc-600 dark:text-zinc-300">
+                  <td className="px-4 py-3 text-right font-mono tabular-nums text-[#63595C] dark:text-[#B0A6A9]">
                     {tech.due}
                   </td>
-                  <td className="px-4 py-3 text-right font-mono tabular-nums text-zinc-600 dark:text-zinc-300">
+                  <td className="px-4 py-3 text-right font-mono tabular-nums text-[#63595C] dark:text-[#B0A6A9]">
                     {tech.booked}
                   </td>
-                  <td className="px-4 py-3 text-right font-mono tabular-nums text-zinc-600 dark:text-zinc-300">
+                  <td className="px-4 py-3 text-right font-mono tabular-nums text-[#63595C] dark:text-[#B0A6A9]">
                     {tech.inService}
                   </td>
-                  <td className="px-4 py-3 text-right font-mono tabular-nums text-zinc-600 dark:text-zinc-300">
+                  <td className="px-4 py-3 text-right font-mono tabular-nums text-[#63595C] dark:text-[#B0A6A9]">
                     {tech.completed}
                   </td>
-                  <td className="px-5 py-3 text-right font-mono font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">
+                  <td className="px-5 py-3 text-right font-mono font-semibold tabular-nums text-[#241F21] dark:text-[#F5F2EC]">
                     {tech.totalAssigned}
                   </td>
                 </tr>

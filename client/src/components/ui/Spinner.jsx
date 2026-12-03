@@ -7,7 +7,7 @@ export function Spinner({ size = "md", className = "" }) {
 
   return (
     <span
-      className={`inline-block animate-spin rounded-full border-[#13342e] border-t-transparent dark:border-zinc-100 dark:border-t-transparent ${sizes[size] || sizes.md} ${className}`}
+      className={`inline-block animate-spin rounded-full border-[#4C8577] border-t-transparent dark:border-[#C6AE82] dark:border-t-transparent ${sizes[size] || sizes.md} ${className}`}
       role="status"
       aria-label="Loading"
     />
@@ -16,7 +16,7 @@ export function Spinner({ size = "md", className = "" }) {
 
 export function LoadingState({ message = "Loading..." }) {
   return (
-    <div className="flex flex-col items-center justify-center gap-3 py-14 text-zinc-500 dark:text-zinc-400">
+    <div className="flex flex-col items-center justify-center gap-3 py-14 text-[#63595C] dark:text-[#B0A6A9]">
       <Spinner size="lg" />
       <p className="text-sm font-medium">{message}</p>
     </div>

@@ -90,7 +90,7 @@ export function OdometerImportModal({ isOpen, onClose, onImported }) {
                 accept=".csv,text/csv"
                 aria-label="Choose odometer CSV file"
                 onChange={(e) => setFile(e.target.files?.[0] || null)}
-                className="block w-full text-xs text-zinc-600 file:mr-3 file:rounded-lg file:border-0 file:bg-[#13342e] file:px-3 file:py-2 file:text-xs file:font-semibold file:text-white hover:file:bg-[#0d2520] dark:text-zinc-300 dark:file:bg-zinc-100 dark:file:text-zinc-950 dark:hover:file:bg-zinc-200"
+                className="block w-full text-xs text-[#63595C] file:mr-3 file:rounded-[4px] file:border-0 file:bg-[#4C8577] file:px-3 file:py-2 file:text-xs file:font-semibold file:text-white hover:file:bg-[#3B6A5E] dark:text-[#B0A6A9]"
               />
               <p className="mt-2 text-xs text-zinc-500 dark:text-zinc-400">
                 Required columns: <code>registrationNumber,odometer</code>
@@ -111,29 +111,29 @@ export function OdometerImportModal({ isOpen, onClose, onImported }) {
         ) : (
           <div className="space-y-4">
             <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
-              <div className="rounded-lg border border-stone-200 bg-stone-50 p-3 dark:border-zinc-800 dark:bg-zinc-950">
-                <p className="text-xs text-zinc-500 dark:text-zinc-400">Total Rows</p>
-                <p className="font-mono text-lg font-bold text-zinc-900 tabular-nums dark:text-zinc-100">
+              <div className="rounded-[4px] border border-[#63595C]/15 bg-[#FAF9F6] p-3 dark:border-[#DECDF5]/12 dark:bg-[#151314]">
+                <p className="text-xs text-[#63595C] dark:text-[#B0A6A9]">Total Rows</p>
+                <p className="font-mono text-lg font-semibold text-[#241F21] tabular-nums dark:text-[#F5F2EC]">
                   {report.summary.totalRows}
                 </p>
               </div>
-              <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 dark:border-emerald-900 dark:bg-emerald-950/60">
-                <p className="text-xs text-emerald-700 dark:text-emerald-300">Succeeded</p>
-                <p className="font-mono text-lg font-bold text-emerald-800 tabular-nums dark:text-emerald-200">
+              <div className="rounded-[4px] border border-[#4C8577]/25 bg-[#4C8577]/10 p-3 dark:border-[#4C8577]/35 dark:bg-[#4C8577]/15">
+                <p className="text-xs text-[#3B6A5E] dark:text-[#A4CFC4]">Succeeded</p>
+                <p className="font-mono text-lg font-semibold text-[#2D554B] tabular-nums dark:text-[#BCE0D6]">
                   {report.summary.succeeded}
                 </p>
               </div>
-              <div className="rounded-lg border border-rose-200 bg-rose-50 p-3 dark:border-rose-900 dark:bg-rose-950/60">
-                <p className="text-xs text-rose-700 dark:text-rose-300">Rejected</p>
-                <p className="font-mono text-lg font-bold text-rose-800 tabular-nums dark:text-rose-200">
+              <div className="rounded-[4px] border border-[#9F3A3A]/25 bg-[#FDECEC] p-3 dark:border-[#9F3A3A]/40 dark:bg-[#3A1919]/70">
+                <p className="text-xs text-[#9F3A3A] dark:text-[#FCA5A5]">Rejected</p>
+                <p className="font-mono text-lg font-semibold text-[#7F2D2D] tabular-nums dark:text-[#FCA5A5]">
                   {report.summary.failed}
                 </p>
               </div>
             </div>
 
-            <div className="max-h-64 overflow-y-auto rounded-lg border border-stone-200 dark:border-zinc-800">
+            <div className="max-h-64 overflow-y-auto rounded-[4px] border border-[#63595C]/15 dark:border-[#DECDF5]/12">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-stone-200 bg-stone-50 text-zinc-500 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-400">
+                <thead className="border-b border-[#63595C]/12 bg-[#F7F4EE] text-[#63595C] dark:border-[#DECDF5]/10 dark:bg-[#191617] dark:text-[#B0A6A9]">
                   <tr>
                     <th className="px-3 py-2">Row</th>
                     <th className="px-3 py-2">Vehicle</th>
@@ -141,28 +141,28 @@ export function OdometerImportModal({ isOpen, onClose, onImported }) {
                     <th className="px-3 py-2">Outcome</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-stone-100 dark:divide-zinc-800">
+                <tbody className="divide-y divide-[#63595C]/10 dark:divide-[#DECDF5]/8">
                   {report.results.map((r) => (
                     <tr key={`${r.row}-${r.identifier}`}>
-                      <td className="px-3 py-2 font-mono font-medium tabular-nums dark:text-zinc-200">
+                      <td className="px-3 py-2 font-mono font-medium tabular-nums dark:text-[#E8E2DA]">
                         #{r.row}
                       </td>
-                      <td className="px-3 py-2 font-mono font-medium text-zinc-900 dark:text-zinc-100">
+                      <td className="px-3 py-2 font-mono font-medium text-[#241F21] dark:text-[#F5F2EC]">
                         {r.identifier || "—"}
                       </td>
-                      <td className="px-3 py-2 font-mono tabular-nums dark:text-zinc-300">
+                      <td className="px-3 py-2 font-mono tabular-nums dark:text-[#D1C8CA]">
                         {r.submittedReading ?? "—"}
                       </td>
                       <td className="px-3 py-2">
                         {r.status === "SUCCESS" ? (
-                          <span className="inline-flex items-center gap-1 font-medium text-emerald-700 dark:text-emerald-300">
+                          <span className="inline-flex items-center gap-1 font-medium text-[#3B6A5E] dark:text-[#A4CFC4]">
                             <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
                             Updated {r.previousOdometer.toLocaleString()} →{" "}
                             {r.newOdometer.toLocaleString()} mi
                             {r.autoFlaggedDue ? " (Flagged Due)" : ""}
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 text-rose-700 dark:text-rose-300">
+                          <span className="inline-flex items-center gap-1 text-[#9F3A3A] dark:text-[#FCA5A5]">
                             <XCircle className="h-3.5 w-3.5 shrink-0" />
                             {r.reason}
                           </span>

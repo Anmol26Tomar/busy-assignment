@@ -9,19 +9,20 @@ import {
 import { useTheme } from "../../hooks/useTheme";
 
 function AlloyWheel({ cx, cy, r = 21, isDark, shouldAnimate }) {
-  const rimStroke = isDark ? "#e4e4e7" : "#d4d4d8";
-  const hubFill = isDark ? "#27272a" : "#13342e";
+  const rimStroke = isDark ? "#DECDF5" : "#EAE6DF";
+  const hubFill = isDark ? "#4C8577" : "#4C8577";
 
   return (
     <g transform={`translate(${cx}, ${cy})`}>
       {/* Rubber tire */}
-      <circle cx="0" cy="0" r={r} fill="#141417" stroke="#27272a" strokeWidth="2" />
+      <circle cx="0" cy="0" r={r} fill="#241F21" stroke="#63595C" strokeWidth="2" />
       <circle
         cx="0"
         cy="0"
         r={r - 4.5}
         fill="none"
-        stroke="#3f3f46"
+        stroke="#C6AE82"
+        strokeOpacity="0.45"
         strokeWidth="1"
         strokeDasharray="3 3"
       />
@@ -36,7 +37,7 @@ function AlloyWheel({ cx, cy, r = 21, isDark, shouldAnimate }) {
         style={{ transformBox: "fill-box", transformOrigin: "50% 50%" }}
       >
         <circle cx="0" cy="0" r={r - 7} fill={rimStroke} />
-        <circle cx="0" cy="0" r={r - 10} fill={isDark ? "#18181b" : "#f4f4f5"} />
+        <circle cx="0" cy="0" r={r - 10} fill={isDark ? "#191617" : "#FAF9F6"} />
         {[0, 60, 120, 180, 240, 300].map((angle) => (
           <line
             key={angle}
@@ -89,24 +90,24 @@ export function VehicleShowcase3D({
     pointerY.set(0);
   }
 
-  // Theme-matched studio colors
-  const cabBody = isDark ? "#fafafa" : "#13342e";
-  const cabShade = isDark ? "#d4d4d8" : "#0e2722";
-  const deflectorFill = isDark ? "#a1a1aa" : "#1e4d44";
-  const cargoBody = isDark ? "#27272a" : "#ffffff";
-  const cargoStroke = isDark ? "#3f3f46" : "#d6d3d1";
-  const ribStroke = isDark ? "#3f3f46" : "#e7e5e4";
-  const accentStripe = isDark ? "#fafafa" : "#13342e";
-  const glassFill = isDark ? "#09090b" : "#162624";
-  const chassisFill = isDark ? "#18181b" : "#27272a";
-  const roadColor = isDark ? "#3f3f46" : "#d6d3d1";
+  // Brand palette studio colors: Jungle Teal, Taupe Grey, Soft Fawn, Thistle
+  const cabBody = "#4C8577";
+  const cabShade = "#3B6A5E";
+  const deflectorFill = "#5E9889";
+  const cargoBody = isDark ? "#242022" : "#FFFFFF";
+  const cargoStroke = isDark ? "rgba(222, 205, 245, 0.2)" : "rgba(99, 89, 92, 0.25)";
+  const ribStroke = isDark ? "rgba(222, 205, 245, 0.1)" : "#EFECE6";
+  const accentStripe = "#C6AE82";
+  const glassFill = isDark ? "#151314" : "#2D2729";
+  const chassisFill = isDark ? "#191617" : "#63595C";
+  const roadColor = isDark ? "rgba(222, 205, 245, 0.25)" : "rgba(99, 89, 92, 0.3)";
 
   if (compact) {
     return (
       <div
         role="img"
         aria-label={ariaLabel}
-        className={`relative flex items-center justify-center overflow-hidden rounded-lg border border-stone-200/80 bg-stone-100/80 dark:border-zinc-800 dark:bg-zinc-950 ${className}`}
+        className={`relative flex items-center justify-center overflow-hidden rounded-lg border border-[#C6AE82]/35 bg-[#F3F0EA] dark:border-[#DECDF5]/15 dark:bg-[#151314] ${className}`}
       >
         <svg viewBox="0 0 120 64" className="h-full w-full" aria-hidden="true">
           <line x1="8" y1="53" x2="112" y2="53" stroke={roadColor} strokeWidth="1.5" />

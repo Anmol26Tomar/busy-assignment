@@ -130,13 +130,13 @@ export function VehicleDetailPage() {
         <div className="space-y-1">
           <Link
             to={isFleetManager ? "/vehicles" : "/my-services"}
-            className="inline-flex items-center gap-1 text-xs font-medium text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200"
+            className="inline-flex items-center gap-1 text-xs font-medium text-[#63595C] transition-colors hover:text-[#241F21] dark:text-[#B0A6A9] dark:hover:text-[#F5F2EC]"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             {isFleetManager ? "Back to Fleet" : "Back to Assigned Services"}
           </Link>
           <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="font-mono text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
+            <h1 className="font-mono text-2xl font-semibold tracking-tight text-[#241F21] dark:text-[#F5F2EC]">
               {vehicle.registrationNumber}
             </h1>
             {vehicle.isArchived && <Badge variant="slate">Archived</Badge>}
@@ -144,13 +144,13 @@ export function VehicleDetailPage() {
               <Badge variant="amber" dot>Due</Badge>
             )}
           </div>
-          <p className="text-sm text-zinc-500 dark:text-zinc-400">
+          <p className="text-sm text-[#63595C] dark:text-[#B0A6A9]">
             {vehicle.year ? `${vehicle.year} ` : ""}
             {vehicle.make} {vehicle.model}
             {vehicle.vehicleType ? ` · ${vehicle.vehicleType}` : ""}
           </p>
           {(vehicle.ownerName || vehicle.hubLocation) && (
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">
+            <p className="text-xs text-[#63595C]/80 dark:text-[#B0A6A9]/80">
               {[vehicle.ownerName, vehicle.hubLocation].filter(Boolean).join(" · ")}
             </p>
           )}
@@ -188,7 +188,7 @@ export function VehicleDetailPage() {
       </div>
 
       {error && (
-        <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-950/60 dark:text-rose-300">
+        <div className="rounded-lg border border-[#9F3A3A]/25 bg-[#FDECEC] px-4 py-3 text-sm text-[#9F3A3A] dark:border-[#9F3A3A]/40 dark:bg-[#3A1919]/70 dark:text-[#FCA5A5]">
           {error}
         </div>
       )}
@@ -196,10 +196,10 @@ export function VehicleDetailPage() {
       <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
         <Card>
           <CardContent className="p-4">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#63595C] dark:text-[#B0A6A9]">
               Current Odometer
             </p>
-            <p className="mt-2 font-mono text-2xl font-bold text-zinc-900 tabular-nums dark:text-zinc-50">
+            <p className="mt-2 font-mono text-2xl font-semibold text-[#241F21] tabular-nums dark:text-[#F5F2EC]">
               {formatMiles(vehicle.currentOdometer)}
             </p>
           </CardContent>
@@ -207,13 +207,13 @@ export function VehicleDetailPage() {
 
         <Card>
           <CardContent className="p-4">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#63595C] dark:text-[#B0A6A9]">
               Service Intervals
             </p>
-            <p className="mt-2 font-mono text-base font-semibold text-zinc-900 tabular-nums dark:text-zinc-100">
+            <p className="mt-2 font-mono text-base font-semibold text-[#241F21] tabular-nums dark:text-[#F5F2EC]">
               {vehicle.dateIntervalDays}d / {formatMiles(vehicle.mileageInterval)}
             </p>
-            <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+            <p className="mt-1 text-xs text-[#63595C] dark:text-[#B0A6A9]">
               Grace period: {vehicle.gracePeriodDays} days
             </p>
           </CardContent>
@@ -221,13 +221,13 @@ export function VehicleDetailPage() {
 
         <Card>
           <CardContent className="p-4">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#63595C] dark:text-[#B0A6A9]">
               Last Completed Service
             </p>
-            <p className="mt-2 font-mono text-base font-semibold text-zinc-900 dark:text-zinc-100">
+            <p className="mt-2 font-mono text-base font-semibold text-[#241F21] dark:text-[#F5F2EC]">
               {formatDate(vehicle.lastServiceDate)}
             </p>
-            <p className="mt-1 font-mono text-xs text-zinc-500 tabular-nums dark:text-zinc-400">
+            <p className="mt-1 font-mono text-xs text-[#63595C] tabular-nums dark:text-[#B0A6A9]">
               At {formatMiles(vehicle.lastServiceOdometer)}
             </p>
           </CardContent>
@@ -235,13 +235,13 @@ export function VehicleDetailPage() {
 
         <Card>
           <CardContent className="p-4">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#63595C] dark:text-[#B0A6A9]">
               Next Due Target
             </p>
-            <p className="mt-2 font-mono text-base font-semibold text-zinc-900 dark:text-zinc-100">
+            <p className="mt-2 font-mono text-base font-semibold text-[#241F21] dark:text-[#F5F2EC]">
               {formatDate(summary.nextDueDate)}
             </p>
-            <p className="mt-1 font-mono text-xs text-zinc-500 tabular-nums dark:text-zinc-400">
+            <p className="mt-1 font-mono text-xs text-[#63595C] tabular-nums dark:text-[#B0A6A9]">
               Or {formatMiles(summary.nextDueOdometer)}
             </p>
           </CardContent>
@@ -253,20 +253,20 @@ export function VehicleDetailPage() {
         <Card>
           <CardContent className="p-4">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#63595C] dark:text-[#B0A6A9]">
                 Assigned Driver
               </p>
               <Link
                 to="/fleet-hub?tab=drivers"
-                className="text-[11px] font-medium text-[#13342e] hover:underline dark:text-zinc-300"
+                className="text-[11px] font-medium text-[#4C8577] hover:underline dark:text-[#7BB5A7]"
               >
                 Manage
               </Link>
             </div>
-            <p className="mt-1.5 text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+            <p className="mt-1.5 text-sm font-semibold text-[#241F21] dark:text-[#F5F2EC]">
               {vehicle.assignedDriverName || "Unassigned"}
             </p>
-            <p className="mt-0.5 font-mono text-xs text-zinc-500 dark:text-zinc-400">
+            <p className="mt-0.5 font-mono text-xs text-[#63595C] dark:text-[#B0A6A9]">
               {vehicle.assignedDriverPhone || "No phone registered"}
             </p>
           </CardContent>
@@ -275,20 +275,20 @@ export function VehicleDetailPage() {
         <Card>
           <CardContent className="p-4">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#63595C] dark:text-[#B0A6A9]">
                 Statutory Renewals
               </p>
               <Link
                 to="/fleet-hub?tab=renewals"
-                className="text-[11px] font-medium text-[#13342e] hover:underline dark:text-zinc-300"
+                className="text-[11px] font-medium text-[#4C8577] hover:underline dark:text-[#7BB5A7]"
               >
                 Details
               </Link>
             </div>
-            <p className="mt-1.5 text-xs text-zinc-800 dark:text-zinc-200">
+            <p className="mt-1.5 text-xs text-[#241F21] dark:text-[#E8E2DA]">
               Insurance: <span className="font-mono font-semibold">{formatDate(vehicle.insuranceExpiryDate)}</span>
             </p>
-            <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+            <p className="mt-0.5 text-xs text-[#63595C] dark:text-[#B0A6A9]">
               RC: <span className="font-mono">{formatDate(vehicle.registrationExpiryDate)}</span> · PUC:{" "}
               <span className="font-mono">{formatDate(vehicle.pucExpiryDate)}</span>
             </p>
@@ -303,15 +303,15 @@ export function VehicleDetailPage() {
               </p>
               <Link
                 to="/fleet-hub?tab=tracking"
-                className="text-[11px] font-medium text-[#13342e] hover:underline dark:text-zinc-300"
+                className="text-[11px] font-medium text-[#4C8577] hover:underline dark:text-[#7BB5A7]"
               >
                 Track Map
               </Link>
             </div>
-            <p className="mt-1.5 truncate text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+            <p className="mt-1.5 truncate text-xs font-semibold text-[#241F21] dark:text-[#F5F2EC]">
               {vehicle.lastLocationName || vehicle.hubLocation || "Pending GPS Ping"}
             </p>
-            <p className="mt-0.5 font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
+            <p className="mt-0.5 font-mono text-[11px] text-[#63595C] dark:text-[#B0A6A9]">
               {vehicle.trackingStatus || "Idle"}
               {vehicle.currentLat != null ? ` · ${vehicle.currentLat.toFixed(2)}, ${vehicle.currentLng.toFixed(2)}` : ""}
             </p>
@@ -321,12 +321,12 @@ export function VehicleDetailPage() {
         <Card>
           <CardContent className="p-4">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#63595C] dark:text-[#B0A6A9]">
                 Warranty &amp; Recalls
               </p>
               <Link
                 to="/fleet-hub?tab=warranty"
-                className="text-[11px] font-medium text-[#13342e] hover:underline dark:text-zinc-300"
+                className="text-[11px] font-medium text-[#4C8577] hover:underline dark:text-[#7BB5A7]"
               >
                 Open
               </Link>
@@ -435,28 +435,28 @@ export function VehicleDetailPage() {
             <CardTitle>Recent Driver Trips</CardTitle>
             <Link
               to="/trips-fuel"
-              className="text-xs font-medium text-[#13342e] hover:underline dark:text-zinc-200"
+              className="text-xs font-medium text-[#4C8577] hover:underline dark:text-[#7BB5A7]"
             >
               All Trips
             </Link>
           </CardHeader>
           <CardContent>
             {vehicle.tripLogs?.length > 0 ? (
-              <ul className="divide-y divide-stone-200/70 dark:divide-zinc-800">
+              <ul className="divide-y divide-[#63595C]/12 dark:divide-[#DECDF5]/10">
                 {vehicle.tripLogs.slice(0, 4).map((t) => (
                   <li key={t.id} className="py-2 first:pt-0 last:pb-0 text-xs">
-                    <div className="flex items-center justify-between font-medium text-zinc-900 dark:text-zinc-100">
+                    <div className="flex items-center justify-between font-medium text-[#241F21] dark:text-[#F5F2EC]">
                       <span>{t.driverName}</span>
                       <span className="font-mono">+{formatMiles(t.distanceKm)}</span>
                     </div>
-                    <p className="mt-0.5 text-zinc-500 dark:text-zinc-400">
+                    <p className="mt-0.5 text-[#63595C] dark:text-[#B0A6A9]">
                       {t.origin} → {t.destination}
                     </p>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">No trips recorded yet.</p>
+              <p className="text-xs text-[#63595C] dark:text-[#B0A6A9]">No trips recorded yet.</p>
             )}
           </CardContent>
         </Card>
@@ -466,30 +466,30 @@ export function VehicleDetailPage() {
             <CardTitle>Recent Fuel Fills</CardTitle>
             <Link
               to="/trips-fuel"
-              className="text-xs font-medium text-[#13342e] hover:underline dark:text-zinc-200"
+              className="text-xs font-medium text-[#4C8577] hover:underline dark:text-[#7BB5A7]"
             >
               Fuel Logs
             </Link>
           </CardHeader>
           <CardContent>
             {vehicle.fuelLogs?.length > 0 ? (
-              <ul className="divide-y divide-stone-200/70 dark:divide-zinc-800">
+              <ul className="divide-y divide-[#63595C]/12 dark:divide-[#DECDF5]/10">
                 {vehicle.fuelLogs.slice(0, 4).map((f) => (
                   <li key={f.id} className="py-2 first:pt-0 last:pb-0 text-xs">
-                    <div className="flex items-center justify-between font-medium text-zinc-900 dark:text-zinc-100">
+                    <div className="flex items-center justify-between font-medium text-[#241F21] dark:text-[#F5F2EC]">
                       <span>
                         {f.litres} L ({f.fuelType})
                       </span>
                       <span className="font-mono">{formatInr(f.costInr)}</span>
                     </div>
-                    <p className="mt-0.5 font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
+                    <p className="mt-0.5 font-mono text-[11px] text-[#63595C] dark:text-[#B0A6A9]">
                       {formatDate(f.fillDate)} · {formatMiles(f.odometer)}
                     </p>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">No fuel logs recorded yet.</p>
+              <p className="text-xs text-[#63595C] dark:text-[#B0A6A9]">No fuel logs recorded yet.</p>
             )}
           </CardContent>
         </Card>
@@ -499,7 +499,7 @@ export function VehicleDetailPage() {
             <CardTitle>Inspection Checklists</CardTitle>
             <Link
               to="/inspections"
-              className="text-xs font-medium text-[#13342e] hover:underline dark:text-zinc-200"
+              className="text-xs font-medium text-[#4C8577] hover:underline dark:text-[#7BB5A7]"
             >
               All Checks
             </Link>

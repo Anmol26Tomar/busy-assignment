@@ -2,10 +2,39 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+:root {
+  --color-primary: #4C8577;
+  --color-primary-hover: #3D6E62;
+  --color-secondary: #63595C;
+  --color-accent: #C6AE82;
+  --color-highlight: #DECDF5;
+
+  --surface-canvas: #FAF9F6;
+  --surface-elevated: #FFFFFF;
+  --surface-muted: #F3F0EA;
+  --surface-thistle: rgba(222, 205, 245, 0.24);
+  --ink-primary: #241F21;
+  --ink-muted: #63595C;
+  --border-subtle: rgba(99, 89, 92, 0.14);
+}
+
+html.dark {
+  --surface-canvas: #151314;
+  --surface-elevated: #1D1A1B;
+  --surface-muted: #242022;
+  --surface-thistle: rgba(222, 205, 245, 0.06);
+  --ink-primary: #F5F2EC;
+  --ink-muted: #B0A6A9;
+  --border-subtle: rgba(222, 205, 245, 0.11);
+}
+
 @theme {
-  --color-forest-800: #13342e;
-  --color-forest-900: #0d2520;
+  --color-jungle: #4C8577;
+  --color-taupe: #63595C;
+  --color-fawn: #C6AE82;
+  --color-thistle: #DECDF5;
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-serif: "Playfair Display", Georgia, "Times New Roman", serif;
 }
 
 @layer base {
@@ -15,16 +44,40 @@
 
   body {
     font-family: var(--font-sans);
-    background-color: #f7f7f5;
-    color: #18181b;
+    background-color: var(--surface-canvas);
+    color: var(--ink-primary);
     overflow-x: clip;
-    transition: background-color 180ms ease, color 180ms ease;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 220ms ease, color 220ms ease;
   }
 
-  html.dark body {
-    background-color: #09090b;
-    color: #fafafa;
+  ::selection {
+    background-color: rgba(76, 133, 119, 0.18);
+    color: #241F21;
   }
+
+  html.dark ::selection {
+    background-color: rgba(222, 205, 245, 0.22);
+    color: #FAF9F6;
+  }
+}
+
+.font-editorial {
+  font-family: var(--font-serif);
+}
+
+.glass-surface {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-color: rgba(99, 89, 92, 0.12);
+  box-shadow: 0 8px 28px rgba(99, 89, 92, 0.06);
+}
+
+html.dark .glass-surface {
+  background: rgba(29, 26, 27, 0.78);
+  border-color: rgba(222, 205, 245, 0.12);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -42,10 +95,10 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Clean light/dark styling for react-day-picker */
+/* Refined Jungle Teal styling for react-day-picker */
 .fleet-rdp {
-  --rdp-accent-color: #13342e;
-  --rdp-accent-background-color: #ecfdf5;
+  --rdp-accent-color: #4C8577;
+  --rdp-accent-background-color: rgba(222, 205, 245, 0.35);
   --rdp-day_button-border-radius: 0.5rem;
   --rdp-day-height: 2.15rem;
   --rdp-day-width: 2.15rem;
@@ -53,17 +106,18 @@
 }
 
 html.dark .fleet-rdp {
-  --rdp-accent-color: #fafafa;
-  --rdp-accent-background-color: #27272a;
+  --rdp-accent-color: #4C8577;
+  --rdp-accent-background-color: rgba(76, 133, 119, 0.22);
 }
 
 .fleet-rdp .rdp-selected .rdp-day_button {
-  background-color: #13342e;
+  background-color: #4C8577;
   color: #ffffff;
   font-weight: 600;
 }
 
 html.dark .fleet-rdp .rdp-selected .rdp-day_button {
-  background-color: #fafafa;
-  color: #09090b;
+  background-color: #4C8577;
+  color: #FAF9F6;
+  font-weight: 600;
 }

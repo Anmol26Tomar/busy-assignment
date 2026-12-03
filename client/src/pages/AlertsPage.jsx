@@ -105,21 +105,21 @@ export function AlertsPage() {
     <div className="space-y-5">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
+          <h1 className="text-xl font-semibold tracking-tight text-[#241F21] dark:text-[#F5F2EC]">
             Overdue Service Alerts
           </h1>
-          <p className="mt-0.5 text-xs text-zinc-500 sm:text-sm dark:text-zinc-400">
+          <p className="mt-0.5 text-xs text-[#63595C] sm:text-sm dark:text-[#B0A6A9]">
             Vehicles remaining Due past their booking grace period. Dismissing clears the alert for the current service cycle only; it reappears if the next cycle goes overdue.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <label className="inline-flex min-h-[36px] items-center gap-2 text-xs font-medium text-zinc-700 dark:text-zinc-300 cursor-pointer">
+          <label className="inline-flex min-h-[36px] items-center gap-2 text-xs font-medium text-[#63595C] dark:text-[#B0A6A9] cursor-pointer">
             <input
               type="checkbox"
               checked={includeDismissed}
               onChange={(e) => setIncludeDismissed(e.target.checked)}
-              className="h-4 w-4 rounded border-stone-300 accent-[#13342e] dark:border-zinc-700 dark:accent-white"
+              className="h-4 w-4 rounded border-[#63595C]/30 accent-[#4C8577] dark:border-[#DECDF5]/25"
             />
             Show dismissed cycles
           </label>
@@ -131,13 +131,13 @@ export function AlertsPage() {
       </div>
 
       {statusMessage && (
-        <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-300">
+        <div className="rounded-[4px] border border-[#4C8577]/25 bg-[#4C8577]/10 px-4 py-2.5 text-xs font-medium text-[#2D554B] dark:border-[#4C8577]/35 dark:bg-[#4C8577]/15 dark:text-[#BCE0D6]">
           {statusMessage}
         </div>
       )}
 
       {error && (
-        <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-950/60 dark:text-rose-300">
+        <div className="rounded-lg border border-[#9F3A3A]/25 bg-[#FDECEC] px-4 py-3 text-sm text-[#9F3A3A] dark:border-[#9F3A3A]/40 dark:bg-[#3A1919]/70 dark:text-[#FCA5A5]">
           {error}
         </div>
       )}
@@ -154,24 +154,24 @@ export function AlertsPage() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between gap-2">
             <CardTitle>{includeDismissed ? "Overdue Alerts" : "Active Overdue Alerts"}</CardTitle>
-            <span className="font-mono text-xs text-zinc-400 dark:text-zinc-500">
+            <span className="font-mono text-xs text-[#63595C] dark:text-[#B0A6A9]">
               {activeAlertsCount} active
             </span>
           </CardHeader>
 
           {/* Mobile cards */}
-          <div className="divide-y divide-stone-200/70 md:hidden dark:divide-zinc-800">
+          <div className="divide-y divide-[#63595C]/12 md:hidden dark:divide-[#DECDF5]/10">
             {alerts.map((alert) => (
               <div key={alert.id} className="space-y-3 p-4">
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <Link
                       to={`/vehicles/${alert.vehicle?.id}`}
-                      className="font-mono text-sm font-bold text-zinc-900 underline decoration-stone-300 underline-offset-2 dark:text-zinc-100"
+                      className="font-mono text-sm font-semibold text-[#4C8577] underline decoration-[#C6AE82]/50 underline-offset-2 dark:text-[#7BB5A7]"
                     >
                       {alert.vehicle?.registrationNumber}
                     </Link>
-                    <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                    <p className="text-xs text-[#63595C] dark:text-[#B0A6A9]">
                       {alert.vehicle?.make} {alert.vehicle?.model}
                     </p>
                   </div>
@@ -183,11 +183,11 @@ export function AlertsPage() {
                     </Badge>
                   )}
                 </div>
-                <p className="text-xs text-zinc-700 dark:text-zinc-300">
+                <p className="text-xs text-[#63595C] dark:text-[#D1C8CA]">
                   {alert.serviceRecord?.description}
                 </p>
                 <div className="flex items-center justify-between gap-2 pt-1">
-                  <span className="font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
+                  <span className="font-mono text-[11px] text-[#63595C] dark:text-[#B0A6A9]">
                     Due {formatDate(alert.serviceRecord?.dueSince)}
                   </span>
                   <div className="flex items-center gap-2">
@@ -200,7 +200,7 @@ export function AlertsPage() {
                       <button
                         type="button"
                         onClick={() => setDismissTarget(alert)}
-                        className="px-2 py-1 text-xs font-medium text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 cursor-pointer"
+                        className="px-2 py-1 text-xs font-medium text-[#63595C] transition-colors hover:text-[#241F21] dark:text-[#B0A6A9] dark:hover:text-[#F5F2EC] cursor-pointer"
                       >
                         Dismiss
                       </button>
@@ -228,18 +228,18 @@ export function AlertsPage() {
                   <TableCell className="whitespace-nowrap">
                     <Link
                       to={`/vehicles/${alert.vehicle?.id}`}
-                      className="font-mono text-sm font-semibold text-zinc-900 underline decoration-stone-300 underline-offset-2 hover:decoration-zinc-700 dark:text-zinc-100 dark:decoration-zinc-700"
+                      className="font-mono text-sm font-semibold text-[#4C8577] underline decoration-[#C6AE82]/50 underline-offset-2 hover:decoration-[#4C8577] dark:text-[#7BB5A7] dark:decoration-[#C6AE82]/40"
                     >
                       {alert.vehicle?.registrationNumber}
                     </Link>
-                    <div className="text-xs text-zinc-500 dark:text-zinc-400">
+                    <div className="text-xs text-[#63595C] dark:text-[#B0A6A9]">
                       {alert.vehicle?.make} {alert.vehicle?.model}
                     </div>
                   </TableCell>
-                  <TableCell className="max-w-md text-xs leading-relaxed text-zinc-800 dark:text-zinc-200">
+                  <TableCell className="max-w-md text-xs leading-relaxed text-[#241F21] dark:text-[#E8E2DA]">
                     {alert.serviceRecord?.description}
                   </TableCell>
-                  <TableCell className="whitespace-nowrap font-mono text-xs text-zinc-700 dark:text-zinc-300">
+                  <TableCell className="whitespace-nowrap font-mono text-xs text-[#63595C] dark:text-[#B0A6A9]">
                     {formatDate(alert.serviceRecord?.dueSince)}
                   </TableCell>
                   <TableCell className="whitespace-nowrap">
@@ -263,7 +263,7 @@ export function AlertsPage() {
                           type="button"
                           onClick={() => setDismissTarget(alert)}
                           aria-label={`Dismiss Alert for ${alert.vehicle?.registrationNumber}`}
-                          className="text-xs font-medium text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 cursor-pointer"
+                          className="text-xs font-medium text-[#63595C] transition-colors hover:text-[#241F21] dark:text-[#B0A6A9] dark:hover:text-[#F5F2EC] cursor-pointer"
                         >
                           Dismiss
                         </button>

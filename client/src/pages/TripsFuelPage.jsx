@@ -83,7 +83,7 @@ export function TripsFuelPage() {
     vehicleService
       .list({ archived: "false", limit: 100 })
       .then((res) => setVehicles(res.vehicles || []))
-      .catch(() => {});
+      .catch(() => { });
   }, []);
 
   const loadData = useCallback(async () => {
@@ -206,10 +206,10 @@ export function TripsFuelPage() {
     <div className="space-y-5">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
+          <h1 className="text-xl font-semibold tracking-tight text-[#241F21] dark:text-[#F5F2EC]">
             Trips &amp; Fuel Efficiency
           </h1>
-          <p className="mt-0.5 text-xs text-zinc-500 sm:text-sm dark:text-zinc-400">
+          <p className="mt-0.5 text-xs text-[#63595C] sm:text-sm dark:text-[#B0A6A9]">
             Track driver trip mileage and fuel efficiency across the fleet; new odometer peaks sync due triggers automatically.
           </p>
         </div>
@@ -230,14 +230,14 @@ export function TripsFuelPage() {
       </div>
 
       {/* Tab switcher */}
-      <div className="inline-flex rounded-lg border border-stone-200 bg-stone-100/80 p-1 dark:border-zinc-800 dark:bg-zinc-900">
+      <div className="inline-flex rounded-md border border-[#63595C]/15 bg-[#F3F0EA] p-1 dark:border-[#DECDF5]/12 dark:bg-[#191617]">
         <button
           type="button"
           onClick={() => setActiveTab("trips")}
-          className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+          className={`inline-flex items-center gap-1.5 rounded-[4px] px-3 py-1.5 text-xs font-medium transition-all duration-150 cursor-pointer ${
             activeTab === "trips"
-              ? "bg-white text-zinc-900 shadow-xs dark:bg-zinc-800 dark:text-zinc-100"
-              : "text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200"
+              ? "bg-[#4C8577] text-white shadow-xs"
+              : "text-[#63595C] hover:text-[#241F21] dark:text-[#B0A6A9] dark:hover:text-[#F5F2EC]"
           }`}
         >
           <Route className="h-3.5 w-3.5" />
@@ -246,10 +246,10 @@ export function TripsFuelPage() {
         <button
           type="button"
           onClick={() => setActiveTab("fuel")}
-          className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+          className={`inline-flex items-center gap-1.5 rounded-[4px] px-3 py-1.5 text-xs font-medium transition-all duration-150 cursor-pointer ${
             activeTab === "fuel"
-              ? "bg-white text-zinc-900 shadow-xs dark:bg-zinc-800 dark:text-zinc-100"
-              : "text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200"
+              ? "bg-[#4C8577] text-white shadow-xs"
+              : "text-[#63595C] hover:text-[#241F21] dark:text-[#B0A6A9] dark:hover:text-[#F5F2EC]"
           }`}
         >
           <Fuel className="h-3.5 w-3.5" />
@@ -258,7 +258,7 @@ export function TripsFuelPage() {
       </div>
 
       {error && (
-        <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-950/60 dark:text-rose-300">
+        <div className="rounded-lg border border-[#9F3A3A]/25 bg-[#FDECEC] px-4 py-3 text-sm text-[#9F3A3A] dark:border-[#9F3A3A]/40 dark:bg-[#3A1919]/70 dark:text-[#FCA5A5]">
           {error}
         </div>
       )}
@@ -268,30 +268,30 @@ export function TripsFuelPage() {
         <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
           <Card>
             <CardContent className="p-4">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#63595C] dark:text-[#B0A6A9]">
                 Total Trips Logged
               </p>
-              <p className="mt-1.5 font-mono text-2xl font-bold text-zinc-900 tabular-nums dark:text-zinc-50">
+              <p className="mt-1.5 font-mono text-2xl font-semibold text-[#241F21] tabular-nums dark:text-[#F5F2EC]">
                 {tripData.summary.totalTrips}
               </p>
             </CardContent>
           </Card>
           <Card>
             <CardContent className="p-4">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#63595C] dark:text-[#B0A6A9]">
                 Total Distance Covered
               </p>
-              <p className="mt-1.5 font-mono text-2xl font-bold text-zinc-900 tabular-nums dark:text-zinc-50">
+              <p className="mt-1.5 font-mono text-2xl font-semibold text-[#241F21] tabular-nums dark:text-[#F5F2EC]">
                 {formatMiles(tripData.summary.totalDistanceKm)}
               </p>
             </CardContent>
           </Card>
           <Card>
             <CardContent className="p-4">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#63595C] dark:text-[#B0A6A9]">
                 Active Drivers
               </p>
-              <p className="mt-1.5 font-mono text-2xl font-bold text-zinc-900 tabular-nums dark:text-zinc-50">
+              <p className="mt-1.5 font-mono text-2xl font-semibold text-[#241F21] tabular-nums dark:text-[#F5F2EC]">
                 {tripData.summary.uniqueDrivers}
               </p>
             </CardContent>
@@ -301,40 +301,40 @@ export function TripsFuelPage() {
         <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
           <Card>
             <CardContent className="p-4">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#63595C] dark:text-[#B0A6A9]">
                 Total Fuel Volume
               </p>
-              <p className="mt-1.5 font-mono text-2xl font-bold text-zinc-900 tabular-nums dark:text-zinc-50">
+              <p className="mt-1.5 font-mono text-2xl font-semibold text-[#241F21] tabular-nums dark:text-[#F5F2EC]">
                 {fuelData.summary.totalLitres} L
               </p>
             </CardContent>
           </Card>
           <Card>
             <CardContent className="p-4">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#63595C] dark:text-[#B0A6A9]">
                 Total Fuel Spend
               </p>
-              <p className="mt-1.5 font-mono text-2xl font-bold text-zinc-900 tabular-nums dark:text-zinc-50">
+              <p className="mt-1.5 font-mono text-2xl font-semibold text-[#241F21] tabular-nums dark:text-[#F5F2EC]">
                 {formatInr(fuelData.summary.totalCostInr)}
               </p>
             </CardContent>
           </Card>
           <Card>
             <CardContent className="p-4">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#63595C] dark:text-[#B0A6A9]">
                 Avg Efficiency
               </p>
-              <p className="mt-1.5 font-mono text-2xl font-bold text-zinc-900 tabular-nums dark:text-zinc-50">
+              <p className="mt-1.5 font-mono text-2xl font-semibold text-[#4C8577] tabular-nums dark:text-[#7BB5A7]">
                 {fuelData.summary.avgKmPerLitre ? `${fuelData.summary.avgKmPerLitre} km/L` : "—"}
               </p>
             </CardContent>
           </Card>
           <Card>
             <CardContent className="p-4">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#63595C] dark:text-[#B0A6A9]">
                 Avg Fuel Cost / km
               </p>
-              <p className="mt-1.5 font-mono text-2xl font-bold text-zinc-900 tabular-nums dark:text-zinc-50">
+              <p className="mt-1.5 font-mono text-2xl font-semibold text-[#241F21] tabular-nums dark:text-[#F5F2EC]">
                 {fuelData.summary.avgCostPerKm ? formatInr(fuelData.summary.avgCostPerKm) : "—"}
               </p>
             </CardContent>
@@ -344,9 +344,9 @@ export function TripsFuelPage() {
 
       {/* Main Ledger Card */}
       <Card>
-        <div className="flex flex-col justify-between gap-3 border-b border-stone-200/80 p-4 sm:flex-row sm:items-center dark:border-zinc-800">
+        <div className="flex flex-col justify-between gap-3 border-b border-[#63595C]/12 p-4 sm:flex-row sm:items-center dark:border-[#DECDF5]/10">
           <div className="relative w-full sm:w-72">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#63595C]/60 dark:text-[#B0A6A9]/60" />
             <input
               type="text"
               value={searchInput}
@@ -357,7 +357,7 @@ export function TripsFuelPage() {
                   : "Search fuel station, type, or reg..."
               }
               aria-label="Search fleet logs"
-              className="min-h-[38px] w-full rounded-lg border border-stone-300 bg-white py-1.5 pl-9 pr-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-900/10 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder:text-zinc-500"
+              className="min-h-[38px] w-full rounded-[4px] border border-[#63595C]/22 bg-white py-1.5 pl-9 pr-3 text-sm text-[#241F21] placeholder:text-[#63595C]/55 focus:border-[#4C8577] focus:outline-none focus:ring-2 focus:ring-[#4C8577]/20 dark:border-[#DECDF5]/15 dark:bg-[#151314] dark:text-[#F5F2EC] dark:placeholder:text-[#B0A6A9]/50"
             />
           </div>
 
@@ -389,17 +389,17 @@ export function TripsFuelPage() {
             />
           ) : (
             <>
-              <div className="divide-y divide-stone-200/70 md:hidden dark:divide-zinc-800">
+              <div className="divide-y divide-[#63595C]/12 md:hidden dark:divide-[#DECDF5]/10">
                 {tripData.trips.map((t) => (
                   <div key={t.id} className="space-y-2 p-4">
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                        <p className="text-sm font-semibold text-[#241F21] dark:text-[#F5F2EC]">
                           {t.driverName}
                         </p>
                         <Link
                           to={`/vehicles/${t.vehicle?.id}`}
-                          className="font-mono text-xs text-zinc-500 underline decoration-stone-300 dark:text-zinc-400"
+                          className="font-mono text-xs text-[#4C8577] underline decoration-[#C6AE82]/50 dark:text-[#7BB5A7]"
                         >
                           {t.vehicle?.registrationNumber}
                         </Link>
@@ -408,10 +408,10 @@ export function TripsFuelPage() {
                         +{formatMiles(t.distanceKm)}
                       </Badge>
                     </div>
-                    <p className="text-xs text-zinc-700 dark:text-zinc-300">
+                    <p className="text-xs text-[#63595C] dark:text-[#D1C8CA]">
                       {t.origin} → {t.destination}
                     </p>
-                    <p className="font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
+                    <p className="font-mono text-[11px] text-[#63595C] dark:text-[#B0A6A9]">
                       {formatDate(t.tripDate)} · {t.startOdometer.toLocaleString("en-IN")} →{" "}
                       {t.endOdometer.toLocaleString("en-IN")} km
                     </p>
@@ -433,15 +433,15 @@ export function TripsFuelPage() {
                 <TableBody>
                   {tripData.trips.map((t) => (
                     <TableRow key={t.id}>
-                      <TableCell className="whitespace-nowrap font-mono text-xs text-zinc-600 dark:text-zinc-400">
+                      <TableCell className="whitespace-nowrap font-mono text-xs text-[#63595C] dark:text-[#B0A6A9]">
                         {formatDate(t.tripDate)}
                       </TableCell>
                       <TableCell>
-                        <div className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
+                        <div className="text-sm font-medium text-[#241F21] dark:text-[#F5F2EC]">
                           {t.driverName}
                         </div>
                         {t.driverPhone && (
-                          <div className="font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
+                          <div className="font-mono text-[11px] text-[#63595C] dark:text-[#B0A6A9]">
                             {t.driverPhone}
                           </div>
                         )}
@@ -449,29 +449,29 @@ export function TripsFuelPage() {
                       <TableCell className="whitespace-nowrap">
                         <Link
                           to={`/vehicles/${t.vehicle?.id}`}
-                          className="font-mono text-xs font-semibold text-zinc-900 underline decoration-stone-300 dark:text-zinc-100"
+                          className="font-mono text-xs font-semibold text-[#4C8577] underline decoration-[#C6AE82]/50 dark:text-[#7BB5A7]"
                         >
                           {t.vehicle?.registrationNumber}
                         </Link>
-                        <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                        <div className="text-[11px] text-[#63595C] dark:text-[#B0A6A9]">
                           {t.vehicle?.make} {t.vehicle?.model}
                         </div>
                       </TableCell>
-                      <TableCell className="text-xs text-zinc-800 dark:text-zinc-200">
+                      <TableCell className="text-xs text-[#241F21] dark:text-[#E8E2DA]">
                         <div>
                           {t.origin} → {t.destination}
                         </div>
                         {t.notes && (
-                          <div className="mt-0.5 text-[11px] text-zinc-400 dark:text-zinc-500">
+                          <div className="mt-0.5 text-[11px] text-[#63595C]/80 dark:text-[#B0A6A9]/80">
                             {t.notes}
                           </div>
                         )}
                       </TableCell>
-                      <TableCell className="whitespace-nowrap font-mono text-xs tabular-nums text-zinc-600 dark:text-zinc-300">
+                      <TableCell className="whitespace-nowrap font-mono text-xs tabular-nums text-[#63595C] dark:text-[#B0A6A9]">
                         {t.startOdometer.toLocaleString("en-IN")} →{" "}
                         {t.endOdometer.toLocaleString("en-IN")} km
                       </TableCell>
-                      <TableCell className="whitespace-nowrap text-right font-mono text-xs font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">
+                      <TableCell className="whitespace-nowrap text-right font-mono text-xs font-semibold tabular-nums text-[#241F21] dark:text-[#F5F2EC]">
                         +{formatMiles(t.distanceKm)}
                       </TableCell>
                     </TableRow>
@@ -488,18 +488,18 @@ export function TripsFuelPage() {
           />
         ) : (
           <>
-            <div className="divide-y divide-stone-200/70 md:hidden dark:divide-zinc-800">
+            <div className="divide-y divide-[#63595C]/12 md:hidden dark:divide-[#DECDF5]/10">
               {fuelData.fuelLogs.map((l) => (
                 <div key={l.id} className="space-y-2 p-4">
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <Link
                         to={`/vehicles/${l.vehicle?.id}`}
-                        className="font-mono text-sm font-bold text-zinc-900 dark:text-zinc-100"
+                        className="font-mono text-sm font-semibold text-[#4C8577] dark:text-[#7BB5A7]"
                       >
                         {l.vehicle?.registrationNumber}
                       </Link>
-                      <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                      <p className="text-xs text-[#63595C] dark:text-[#B0A6A9]">
                         {l.stationName || l.fuelType}
                       </p>
                     </div>
@@ -507,7 +507,7 @@ export function TripsFuelPage() {
                       {l.kmPerLitre ? `${l.kmPerLitre} km/L` : "Baseline"}
                     </Badge>
                   </div>
-                  <div className="flex justify-between font-mono text-xs text-zinc-600 dark:text-zinc-400">
+                  <div className="flex justify-between font-mono text-xs text-[#63595C] dark:text-[#B0A6A9]">
                     <span>
                       {l.litres} L · {formatInr(l.costInr)}
                     </span>
@@ -532,49 +532,49 @@ export function TripsFuelPage() {
               <TableBody>
                 {fuelData.fuelLogs.map((l) => (
                   <TableRow key={l.id}>
-                    <TableCell className="whitespace-nowrap font-mono text-xs text-zinc-600 dark:text-zinc-400">
+                    <TableCell className="whitespace-nowrap font-mono text-xs text-[#63595C] dark:text-[#B0A6A9]">
                       {formatDate(l.fillDate)}
                     </TableCell>
                     <TableCell className="whitespace-nowrap">
                       <Link
                         to={`/vehicles/${l.vehicle?.id}`}
-                        className="font-mono text-xs font-semibold text-zinc-900 underline decoration-stone-300 dark:text-zinc-100"
+                        className="font-mono text-xs font-semibold text-[#4C8577] underline decoration-[#C6AE82]/50 dark:text-[#7BB5A7]"
                       >
                         {l.vehicle?.registrationNumber}
                       </Link>
-                      <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                      <div className="text-[11px] text-[#63595C] dark:text-[#B0A6A9]">
                         {l.vehicle?.make} {l.vehicle?.model}
                       </div>
                     </TableCell>
-                    <TableCell className="text-xs text-zinc-800 dark:text-zinc-200">
+                    <TableCell className="text-xs text-[#241F21] dark:text-[#E8E2DA]">
                       <span className="font-medium">{l.fuelType}</span>
                       {l.stationName && (
-                        <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                        <div className="text-[11px] text-[#63595C] dark:text-[#B0A6A9]">
                           {l.stationName}
                         </div>
                       )}
                     </TableCell>
-                    <TableCell className="whitespace-nowrap text-right font-mono text-xs tabular-nums text-zinc-700 dark:text-zinc-300">
+                    <TableCell className="whitespace-nowrap text-right font-mono text-xs tabular-nums text-[#63595C] dark:text-[#D1C8CA]">
                       {formatMiles(l.odometer)}
                     </TableCell>
-                    <TableCell className="whitespace-nowrap text-right font-mono text-xs tabular-nums text-zinc-700 dark:text-zinc-300">
+                    <TableCell className="whitespace-nowrap text-right font-mono text-xs tabular-nums text-[#63595C] dark:text-[#D1C8CA]">
                       {l.litres} L
                     </TableCell>
-                    <TableCell className="whitespace-nowrap text-right font-mono text-xs font-medium tabular-nums text-zinc-900 dark:text-zinc-100">
+                    <TableCell className="whitespace-nowrap text-right font-mono text-xs font-medium tabular-nums text-[#241F21] dark:text-[#F5F2EC]">
                       {formatInr(l.costInr)}
                     </TableCell>
                     <TableCell className="whitespace-nowrap text-right font-mono text-xs tabular-nums">
                       {l.kmPerLitre ? (
                         <div>
-                          <span className="font-semibold text-emerald-700 dark:text-emerald-400">
+                          <span className="font-semibold text-[#4C8577] dark:text-[#7BB5A7]">
                             {l.kmPerLitre} km/L
                           </span>
-                          <span className="block text-[10px] text-zinc-400">
+                          <span className="block text-[10px] text-[#63595C]/80 dark:text-[#B0A6A9]/80">
                             {formatInr(l.costPerKm)}/km
                           </span>
                         </div>
                       ) : (
-                        <span className="text-zinc-400">Baseline</span>
+                        <span className="text-[#63595C]/70 dark:text-[#B0A6A9]/70">Baseline</span>
                       )}
                     </TableCell>
                   </TableRow>
@@ -596,14 +596,14 @@ export function TripsFuelPage() {
               {tripData.driverSummaries.map((d) => (
                 <div
                   key={d.driverName}
-                  className="rounded-lg border border-stone-200/80 bg-stone-50/70 p-3 dark:border-zinc-800 dark:bg-zinc-950/70"
+                  className="rounded-[4px] border border-[#63595C]/14 bg-[#FAF9F6] p-3 dark:border-[#DECDF5]/12 dark:bg-[#151314]"
                 >
-                  <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
+                  <p className="text-sm font-medium text-[#241F21] dark:text-[#F5F2EC]">
                     {d.driverName}
                   </p>
-                  <div className="mt-1 flex items-center justify-between font-mono text-xs text-zinc-500 dark:text-zinc-400">
+                  <div className="mt-1 flex items-center justify-between font-mono text-xs text-[#63595C] dark:text-[#B0A6A9]">
                     <span>{d.tripCount} trip(s)</span>
-                    <span className="font-semibold text-zinc-900 dark:text-zinc-100">
+                    <span className="font-semibold text-[#4C8577] dark:text-[#7BB5A7]">
                       {formatMiles(d.totalDistanceKm)}
                     </span>
                   </div>
@@ -624,7 +624,7 @@ export function TripsFuelPage() {
               {fuelData.vehicleEfficiency.map((ve) => (
                 <div
                   key={ve.vehicleId}
-                  className="rounded-lg border border-stone-200/80 bg-stone-50/70 p-3.5 dark:border-zinc-800 dark:bg-zinc-950/70"
+                  className="rounded-[4px] border border-[#63595C]/14 bg-[#FAF9F6] p-3.5 dark:border-[#DECDF5]/12 dark:bg-[#151314]"
                 >
                   <div className="flex items-center justify-between">
                     <span className="font-mono text-xs font-bold text-zinc-900 dark:text-zinc-100">

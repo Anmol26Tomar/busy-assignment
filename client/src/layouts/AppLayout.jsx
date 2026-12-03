@@ -51,7 +51,7 @@ export function AppLayout() {
   }, [refreshAlertCount]);
 
   return (
-    <div className="flex min-h-screen bg-[#f7f7f5] transition-colors duration-150 dark:bg-zinc-950">
+    <div className="flex min-h-screen bg-[#FAF9F6] bg-[radial-gradient(ellipse_at_top_right,_rgba(222,205,245,0.22),transparent_48%)] transition-colors duration-200 dark:bg-[#151314] dark:bg-[radial-gradient(ellipse_at_top_right,_rgba(76,133,119,0.08),transparent_48%)]">
       <Sidebar
         activeAlertCount={activeAlertCount}
         collapsed={sidebarCollapsed}
@@ -61,12 +61,12 @@ export function AppLayout() {
       <div className="flex min-w-0 flex-1 flex-col">
         <Topbar activeAlertCount={activeAlertCount} />
 
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-5 pb-24 sm:px-6 lg:py-7">
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-24 sm:px-6 lg:py-8">
           <motion.div
             key={location.pathname}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.14, ease: "easeOut" }}
+            initial={{ opacity: 0, y: 4 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.22, ease: "easeOut" }}
           >
             <Outlet context={{ refreshAlertCount, activeAlertCount }} />
           </motion.div>

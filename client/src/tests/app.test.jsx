@@ -65,16 +65,16 @@ describe("Frontend UI, Theme, RBAC, Alerts, CSV, and Dashboard Tests", () => {
   it("toggles light/dark theme and persists preference in localStorage", () => {
     renderApp({ initialEntries: ["/login"] });
 
-    const toggle = screen.getByRole("button", { name: /switch to dark mode/i });
-    expect(document.documentElement.classList.contains("dark")).toBe(false);
+    const toggle = screen.getByRole("button", { name: /switch to light mode/i });
+    expect(document.documentElement.classList.contains("dark")).toBe(true);
 
     fireEvent.click(toggle);
-    expect(document.documentElement.classList.contains("dark")).toBe(true);
-    expect(localStorage.getItem("fleetops_theme")).toBe("dark");
-
-    fireEvent.click(screen.getByRole("button", { name: /switch to light mode/i }));
     expect(document.documentElement.classList.contains("dark")).toBe(false);
     expect(localStorage.getItem("fleetops_theme")).toBe("light");
+
+    fireEvent.click(screen.getByRole("button", { name: /switch to dark mode/i }));
+    expect(document.documentElement.classList.contains("dark")).toBe(true);
+    expect(localStorage.getItem("fleetops_theme")).toBe("dark");
   });
 
   it("renders Landing page at / with Three.js 3D vehicle animation and navigates to Login/Signup", () => {

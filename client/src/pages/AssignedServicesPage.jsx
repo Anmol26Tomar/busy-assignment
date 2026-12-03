@@ -89,7 +89,7 @@ export function AssignedServicesPage() {
               onChange={(e) => setSearchInput(e.target.value)}
               placeholder="Search your assigned records..."
               aria-label="Search assigned services"
-              className="min-h-[40px] w-full rounded-lg border border-stone-300 bg-white py-2 pl-9 pr-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-900/10 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder:text-zinc-500"
+              className="min-h-[40px] w-full rounded-[4px] border border-[#63595C]/22 bg-white py-2 pl-9 pr-3 text-sm text-[#241F21] placeholder:text-[#63595C]/55 focus:border-[#4C8577] focus:outline-none focus:ring-2 focus:ring-[#4C8577]/20 dark:border-[#DECDF5]/15 dark:bg-[#151314] dark:text-[#F5F2EC] dark:placeholder:text-[#B0A6A9]/50"
             />
           </div>
 
@@ -120,29 +120,29 @@ export function AssignedServicesPage() {
         ) : (
           <>
             {/* Mobile cards */}
-            <div className="divide-y divide-stone-200/70 md:hidden dark:divide-zinc-800">
+            <div className="divide-y divide-[#63595C]/12 md:hidden dark:divide-[#DECDF5]/10">
               {services.map((record) => (
                 <button
                   key={record.id}
                   type="button"
                   onClick={() => navigate(`/services/${record.id}`)}
-                  className="block w-full space-y-2 p-4 text-left hover:bg-stone-50 dark:hover:bg-zinc-800/40 cursor-pointer"
+                  className="block w-full space-y-2 p-4 text-left transition-colors duration-150 hover:bg-[#DECDF5]/16 dark:hover:bg-[#DECDF5]/5 cursor-pointer"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <div className="font-mono text-sm font-bold text-zinc-900 dark:text-zinc-100">
+                      <div className="font-mono text-sm font-semibold text-[#241F21] dark:text-[#F5F2EC]">
                         {record.vehicle?.registrationNumber}
                       </div>
-                      <div className="text-xs text-zinc-500 dark:text-zinc-400">
+                      <div className="text-xs text-[#63595C] dark:text-[#B0A6A9]">
                         {record.vehicle?.make} {record.vehicle?.model}
                       </div>
                     </div>
                     <StatusBadge status={record.status} isOverdue={record.isOverdue} />
                   </div>
-                  <p className="text-xs font-medium text-zinc-800 dark:text-zinc-200">
+                  <p className="text-xs font-medium text-[#241F21] dark:text-[#E8E2DA]">
                     {record.description}
                   </p>
-                  <div className="flex justify-between font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
+                  <div className="flex justify-between font-mono text-[11px] text-[#63595C] dark:text-[#B0A6A9]">
                     <span>Scheduled: {formatDate(record.scheduledDate)}</span>
                     <span>Updated: {formatDate(record.updatedAt)}</span>
                   </div>
@@ -168,14 +168,14 @@ export function AssignedServicesPage() {
                     onClick={() => navigate(`/services/${record.id}`)}
                   >
                     <TableCell className="whitespace-nowrap">
-                      <div className="font-mono font-semibold text-zinc-900 dark:text-zinc-100">
+                      <div className="font-mono font-semibold text-[#241F21] dark:text-[#F5F2EC]">
                         {record.vehicle?.registrationNumber}
                       </div>
-                      <div className="text-xs text-zinc-500 dark:text-zinc-400">
+                      <div className="text-xs text-[#63595C] dark:text-[#B0A6A9]">
                         {record.vehicle?.make} {record.vehicle?.model}
                       </div>
                     </TableCell>
-                    <TableCell className="max-w-md text-xs font-medium text-zinc-800 dark:text-zinc-200">
+                    <TableCell className="max-w-md text-xs font-medium text-[#241F21] dark:text-[#E8E2DA]">
                       {record.description}
                     </TableCell>
                     <TableCell>
@@ -184,7 +184,7 @@ export function AssignedServicesPage() {
                     <TableCell className="font-mono text-xs tabular-nums">
                       {formatDate(record.scheduledDate)}
                     </TableCell>
-                    <TableCell className="font-mono text-xs text-zinc-500 tabular-nums dark:text-zinc-400">
+                    <TableCell className="font-mono text-xs text-[#63595C] tabular-nums dark:text-[#B0A6A9]">
                       {formatDate(record.updatedAt)}
                     </TableCell>
                   </TableRow>
@@ -192,7 +192,7 @@ export function AssignedServicesPage() {
               </TableBody>
             </Table>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-stone-200/80 px-4 py-3 text-xs text-zinc-500 sm:px-5 dark:border-zinc-800 dark:text-zinc-400">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#63595C]/12 px-4 py-3 text-xs text-[#63595C] sm:px-5 dark:border-[#DECDF5]/10 dark:text-[#B0A6A9]">
               <span className="font-mono tabular-nums">
                 Showing {services.length} of {meta.total} assigned record(s)
               </span>

@@ -152,7 +152,7 @@ export function CreateServiceModal({ isOpen, onClose, onCreated }) {
                   type="checkbox"
                   checked={selectedTechIds.includes(tech.id)}
                   onChange={() => toggleTechnician(tech.id)}
-                  className="h-4 w-4 rounded border-stone-300 accent-[#13342e] dark:border-zinc-700 dark:accent-white"
+                  className="h-4 w-4 rounded border-[#63595C]/30 accent-[#4C8577] dark:border-[#DECDF5]/25"
                 />
                 <span>
                   {tech.name}{" "}
