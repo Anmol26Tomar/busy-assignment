@@ -74,6 +74,9 @@ Roughly **18–20 hours** total:
 ## What Would I Do Next, With 12 More Hours?
 
 - **Add a `SUPERADMIN` tier to verify Fleet Manager signups:** Right now there is just one dummy pre-seeded Fleet Manager (`Rajesh Sharma`), and public manager signup is disabled. While technicians go through a realistic manager-approval flow, manager onboarding itself has no verification above it. With 12 more hours, I'd add a `SUPERADMIN` role and dashboard where Fleet Managers can register, get vetted/verified by a Superadmin, and run independent fleet organizations.
+- **Short-lived caching for dashboard & analytics:** Dashboard summary, 8-week cadence charts, and Fleet Hub TCO rollups currently re-aggregate from Postgres on every page visit. Adding a short-TTL Redis (or in-memory) cache invalidated on service completion, fuel entry, or vehicle updates would cut repeat Neon round-trips down noticeably.
+- **Consistent server-side pagination everywhere:** `/services`, `/vehicles`, and `/my-services` already paginate cleanly, whereas Alerts, Fleet Hub tables (renewals, warranty/recalls), Trips, Parts, and Inspections still load larger chunks at once (`limit=50`). Extending cursor/page pagination across all remaining tables would keep payload sizes flat as fleet history scales.
+- **Guard against concurrent clicks & race conditions:** Most action buttons disable while a request is in flight, but rapid double-clicks, two tabs, or two managers acting on the same record at once can still race. I'd add optimistic version checks (`updatedAt` / row `version`), DB-level atomic stock guards on parts issuance, and idempotency keys on mutations like service transitions and technician approvals.
 - **Automated cron + WebSocket GPS updates:** Replace on-demand `/maintenance/evaluate` and manual GPS pings with scheduled background evaluation and live socket updates.
 - **Document & receipt uploads:** Attach PDFs/images for insurance, PUC, and bay invoices instead of dates and reference strings alone.
 
@@ -83,4 +86,4 @@ Roughly **18–20 hours** total:
 
 - **Projected SVG map instead of live tiles:** Plots real Indian city lat/lng cleanly with zero API keys, though Leaflet/Mapbox road tiles would feel much sharper.
 - **Single-chunk Vite bundle (`~1.1 MB`):** Bundling Three.js, Recharts, and Framer Motion upfront works fine locally, though `React.lazy` splitting would halve initial load.
-- **Remote Neon test run time (~4 min):** Serial integration tests against hosted Neon prove real SQL triggers and pooling work, even though a local Postgres container would run 10x faster.
+- **Remote Neon test run time (~4 min):** Serial integration tests against hosted Neon prove real SQL triggers and pooling work, even though a local Postgres container would run much faster.
